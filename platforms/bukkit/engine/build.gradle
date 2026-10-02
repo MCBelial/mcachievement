@@ -1,0 +1,136 @@
+plugins {
+    alias libs.plugins.shadow
+}
+
+repositories {
+    maven {
+        name = "papermc-repo"
+        url = "https://repo.papermc.io/repository/maven-public/"
+    }
+}
+
+dependencies {
+    implementation project(':api')
+    implementation project(':common')
+    implementation project(':platforms:bukkit:core')
+
+    // The platform modules are bundled so the universal jar carries every scheduler
+    // implementation and can pick the right one at runtime.
+    implementation project(':platforms:bukkit:papermc')
+    implementation project(':platforms:bukkit:foliamc')
+
+    // Compile against the Folia API only. Folia is a superset of the Paper and Spigot
+    // APIs — it declares their `org.spigotmc:spigot-api` capability — so it provides
+    // every Bukkit, Paper, and Folia type the bundled schedulers reference. Declaring
+    // all three at once is impossible: they each provide that same capability and Gradle
+    // rejects them as a mutually exclusive conflict. Platform detection is done by
+    // runtime reflection, so no compile-time Paper or Spigot dependency is required.
+    compileOnly libs.folia.api
+}
+
+// Captured at configuration time so the plugin.yml exclusion rule below stays
+// configuration-cache friendly (it closes over a plain String, not the project).
+def ownResourcesDir = sourceSets.main.output.resourcesDir.absolutePath
+
+jar {
+    enabled = false
+}
+
+// The platform modules disable their thin jar in favour of a shadowJar written to the
+// same path. Their shadowJars must exist before this module compiles against them and
+// bundles them, so wire the ordering explicitly rather than relying on Gradle's task
+// heuristics.
+['papermc', 'foliamc'].each { platform ->
+    tasks.named('compileJava') { dependsOn ":platforms:bukkit:${platform}:shadowJar" }
+    tasks.named('shadowJar') { dependsOn ":platforms:bukkit:${platform}:shadowJar" }
+}
+
+shadowJar {
+    archiveClassifier.set('')
+    mergeServiceFiles()
+
+    // Ensure all implementation dependencies are shadowed
+    configurations = [project.configurations.runtimeClasspath]
+
+    // Every bundled platform jar ships resources of its own. Strictly keep only the
+    // engine's descriptor, emitted into this module's own resources output, and exclude
+    // every copy pulled in from a dependency jar so the universal jar carries a single,
+    // authoritative plugin.yml.
+    //
+    // The usual way to break this is a new resource whose name collides with one in a
+    // dependency jar, and the failure surfaces at server start rather than at build
+    // time. Verify: unzip -l <jar> | grep -c plugin.yml  — must print 1.
+    filesMatching('plugin.yml') {
+        if (!it.file.absolutePath.startsWith(ownResourcesDir)) {
+            it.exclude()
+        }
+    }
+}
+
+processResources {
+    def props = [
+        version: project.version,
+        group: project.group,
+        name: 'MCAchievement'
+    ]
+    inputs.properties props
+    filteringCharset 'UTF-8'
+    filesMatching('plugin.yml') {
+        expand props
+    }
+}
+
+base {
+    archivesName = "MCAchievement"
+}
+
+build.dependsOn shadowJar
+
+tasks.register('exportJar') {
+    dependsOn shadowJar
+
+    // Capture values at configuration time to support Configuration Cache
+    def exportPath = System.getenv("ENGINE_PLUGIN_JAR_PATH")
+    def shadowJarFile = shadowJar.archiveFile
+    def rootBuildDir = rootProject.layout.buildDirectory.get().asFile
+
+    doLast {
+        // Export to the root build directory
+        if (!rootBuildDir.exists()) {
+            rootBuildDir.mkdirs()
+        }
+        def sourceFile = shadowJarFile.get().asFile
+        def rootTargetFile = new File(rootBuildDir, sourceFile.name)
+
+        java.nio.file.Files.copy(
+            sourceFile.toPath(),
+            rootTargetFile.toPath(),
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING
+        )
+        println "Exported ${sourceFile.name} to root build directory"
+
+        // Export to a local test server path if the environment variable is provided.
+        //
+        // REPLACE_EXISTING overwrites the destination in place, so there is nothing to
+        // delete first. That matters: an earlier "clean up the old jar first" step globbed
+        // the destination for names starting with the project name, which would have
+        // deleted unrelated plugins that merely shared the prefix. Nothing in a server's
+        // plugins/ directory is this task's to remove.
+        if (exportPath != null && !exportPath.isEmpty()) {
+            def destDir = new File(exportPath)
+            if (destDir.exists() && destDir.isDirectory()) {
+                java.nio.file.Files.copy(
+                    sourceFile.toPath(),
+                    new File(destDir, sourceFile.name).toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING
+                )
+
+                println "Exported ${sourceFile.name} to ${exportPath}"
+            } else {
+                println "Export path does not exist or is not a directory: ${exportPath}"
+            }
+        }
+    }
+}
+
+build.finalizedBy exportJar

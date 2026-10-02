@@ -1,0 +1,20 @@
+plugins {
+    // Allow Gradle to download the JDKs the toolchain asks for
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'mcachievement'
+
+// Six modules, one direction:
+//   api <- common <- platforms:bukkit:core <- {papermc, foliamc} <- platforms:bukkit:engine
+//
+// `platforms` and `platforms:bukkit` are container projects. Gradle creates an implicit
+// project for every path segment in an `include` statement, and neither has a
+// `build.gradle` — the root `subprojects` guard skips them. That is deliberate; do not add
+// a build file to either.
+include 'api'
+include 'common'
+include 'platforms:bukkit:core'
+include 'platforms:bukkit:papermc'
+include 'platforms:bukkit:foliamc'
+include 'platforms:bukkit:engine'
