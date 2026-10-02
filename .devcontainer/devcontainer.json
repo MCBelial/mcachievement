@@ -1,9 +1,10 @@
 {
-  "name": "Java & Gradle Development",
+  "name": "Java 25 & Gradle Development",
   "image": "mcr.microsoft.com/devcontainers/java:25-bookworm",
   "features": {
-    "ghcr.io/devcontainers/features/gradle:1": {
-      "version": "latest"
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "none",
+      "installGradle": true
     }
   },
   "customizations": {
