@@ -1,0 +1,55 @@
+plugins {
+    id 'java-library'
+}
+
+repositories {
+    maven {
+        name = "spigotmc-repo"
+        url = "https://hub.spigotmc.org/nexus/content/repositories/snapshots/"
+    }
+}
+
+dependencies {
+    // The one module that re-exposes its siblings. Everything below core gets api and
+    // common through this, which is why the platform modules declare `core` rather than
+    // reaching for `:api` and `:common` directly.
+    api project(':api')
+    api project(':common')
+
+    // Compiled against the Spigot API — the API Paper and Folia BOTH provide — so the
+    // code in this module runs unchanged on either server.
+    //
+    // This is a ROTATING SNAPSHOT: a version can vanish from the repository between one
+    // build and the next, which presents as an unreachable repository rather than a
+    // missing artifact. The fallback is libs.paper.api, a superset of everything used
+    // here — swap this one line and the matching catalogue entry. See
+    // .agents/wiki/context/repository-map.md.
+    compileOnly libs.spigot.api
+
+    // compileOnly does not reach the test classpath.
+    testImplementation libs.spigot.api
+    testImplementation libs.junit.api
+    testRuntimeOnly libs.junit.engine
+    testRuntimeOnly libs.junit.launcher
+}
+
+test {
+    useJUnitPlatform()
+}
+
+base {
+    archivesName = "${rootProject.name}-bukkit-core"
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+
+            pom {
+                name = "${rootProject.name}-${project.name}"
+                description = "MCAchievement Plugin Bukkit Core"
+            }
+        }
+    }
+}

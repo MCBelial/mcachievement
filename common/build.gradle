@@ -1,0 +1,37 @@
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    // compileOnly, not api: common must not drag the API into a consumer's runtime.
+    compileOnly project(':api')
+    compileOnly libs.gson
+
+    testImplementation project(':api')
+    testImplementation libs.gson
+    testImplementation libs.junit.api
+    testImplementation libs.mockito.core
+    testRuntimeOnly libs.junit.engine
+    testRuntimeOnly libs.junit.launcher
+}
+
+test {
+    useJUnitPlatform()
+}
+
+base {
+    archivesName = "${rootProject.name}-common"
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+
+            pom {
+                name = "${rootProject.name}-${project.name}"
+                description = "MCAchievement Plugin Common"
+            }
+        }
+    }
+}
