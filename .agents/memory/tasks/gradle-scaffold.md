@@ -194,3 +194,34 @@ The shaded jar holds exactly one `plugin.yml` (`unzip -l | grep -c` prints `1`) 
 schedulers bundled, so the runtime platform choice needs no second download.
 
 **Depends on:** task 6 can start. The boundary test reads these four modules' sources.
+
+### Task 6 — `test/architecture-boundary`
+
+`ArchitectureBoundaryTest` reads the four platform modules' sources and fails the build
+when one of them names a storage internal — `InMemoryAchievementStore`,
+`SqlAchievementStore`, `StorageException`, or anything in the `common.storage` package.
+The facade, `AchievementStorage`, is the only sanctioned way in. Java cannot say "public
+within this Gradle project", so the rule is a test or it is nothing; a file path and line
+number are named in the failure, so the fix is visible without re-running anything.
+
+`common/build.gradle` declares the platform source trees as `inputs.files(...)` on the
+`test` task. **Proven necessary, not asserted.** With a real violation — the engine naming
+`InMemoryAchievementStore` — and the declaration removed, a plain `./gradlew :common:test`
+printed `> Task :common:test UP-TO-DATE` and `BUILD SUCCESSFUL`. The violation sat in the
+tree and the test never ran. With the declaration restored, the same tree and the same
+command failed. `--rerun-tasks` also masks it, which is why the check was run without flags.
+
+Two tests exist because of a failure mode in this one. `everyPlatformModuleIsCovered` fails
+when a module has a `build.gradle` but no row in `PLATFORM_SOURCE_ROOTS`, and
+`everyDeclaredRootExists` fails when a declared row points nowhere. Either way the boundary
+test reads nothing and passes by reading nothing, which is indistinguishable from a clean
+build. Verified by adding a `platforms/bukkit/probe` module: uncovered, the coverage test
+failed; with a row added, the boundary test then caught the violation inside it.
+
+The fourth test guards the rule against being widened until obeying it is impossible. It
+first asserted that `AchievementStorage`'s own source does not match the forbidden pattern,
+which failed — correctly, since constructing the backends is that class's entire job. The
+test now asserts the direction that matters: that a platform module importing or calling
+the facade does *not* match.
+
+**Depends on:** task 7 can start.
