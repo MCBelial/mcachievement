@@ -85,3 +85,62 @@ carrying an empty row.
 **Note for the next session:** registering a server does not reach a session that is
 already running. `.mcp.json` is read at session start, so these tools only appear natively
 after a restart. Until then the set is reachable over its HTTP transport.
+
+### Task 3 — `build/gradle-multi-project`
+
+Scaffolded the six-module build. The wrapper, `gradlew`, and `gradlew.bat` were copied from
+the sibling `mcidentity` rather than regenerated, so the two repositories build identically:
+Gradle 9.5.0, Java 25 toolchain, configuration cache and parallelism on. The foojay
+resolver provisions the JDK the toolchain asks for, which is why no JDK is vendored.
+
+`settings.gradle` holds six `include` statements and no build file for `platforms` or
+`platforms/bukkit` — those are container projects Gradle creates implicitly, and the root
+`subprojects` guard skips them. **A module without a `build.gradle` is skipped silently,
+not rejected**, so `./gradlew projects` is how a new module is confirmed to have registered.
+
+The root `build.gradle` holds the guard, the toolchain, the publishing gate, and `clean`.
+The gate is a plain `return` on the project name: only `api`, `common`, and
+`platforms:bukkit:core` reach GitHub Packages. `artifactId = "${rootProject.name}-${project.name}"`
+is load-bearing — without it all three would publish a colliding `io.github.mcbelial:api`.
+Credentials come only from `GITHUB_ACTOR` and `GITHUB_TOKEN`; nothing is hardcoded.
+
+`gradle/libs.versions.toml` is the single place a third-party version is pinned, and every
+version in it was checked against the live repository before being written down. The
+sibling scoping follows [`rules/gradle-multi-project.md`](../../rules/gradle-multi-project.md):
+`core` is the one module that re-exposes `api` and `common` with `api` scoping, and every
+server platform API is `compileOnly` because the running server provides it.
+
+`.gitignore` and `.gitattributes` landed with this task. The `.gitignore` already excluded
+`.agents/plans/`, which is what keeps the working plan out of history.
+
+**Carried on this branch, not by it:** `b783741`, the owner's own `.devcontainer` change,
+sits between task 3 and task 4. So this branch no longer points at task 3 alone.
+
+**Depends on:** task 4 may start.
+
+### Task 4 — `feat/api-common-contracts`
+
+Wrote the contracts and the data layer. `api` is contracts only — `MCAchievementProvider`,
+the `Achievement` and `AchievementProgress` records, the `AchievementCategory` enum, the
+`AchievementRegistry` interface, and the `AchievementStore` abstract class. Nothing in the
+module runs, schedules, or loads, so importing it can never start something as a side
+effect, and every operation that could touch storage returns a `CompletableFuture`.
+
+`common` is the RAM-first layer over that contract. `AchievementCache` loads through and
+publishes the **in-flight future** rather than the value, so N concurrent readers of a cold
+key produce one load rather than N. `CachedAchievementRegistry` guards its load with a
+compare-and-set so the same property holds across threads — Folia runs regions in parallel,
+which is why every shared structure here is concurrent. `AchievementService` is the
+`MCAchievementProvider` implementation: it updates the cache before it touches storage, so a
+player sees an unlock on the next read while the write is still in flight, and the returned
+future completes when the write is durable. `AsyncExecutor` owns the one shared daemon
+pool. `storage/` holds `InMemoryAchievementStore`, `SqlAchievementStore`, and
+`StorageException`.
+
+These are real minimal implementations rather than `// TODO` stubs — enough that every
+module compiles and the dependency directions are provable, not enough to pretend the
+storage backend is settled. Which backend actually fills `AchievementStore` is still an open
+decision; `SqlAchievementStore` is written against the interface so that stays reversible.
+
+**Depends on:** task 5 may start. `platforms:bukkit:core` is the next module and is the
+one that re-exposes everything written here.
