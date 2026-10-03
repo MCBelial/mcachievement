@@ -149,3 +149,48 @@ decision; `SqlAchievementStore` is written against the interface so that stays r
 
 **Depends on:** task 5 may start. `platforms:bukkit:core` is the next module and is the
 one that re-exposes everything written here.
+
+### Task 5 — `feat/bukkit-platform-modules`
+
+Wrote the four platform modules. `platforms/bukkit/core` holds `PlatformScheduler` — five
+methods, `runForEntity` / `runAtLocation` / `runGlobal` / `runAsync` /
+`runAsyncAtFixedRate` — plus `PlatformTask`, the `Schedulers` static access point, and
+`TranslatableText`. `papermc` supplies `PaperPlatformScheduler`, `foliamc` supplies
+`FoliaPlatformScheduler` wiring the entity, region, global, and async schedulers, and
+`engine` supplies `MCAchievementEnginePlugin` with `detectPlatform()` and the single
+`plugin.yml`.
+
+**The region, entity, and global distinction is the point of this task.** Folia partitions
+the world into independently ticking regions, so "run this on the thread that owns the
+data" is three different answers depending on whether the data is attached to an entity, to
+a coordinate, or to nothing at all. `mcidentity` has only entity and async; the shared
+documentation in both repositories describes all three while its implementation wires two,
+and closing that gap is what task 5 is for.
+
+**Verified, not assumed.** `paper-api` and `folia-api` at the pinned versions expose a
+byte-identical scheduler surface — `Entity.getScheduler()`, `Server#getRegionScheduler()`,
+`getGlobalRegionScheduler()`, and `getAsyncScheduler()`, all in
+`io.papermc.paper.threadedregions.scheduler` — so Paper has backported Folia's schedulers.
+`PaperPlatformScheduler` therefore uses them rather than the classic `BukkitScheduler`,
+because `BukkitScheduler.runTask` throws when called off the main thread and hopping back
+from `runAsync` is the pattern this plugin depends on. The two implementations are
+currently identical for that reason, and that is stated in their javadoc so a later reader
+does not take it for an oversight. They are still two classes: they compile against
+different artifacts, and they are where the platforms will diverge when they do.
+
+`api-version` is `'26.1.2'`, read out of the paper-api artifact's own `apiVersioning.json`
+rather than guessed from a Minecraft release name. The jar reports `api-version: '26.1.2'`.
+
+**One class added to `common`:** `AchievementStorage`, a factory placed deliberately outside
+the `common.storage` package. The engine has to open a store, and naming `InMemoryAchievementStore`
+directly would have made the storage layer reachable from platform modules — which is the
+boundary task 6 tests. `Backend` currently has one constant, because `SqlAchievementStore`
+compiles but no SQL dialect or driver has been chosen, and advertising the choice before it
+was made would be worse than omitting it. `parse` accepts any capitalisation and names the
+legal values in the failure, because a value typed into a config file is not a place to be
+strict.
+
+The shaded jar holds exactly one `plugin.yml` (`unzip -l | grep -c` prints `1`) with both
+schedulers bundled, so the runtime platform choice needs no second download.
+
+**Depends on:** task 6 can start. The boundary test reads these four modules' sources.
