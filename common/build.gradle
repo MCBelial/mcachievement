@@ -17,6 +17,19 @@ dependencies {
 
 test {
     useJUnitPlatform()
+
+    // ArchitectureBoundaryTest reads the platform modules' sources to prove they reach
+    // storage only through AchievementStorage. Those files are on no compile classpath of
+    // this module, so Gradle has no other way to know they changed — without this the test
+    // is UP-TO-DATE after its first run and a newly introduced violation never executes.
+    //
+    // The glob must cover every row of the test's PLATFORM_SOURCE_ROOTS. Two independent
+    // declarations of the same list is the actual hazard here, so the test asserts against
+    // one of them: everyPlatformModuleIsCovered fails when a module has a build.gradle but
+    // no row in the test.
+    inputs.files(
+        fileTree("${rootDir}/platforms/bukkit") { include '*/src/main/java/**/*.java' }
+    ).withPropertyName('platformSources').withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 base {
