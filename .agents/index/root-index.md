@@ -17,6 +17,7 @@ Read exactly one branch per task, plus `memory-index.md`, which is read every se
 | `{shared}/index/root-index.md` | The shared instruction set | You need a branching, commit, pull request, planning, or creator convention. |
 | [`agent-wiki-index.md`](agent-wiki-index.md) | `.agents/wiki/` agent knowledge | You need an SOP, domain guideline, or operating context written for agents. |
 | [`project-wiki-index.md`](project-wiki-index.md) | `wiki/` human documentation | You need a page written for a human reader — a contributor, server owner, or plugin author. |
+| [`logs-index.md`](logs-index.md) | `wiki/logs/` release history | You need to know what changed in a version, or whether a version directory may be created. |
 | [`memory-index.md`](memory-index.md) | `.agents/memory/` dynamic state | You need prior task state or must record progress. |
 
 ## Shared overrides

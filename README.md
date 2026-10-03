@@ -30,7 +30,7 @@ The full documentation is in [`wiki/`](wiki/), routed from
 ./gradlew build
 ```
 
-The artifact is `platforms/bukkit/engine/build/libs/MCAchievement.jar`. Copy it into a
+The artifact is `platforms/bukkit/engine/build/libs/MCAchievement-<version>.jar`. Copy it into a
 Paper or Folia server's `plugins/` directory. Full instructions in
 [Running the plugin](wiki/guides/running-the-plugin.md).
 

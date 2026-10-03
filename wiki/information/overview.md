@@ -50,5 +50,5 @@ These are deliberate and are not bugs:
 | Language | Java 25 |
 | Build | Gradle 9.5.0, multi-project, wrapper committed |
 | Targets | PaperMC and Folia, from one shaded jar |
-| Engine artifact | `MCAchievement.jar` |
+| Engine artifact | `MCAchievement-<version>.jar` |
 | Repository | <https://github.com/MCBelial/mcachievement> |
