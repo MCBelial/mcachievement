@@ -26,7 +26,8 @@ connector and is never vendored into this repository.
 | 4 | API and common contracts | Pure-Java contracts and the RAM-cached async data layer | mcachievement | `feat/api-common-contracts` | `api/src/main/java/**`, `common/src/main/java/**` | |
 | 5 | Bukkit platform modules | Shared core, Paper, Folia, and the universal engine jar | mcachievement | `feat/bukkit-platform-modules` | `platforms/bukkit/{core,papermc,foliamc,engine}/src/**` | |
 | 6 | Architecture boundary test | Enforce the storage boundary in the build graph | mcachievement | `test/architecture-boundary` | `common/src/test/java/**`, `common/build.gradle` | |
-| 7 | Release | Verify, log, and close the record | mcachievement | `chore/gradle-scaffold-release` | `wiki/logs/0/1/0/CHANGELOG.md`, this record | |
+| 7 | Human documentation | Write `README.md` and the `wiki/` tree | mcachievement | `docs/project-wiki` | `README.md`, `wiki/{information,guides,reference}/**`, `.agents/index/project-wiki-index.md` | |
+| 8 | Release | Verify, log, close the record, push the stack | mcachievement | `chore/gradle-scaffold-release` | `wiki/logs/0/1/0/CHANGELOG.md`, `.agents/index/logs-index.md`, this record | |
 
 ## Decisions
 
@@ -49,8 +50,12 @@ Recorded here because a later session would otherwise re-litigate them.
   `platforms:bukkit/engine` still compiles against the Folia API only.
 * **No `LICENSE`.** A license type, holder, and year are legal statements and are never
   invented. The owner has not supplied one.
-* **No push, no pull request, no merge.** Every task lands locally. Those are separate
-  gates the owner has not given.
+* **Push, pull request, and merge are authorized.** The owner granted all three explicitly
+  after tasks 1 through 6 landed locally, with the instruction to merge the stack in order
+  using rebase. This supersedes the earlier "every task lands locally" decision.
+* **`gh` is not installed in the Codespace.** The only credential in the environment is the
+  Codespaces token, which does carry `admin` on this repository, so `git push` and the REST
+  API work. Pull requests are therefore created with `curl` against `GITHUB_API_URL`.
 
 ## Task log
 
@@ -225,3 +230,36 @@ test now asserts the direction that matters: that a platform module importing or
 the facade does *not* match.
 
 **Depends on:** task 7 can start.
+
+### Task 7 — `docs/project-wiki`
+
+Wrote the human documentation tree, which did not exist until now. Five pages, all built
+from facts already verified in this repository rather than from intention:
+
+`information/overview.md` states what the project is and, at length, what it does *not* do
+— no content, no persistent storage, no commands, no CI, no license. That list is the most
+useful thing in the tree, because every one of those reads as a bug from the outside.
+`information/architecture.md` covers the six modules, the one-way dependency graph, the two
+server artifacts and why the Spigot API is absent, the five scheduler methods and why Paper
+uses its own region-aware schedulers, the storage boundary and its four tests, and the
+universal jar. `guides/building.md` and `guides/running-the-plugin.md` are task-oriented,
+and `reference/api-surface.md` documents the provider, the model records, and the
+translation-key convention.
+
+`README.md` stays an overview. It points into `wiki/` and adds nothing the wiki does not
+already say — the boundary is that detail belongs in one place, and that place is the wiki.
+
+**The agent page was rewritten, not just linked.** `.agents/wiki/context/repository-map.md`
+had grown into the place the facts lived, because there was nowhere else to put them. Now
+that `wiki/` exists, the two trees must not mirror: the module layout, the build command
+table, and the "not built yet" list were removed from the agent page and replaced with
+links. What stayed is genuinely agent-only — the consumer-mode bootstrap, the generated
+paths to leave alone, and the traps a human contributor does not hit, such as a `NO-SOURCE`
+compile proving nothing and `git cherry-pick --quit` for a stale `.git/sequencer`.
+
+**An index row for a file that does not exist is still a failure.** `project-wiki-index.md`
+was written with a row for `wiki/logs/0/1/0/CHANGELOG.md`, which task 8 creates. That is the
+exact defect task 2 avoided when it left the wiki index out entirely, and it was removed
+before the commit. The logs row arrives with the file.
+
+**Depends on:** task 8 can start.
