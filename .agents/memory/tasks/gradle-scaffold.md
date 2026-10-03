@@ -39,9 +39,14 @@ Recorded here because a later session would otherwise re-litigate them.
 * **Java 25 and Gradle 9.5.0**, copied from the sibling `mcidentity` rather than
   regenerated, so the two repositories build identically.
 * **PaperMC and Folia only.** A `spigotmc` module was considered and declined.
-* **`platforms/bukkit/core` compiles against the Spigot API** — the API Paper and Folia
-  both provide, so the code runs on both. It is a rotating snapshot; the fallback is
-  `paper-api`, which is a superset of what `core` uses.
+* **`platforms/bukkit/core` compiles against `paper-api`.** The Spigot API was the
+  obvious choice — the API both Paper and Folia provide — and it cannot be used, because
+  every user-facing string in that module must be a `Component.translatable()` and
+  Adventure is not in the Spigot API. Paper satisfies it, and is safe on both targets
+  because `folia-api` is a superset of `paper-api`. It is also a pinned release rather than
+  a rotating snapshot. **This supersedes the earlier "compiles against the Spigot API"
+  decision**; the switch is `build(gradle): compile bukkit core against the Paper API`.
+  `platforms:bukkit/engine` still compiles against the Folia API only.
 * **No `LICENSE`.** A license type, holder, and year are legal statements and are never
   invented. The owner has not supplied one.
 * **No push, no pull request, no merge.** Every task lands locally. Those are separate

@@ -2,7 +2,6 @@
 # a version is changed in one place. Project dependencies stay as `project(':name')`.
 
 [versions]
-spigot-api = "26.1.2-R0.1-SNAPSHOT"
 paper-api = "26.1.2.build.74-stable"
 folia-api = "26.1.2.build.8-stable"
 shadow = "9.4.1"
@@ -11,7 +10,6 @@ junit = "6.1.0"
 mockito = "5.23.0"
 
 [libraries]
-spigot-api = { module = "org.spigotmc:spigot-api", version.ref = "spigot-api" }
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper-api" }
 folia-api = { module = "dev.folia:folia-api", version.ref = "folia-api" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }

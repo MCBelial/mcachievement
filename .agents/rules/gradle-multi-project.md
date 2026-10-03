@@ -42,7 +42,7 @@ The scoping each module uses is deliberate. Do not promote a `compileOnly` to `a
 |---|---|---|---|
 | `api` | none (leaf) | — | Published library, `java-library`. |
 | `common` | `compileOnly project(':api')` | — | Must not drag `api` into consumers. |
-| `platforms:bukkit:core` | `api` on `:api` and `:common` | `spigot-api` | The one re-exposer. Compiled against the API both Paper and Folia provide. |
+| `platforms:bukkit:core` | `api` on `:api` and `:common` | `paper-api` | The one re-exposer. Needs Adventure, so the Spigot API cannot satisfy it. |
 | `platforms:bukkit:papermc` | `compileOnly` on all three | `paper-api` | Bundled into engine. |
 | `platforms:bukkit:foliamc` | `compileOnly` on all three | `folia-api` | Bundled into engine. |
 | `platforms:bukkit:engine` | `implementation` on all six | `folia-api` | The shaded artifact. |
@@ -63,14 +63,25 @@ The scoping each module uses is deliberate. Do not promote a `compileOnly` to `a
   capability conflict that Gradle rejects. Platform detection is runtime reflection, so no
   compile-time Paper or Spigot dependency is required.
 
-## The Spigot snapshot fallback
+## Why `core` compiles against Paper, not Spigot
 
-`platforms/bukkit/core` compiles against `org.spigotmc:spigot-api`, which is a **rotating
-snapshot** — a version can disappear from the repository between one build and the next.
-The fallback is `io.papermc.paper:paper-api`, which is a superset of everything `core`
-uses. The change is one line in `platforms/bukkit/core/build.gradle` and one entry in
-`gradle/libs.versions.toml`. It is documented in the repository map as well, because a
-build failure from a vanished snapshot looks like an unreachable repository.
+`platforms/bukkit/core` is shared between Paper and Folia, so the natural choice is the API
+both provide — the Spigot API. It cannot be used, for one reason: every user-facing string
+in this module must be a `Component.translatable()`, which is Adventure, and **the Spigot
+API does not provide Adventure**. A `core` compiled against Spigot could not produce the
+text the repository rules require.
+
+`io.papermc.paper:paper-api` satisfies it, and is safe on both targets because `folia-api`
+is a superset of `paper-api` — a Folia server provides every type `core` was compiled
+against. It is also a pinned release rather than a rotating snapshot, whose versions can
+disappear from the repository between one build and the next and present as an unreachable
+repository rather than a missing artifact.
+
+`platforms/bukkit/engine` still compiles against the Folia API only. It declares the single
+`org.spigotmc:spigot-api` capability and so supplies every Bukkit, Paper, and Folia type
+the bundled schedulers reference; declaring all three at once is a mutually exclusive
+capability conflict that Gradle rejects. Platform detection is runtime reflection, so it
+needs no compile-time Paper dependency.
 
 ## Publishing
 
