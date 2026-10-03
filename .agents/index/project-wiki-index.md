@@ -37,7 +37,11 @@ restate them. A fact that appears on both sides is a fact that will go stale on 
 |---|---|
 | [`wiki/reference/api-surface.md`](../../wiki/reference/api-surface.md) | The public API third-party plugins call, and the model records. |
 
-`wiki/logs/` does not exist yet. It is created by the release task, which adds the version
-directory, its `CHANGELOG.md`, a `logs-index.md` of its own, and the row here — all in that
-one commit. An index row pointing at a file that is not there is a routing failure that
-reads like a clean pass.
+## Logs
+
+Release notes, one directory per version. Routed from
+[`logs-index.md`](logs-index.md).
+
+| File | Purpose |
+|---|---|
+| [`wiki/logs/0/1/0/CHANGELOG.md`](../../wiki/logs/0/1/0/CHANGELOG.md) | 0.1.0 — the initial scaffold and contracts. |

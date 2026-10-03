@@ -5,7 +5,7 @@
 1. Build it — see [Building](building.md). The artifact is:
 
    ```
-   platforms/bukkit/engine/build/libs/MCAchievement.jar
+   platforms/bukkit/engine/build/libs/MCAchievement-<version>.jar
    ```
 
 2. Drop that one file into your server's `plugins/` directory.

@@ -18,8 +18,8 @@ add a build file to either; that guard is also what decides which modules publis
 | `:api` | nothing | none | Contracts only: `MCAchievementProvider`, the `Achievement` / `AchievementProgress` records, the `AchievementCategory` enum, `AchievementRegistry`, `AchievementStore`. Nothing in it runs, schedules, or loads. |
 | `:common` | `api` (`compileOnly`) | none | The RAM-first async data layer: `AchievementCache`, `CachedAchievementRegistry`, `AchievementService`, `AsyncExecutor`, and the storage implementations. |
 | `:platforms:bukkit:core` | `api`, `common` — both `api` | `paper-api` | Code shared by both servers: `PlatformScheduler`, `Schedulers`, `TranslatableText`. |
-| `:platforms:bukkit:papermc` | `api`, `common`, `core` — all `compileOnly` | `paper-api` | `PaperPlatformScheduler`. Shaded to `MCAchievementPaperMC.jar`. |
-| `:platforms:bukkit:foliamc` | `api`, `common`, `core` — all `compileOnly` | `folia-api` | `FoliaPlatformScheduler`. Shaded to `MCAchievementFoliaMC.jar`. |
+| `:platforms:bukkit:papermc` | `api`, `common`, `core` — all `compileOnly` | `paper-api` | `PaperPlatformScheduler`. Shaded to `MCAchievementPaperMC-<version>.jar`. |
+| `:platforms:bukkit:foliamc` | `api`, `common`, `core` — all `compileOnly` | `folia-api` | `FoliaPlatformScheduler`. Shaded to `MCAchievementFoliaMC-<version>.jar`. |
 | `:platforms:bukkit:engine` | all five, as `implementation` | `folia-api` | `MCAchievementEnginePlugin`, the `main:` in `plugin.yml`, and the shaded universal jar. |
 
 Only `:api`, `:common`, and `:platforms:bukkit:core` publish to GitHub Packages — the root
@@ -131,21 +131,21 @@ Three classes, each solving a specific problem:
 
 ## The universal jar
 
-`platforms:bukkit:engine` produces `MCAchievement.jar` with the Shadow plugin. Both
+`platforms:bukkit:engine` produces `MCAchievement-<version>.jar` with the Shadow plugin. Both
 scheduler implementations are bundled, so the runtime platform choice needs no second
 download — which is the point: the choice is made at enable time rather than install time.
 
-`MCAchievementPaperMC.jar` and `MCAchievementFoliaMC.jar` are **intermediates, not
+`MCAchievementPaperMC-<version>.jar` and `MCAchievementFoliaMC-<version>.jar` are **intermediates, not
 plugins**. Neither module carries resources of its own, so neither has a `plugin.yml` or a
 main class; they exist so `engine` has something to bundle. `engine` wires the ordering
 explicitly — its `compileJava` and `shadowJar` both depend on the two platform `shadowJar`
-tasks — rather than relying on Gradle's heuristics. **Install `MCAchievement.jar` only.**
+tasks — rather than relying on Gradle's heuristics. **Install `MCAchievement-<version>.jar` only.**
 
 The build strictly excludes every `plugin.yml` that did not come from the engine's own
 resources output, so the jar carries exactly one descriptor. Verify it after any change:
 
 ```bash
-unzip -l platforms/bukkit/engine/build/libs/MCAchievement.jar | grep -c plugin.yml   # must print 1
+unzip -l platforms/bukkit/engine/build/libs/MCAchievement-*.jar | grep -c plugin.yml   # must print 1
 ```
 
 This fails at server start rather than at build time, which is why it is worth checking by

@@ -30,8 +30,8 @@ Never invoke a system-installed `gradle`.
 ## Where the jar ends up
 
 ```
-platforms/bukkit/engine/build/libs/MCAchievement.jar    # built by shadowJar
-build/MCAchievement.jar                                 # copied there by exportJar
+platforms/bukkit/engine/build/libs/MCAchievement-<version>.jar    # built by shadowJar
+build/MCAchievement-<version>.jar                                 # copied there by exportJar
 ```
 
 `exportJar` also copies to `$ENGINE_PLUGIN_JAR_PATH/plugins/` when that variable points at
@@ -48,7 +48,7 @@ The build does **not** fail when the jar ends up with two descriptors. That surf
 server start instead, so check it by hand after any change to resources or dependencies:
 
 ```bash
-unzip -l platforms/bukkit/engine/build/libs/MCAchievement.jar | grep -c plugin.yml
+unzip -l platforms/bukkit/engine/build/libs/MCAchievement-*.jar | grep -c plugin.yml
 ```
 
 It must print `1`. The usual way to break it is a new resource whose name collides with one

@@ -20,14 +20,14 @@ connector and is never vendored into this repository.
 
 | # | Title | Scope (one line) | Repository | Branch | Files / areas | PR |
 |---|---|---|---|---|---|---|
-| 1 | Task record | Create this record before any of the work exists | mcachievement | `chore/gradle-scaffold-plan` | `.agents/memory/tasks/gradle-scaffold.md`, `.agents/index/memory-index.md` | |
-| 2 | Agent instruction set | Wire the connector and the activation contract | mcachievement | `chore/agent-instruction-set` | `.mcp.json`, `AGENTS.md`, `.agents/index/*`, `.agents/wiki/context/repository-map.md` | |
-| 3 | Gradle multi-project skeleton | Build files for all six modules | mcachievement | `build/gradle-multi-project` | `settings.gradle`, `build.gradle`, `gradle.properties`, `gradle/libs.versions.toml`, wrapper, six module `build.gradle` | |
-| 4 | API and common contracts | Pure-Java contracts and the RAM-cached async data layer | mcachievement | `feat/api-common-contracts` | `api/src/main/java/**`, `common/src/main/java/**` | |
-| 5 | Bukkit platform modules | Shared core, Paper, Folia, and the universal engine jar | mcachievement | `feat/bukkit-platform-modules` | `platforms/bukkit/{core,papermc,foliamc,engine}/src/**` | |
-| 6 | Architecture boundary test | Enforce the storage boundary in the build graph | mcachievement | `test/architecture-boundary` | `common/src/test/java/**`, `common/build.gradle` | |
-| 7 | Human documentation | Write `README.md` and the `wiki/` tree | mcachievement | `docs/project-wiki` | `README.md`, `wiki/{information,guides,reference}/**`, `.agents/index/project-wiki-index.md` | |
-| 8 | Release | Verify, log, close the record, push the stack | mcachievement | `chore/gradle-scaffold-release` | `wiki/logs/0/1/0/CHANGELOG.md`, `.agents/index/logs-index.md`, this record | |
+| 1 | Task record | Create this record before any of the work exists | mcachievement | `chore/gradle-scaffold-plan` | `.agents/memory/tasks/gradle-scaffold.md`, `.agents/index/memory-index.md` || #1 |
+| 2 | Agent instruction set | Wire the connector and the activation contract | mcachievement | `chore/agent-instruction-set` | `.mcp.json`, `AGENTS.md`, `.agents/index/*`, `.agents/wiki/context/repository-map.md` || #2 |
+| 3 | Gradle multi-project skeleton | Build files for all six modules | mcachievement | `build/gradle-multi-project` | `settings.gradle`, `build.gradle`, `gradle.properties`, `gradle/libs.versions.toml`, wrapper, six module `build.gradle` || #3 |
+| 4 | API and common contracts | Pure-Java contracts and the RAM-cached async data layer | mcachievement | `feat/api-common-contracts` | `api/src/main/java/**`, `common/src/main/java/**` || #4 |
+| 5 | Bukkit platform modules | Shared core, Paper, Folia, and the universal engine jar | mcachievement | `feat/bukkit-platform-modules` | `platforms/bukkit/{core,papermc,foliamc,engine}/src/**` || #5 |
+| 6 | Architecture boundary test | Enforce the storage boundary in the build graph | mcachievement | `test/architecture-boundary` | `common/src/test/java/**`, `common/build.gradle` || #6 |
+| 7 | Human documentation | Write `README.md` and the `wiki/` tree | mcachievement | `docs/project-wiki` | `README.md`, `wiki/{information,guides,reference}/**`, `.agents/index/project-wiki-index.md` || #7 |
+| 8 | Release | Verify, log, close the record, push the stack | mcachievement | `chore/gradle-scaffold-release` | `wiki/logs/0/1/0/CHANGELOG.md`, `.agents/index/logs-index.md`, this record || #8 |
 
 ## Decisions
 
@@ -36,7 +36,9 @@ Recorded here because a later session would otherwise re-litigate them.
 * **Coordinates.** `io.github.mcbelial`, org `MCBelial`, repository `mcachievement` —
   derived from the git remote, not chosen.
 * **Version `0.1.0`.** The repository had no version. Approved with the plan; a later
-  change needs fresh approval per `rules/versioning.md`.
+  change needs fresh approval per `rules/versioning.md`. The same approval covers the
+  `wiki/logs/0/1/0/` directory, which is a version claim in its own right — it is created
+  once, in task 8, for that version and not for any later one.
 * **Java 25 and Gradle 9.5.0**, copied from the sibling `mcidentity` rather than
   regenerated, so the two repositories build identically.
 * **PaperMC and Folia only.** A `spigotmc` module was considered and declined.
@@ -263,3 +265,26 @@ exact defect task 2 avoided when it left the wiki index out entirely, and it was
 before the commit. The logs row arrives with the file.
 
 **Depends on:** task 8 can start.
+
+### Task 8 — `chore/gradle-scaffold-release`
+
+Ran the full verification suite, all of it green: `./gradlew build`,
+`:platforms:bukkit:engine:shadowJar`, `unzip -l … | grep -c plugin.yml` printing `1`, and
+`./gradlew projects` listing all six modules. Plus the instruction-set checks — no
+`INDEX.md` anywhere, `.agents/plans/` still ignored, and no session identifier in any
+commit message.
+
+**One documentation error, caught here and corrected here rather than amended away.** Task
+7 named the artifact `MCAchievement.jar`. The real file is `MCAchievement-0.1.0.jar` —
+Gradle appends the version to `archivesName`. Every reference now reads
+`MCAchievement-<version>.jar`, and the two `unzip` commands use a glob so they are still
+copy-pasteable. The correction is committed here rather than amended into task 7 because the
+release task is where verification found it, and a commit that quietly rewrites the branch
+below it is a worse record than one that says what was wrong and when it was noticed.
+
+`wiki/logs/0/1/0/CHANGELOG.md` and `.agents/index/logs-index.md` land together with their
+rows in `project-wiki-index.md` and the root index, which is the first time the logs tree
+exists. Task 7 deliberately left the logs row out rather than point at a file that was not
+there yet.
+
+**Depends on:** nothing. This closes the scaffold.
