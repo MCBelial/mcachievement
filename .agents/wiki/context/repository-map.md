@@ -87,11 +87,13 @@ These fail **silently**. A green build is not evidence that they are fine.
 * **A new platform module is picked up by the Gradle `fileTree` glob but not by the test
   itself**, which reads an explicit `PLATFORM_SOURCE_ROOTS` array. The test goes stale
   and passes, having read nothing. Each new module needs a row there.
-* **The Spigot API is a rotating snapshot.** `platforms/bukkit/core` compiles against
-  `org.spigotmc:spigot-api`, and a version can vanish between one build and the next —
-  which presents as an unreachable repository rather than a missing artifact. The
-  fallback is `paper-api`, a superset of what `core` uses: one line in
-  `platforms/bukkit/core/build.gradle` and one entry in `gradle/libs.versions.toml`.
+* **`platforms/bukkit/core` compiles against `paper-api`, not the Spigot API.**
+  `Component.translatable()` is Adventure, and the Spigot API does not provide it — so the
+  Spigot API cannot satisfy what `core` is required to do. Paper is also a pinned release
+  rather than a rotating snapshot, whose versions can vanish between one build and the next
+  and present as an unreachable repository. Paper is safe for both targets because
+  `folia-api` is a superset of `paper-api`: a Folia server provides every type `core` was
+  compiled against.
 * **Shading can produce two `plugin.yml` files.** The engine excludes every copy that did
   not come from its own resources output, and the usual way to break that is a new
   resource whose name collides with one in a dependency jar. It does not fail the build;

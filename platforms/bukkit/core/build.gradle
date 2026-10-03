@@ -4,8 +4,8 @@ plugins {
 
 repositories {
     maven {
-        name = "spigotmc-repo"
-        url = "https://hub.spigotmc.org/nexus/content/repositories/snapshots/"
+        name = "papermc-repo"
+        url = "https://repo.papermc.io/repository/maven-public/"
     }
 }
 
@@ -16,18 +16,18 @@ dependencies {
     api project(':api')
     api project(':common')
 
-    // Compiled against the Spigot API — the API Paper and Folia BOTH provide — so the
-    // code in this module runs unchanged on either server.
+    // Compiled against the Paper API, which is what makes Component.translatable()
+    // available — Adventure ships with Paper and Folia, and the user-facing text in this
+    // module is required to be translatable with an English fallback.
     //
-    // This is a ROTATING SNAPSHOT: a version can vanish from the repository between one
-    // build and the next, which presents as an unreachable repository rather than a
-    // missing artifact. The fallback is libs.paper.api, a superset of everything used
-    // here — swap this one line and the matching catalogue entry. See
-    // .agents/wiki/context/repository-map.md.
-    compileOnly libs.spigot.api
+    // Paper is safe for both targets because folia-api is a superset of paper-api: a
+    // Folia server provides every type this module was compiled against. It is also a
+    // pinned release rather than the rotating Spigot snapshot, which can vanish between
+    // one build and the next and presents as an unreachable repository.
+    compileOnly libs.paper.api
 
     // compileOnly does not reach the test classpath.
-    testImplementation libs.spigot.api
+    testImplementation libs.paper.api
     testImplementation libs.junit.api
     testRuntimeOnly libs.junit.engine
     testRuntimeOnly libs.junit.launcher
