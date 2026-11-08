@@ -22,7 +22,6 @@ Run these from the repository root.
 | `./gradlew test` | Tests only, across all modules. |
 | `./gradlew :common:test` | The data-layer tests, including `ArchitectureBoundaryTest`. |
 | `./gradlew :platforms:engine:shadowJar` | Builds the universal jar. |
-| `./gradlew :platforms:engine:exportJar` | Copies the jar to the root `build/`, and to a test server when `ENGINE_PLUGIN_JAR_PATH` is set. Runs automatically as `build.finalizedBy`. |
 | `./gradlew projects` | Lists the modules the build actually registered. |
 | `./gradlew clean` | Deletes the **root** `build/` only — not each module's. |
 
@@ -32,16 +31,10 @@ Never invoke a system-installed `gradle`.
 
 ```
 platforms/engine/build/libs/MCAchievement-<version>.jar    # built by shadowJar
-build/MCAchievement-<version>.jar                                 # copied there by exportJar
 ```
 
-`exportJar` also copies to `$ENGINE_PLUGIN_JAR_PATH/plugins/` when that variable points at
-an existing directory, which is how a local test server picks up a rebuild:
-
-```bash
-export ENGINE_PLUGIN_JAR_PATH=/path/to/test-server/plugins
-./gradlew build
-```
+This is the jar the Release workflow attaches to a GitHub release. To try a build on a
+local test server, copy it into that server's `plugins/` directory.
 
 ## Check the shaded jar before shipping it
 
