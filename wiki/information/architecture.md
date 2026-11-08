@@ -91,7 +91,7 @@ command can run. It is `volatile` because Folia's region threads read it after e
 Platform modules reach storage **only** through `AchievementStorage`:
 
 ```java
-final AchievementStore store = AchievementStorage.open(AchievementStorage.Backend.MEMORY);
+final AchievementStore store = AchievementStorage.open(AchievementStorage.Backend.SQLITE, file);
 ```
 
 `AchievementStorage` lives deliberately *outside* the `common.storage` package. It is a

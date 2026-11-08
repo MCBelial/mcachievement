@@ -20,6 +20,7 @@ The full documentation is in [`wiki/`](wiki/), routed from
 |---|---|
 | [Overview](wiki/information/overview.md) | What the project is, and its current limits. |
 | [Architecture](wiki/information/architecture.md) | The modules, scheduling, and the storage boundary. |
+| [Accounts and storage](wiki/information/accounts-and-storage.md) | MCIdentity accounts, SQLite, and defining achievements. |
 | [Building](wiki/guides/building.md) | Commands, the shaded jar, and two silent build failures. |
 | [Running the plugin](wiki/guides/running-the-plugin.md) | Installing on a server, and troubleshooting enable. |
 | [Releasing](wiki/guides/releasing.md) | How CI publishes and releases a version. |

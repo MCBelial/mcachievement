@@ -23,21 +23,22 @@ storage backend — see [What is not built yet](#what-is-not-built-yet).
 
 * Registers an `MCAchievementProvider` through Bukkit's `ServicesManager` at enable time, so
   other plugins can obtain it rather than constructing it.
-* Loads achievement definitions once into a registry, and player progress through a RAM
-  cache that loads through to storage asynchronously.
+* Loads achievement definitions from `config.yml` once into a registry, and account
+  progress through a RAM cache that loads through to SQLite asynchronously.
+* Keys progress by account — a player's active MCIdentity identity when MCIdentity is
+  installed, the player otherwise — as described in
+  [Accounts and storage](accounts-and-storage.md).
 * Keeps every shared structure concurrent, because Folia ticks regions in parallel.
 
 ## What is not built yet
 
 These are deliberate and are not bugs:
 
-* **No persistent storage.** The in-memory backend is the only one the
-  `AchievementStorage` facade currently offers. `SqlAchievementStore` compiles against the
-  `AchievementStore` contract, but no SQL dialect or driver has been chosen, so the facade
-  does not advertise it yet.
-* **No achievement content.** The modules hold contracts, not features. Nothing is awarded
-  by gameplay events.
-* **No commands, permissions, or configuration file.** Not designed yet.
+* **Nothing is awarded by gameplay events.** Achievements are defined in `config.yml` and
+  awarded through the API; no listener awards one on its own yet.
+* **No commands.** Not designed yet.
+* **SQLite and memory storage only.** MySQL, PostgreSQL and the central server are not
+  offered.
 * **No `LICENSE`.** A license type, holder, and year are legal statements and are never
   invented by an agent. The owner has to supply one.
 

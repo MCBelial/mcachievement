@@ -23,6 +23,7 @@ restate them. A fact that appears on both sides is a fact that will go stale on 
 |---|---|
 | [`wiki/information/overview.md`](../../wiki/information/overview.md) | What the project is, who it is for, and what is not built yet. |
 | [`wiki/information/architecture.md`](../../wiki/information/architecture.md) | The modules, the dependency direction, scheduling, and the storage boundary. |
+| [`wiki/information/accounts-and-storage.md`](../../wiki/information/accounts-and-storage.md) | Who progress belongs to with and without MCIdentity, the SQLite table, the 0.1.0 migration, and config-defined achievements. |
 
 ## Guides
 
