@@ -5,3 +5,8 @@
 plugins {
     id 'io.github.mcengine.build-logic' version '0.1.0'
 }
+
+mcengineBuild {
+    // The MCAgents tools, published beside api, common and bukkit as in MCAgents.
+    publishedModules.add('tools')
+}

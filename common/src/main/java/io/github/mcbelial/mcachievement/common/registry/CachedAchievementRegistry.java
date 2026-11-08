@@ -5,6 +5,7 @@ import io.github.mcbelial.mcachievement.api.model.AchievementCategory;
 import io.github.mcbelial.mcachievement.api.registry.AchievementRegistry;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -145,6 +146,7 @@ public final class CachedAchievementRegistry implements AchievementRegistry {
         }
 
         this.byCategory.set(Map.copyOf(grouped));
-        this.definitions.set(Map.copyOf(byId));
+        // Unmodifiable rather than Map.copyOf, which would lose the configuration order.
+        this.definitions.set(Collections.unmodifiableMap(byId));
     }
 }

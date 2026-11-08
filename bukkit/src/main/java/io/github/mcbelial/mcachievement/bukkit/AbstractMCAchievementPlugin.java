@@ -3,6 +3,8 @@ package io.github.mcbelial.mcachievement.bukkit;
 import io.github.mcbelial.mcachievement.api.MCAchievementProvider;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
+import io.github.mcbelial.mcachievement.bukkit.bridge.BukkitAchievementToolPort;
+import io.github.mcbelial.mcachievement.bukkit.bridge.MCAgentsToolRegistrar;
 import io.github.mcbelial.mcachievement.bukkit.config.AchievementsConfig;
 import io.github.mcbelial.mcachievement.bukkit.config.StorageConfig;
 import io.github.mcbelial.mcachievement.bukkit.host.AccountBinding;
@@ -61,6 +63,8 @@ public abstract class AbstractMCAchievementPlugin extends JavaPlugin {
         getServer().getServicesManager()
                 .register(MCAchievementProvider.class, this.provider, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(new PlayerQuitListener(this.provider, getLogger()), this);
+        // Optional: MCAgents is a soft dependency, bound by reflection.
+        MCAgentsToolRegistrar.register(new BukkitAchievementToolPort(this, this.provider), getLogger());
         getLogger().info("MCAchievement is enabled. Third-party plugins can request "
                 + MCAchievementProvider.class.getName() + " from the services manager.");
     }
