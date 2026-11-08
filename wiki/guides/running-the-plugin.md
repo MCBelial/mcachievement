@@ -32,16 +32,9 @@ plugin outright rather than letting detection run.
 
 ## Local development against a test server
 
-Set `ENGINE_PLUGIN_JAR_PATH` and every build copies the jar into that server's `plugins/`
-directory, so a rebuild is picked up on the next start:
-
-```bash
-export ENGINE_PLUGIN_JAR_PATH=/path/to/test-server/plugins
-./gradlew build
-```
-
-The path must already exist and be a directory — the task does not create it, and it
-deletes nothing there. Nothing in a server's `plugins/` directory is this build's to remove.
+Build with `./gradlew build` and copy
+`platforms/engine/build/libs/MCAchievement-<version>.jar` into the test server's `plugins/`
+directory, replacing the previous MCAchievement jar.
 
 ## If the plugin does not enable
 
