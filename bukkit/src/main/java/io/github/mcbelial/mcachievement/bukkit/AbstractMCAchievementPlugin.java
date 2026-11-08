@@ -1,18 +1,24 @@
 package io.github.mcbelial.mcachievement.bukkit;
 
 import io.github.mcbelial.mcachievement.api.MCAchievementProvider;
+import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
+import io.github.mcbelial.mcachievement.bukkit.config.AchievementsConfig;
+import io.github.mcbelial.mcachievement.bukkit.config.StorageConfig;
+import io.github.mcbelial.mcachievement.bukkit.host.AccountBinding;
+import io.github.mcbelial.mcachievement.bukkit.listener.PlayerQuitListener;
 import io.github.mcbelial.mcachievement.bukkit.scheduler.PlatformScheduler;
 import io.github.mcbelial.mcachievement.bukkit.scheduler.Schedulers;
 import io.github.mcbelial.mcachievement.common.AchievementService;
-import io.github.mcbelial.mcachievement.common.AchievementStorage;
 import io.github.mcbelial.mcachievement.common.AsyncExecutor;
+import io.github.mcbelial.mcachievement.common.account.PlayerAccounts;
 import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
 import io.github.mcbelial.mcachievement.common.registry.CachedAchievementRegistry;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.time.Clock;
+import java.util.List;
 import java.util.logging.Level;
 
 /**
@@ -29,7 +35,8 @@ import java.util.logging.Level;
  */
 public abstract class AbstractMCAchievementPlugin extends JavaPlugin {
 
-    private MCAchievementProvider provider;
+    private AchievementService provider;
+    private AchievementStore store;
 
     /**
      * Builds the scheduler for the server this plugin is running on.
@@ -41,6 +48,7 @@ public abstract class AbstractMCAchievementPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         Schedulers.set(createScheduler());
+        saveDefaultConfig();
 
         try {
             this.provider = startProvider();
@@ -52,6 +60,7 @@ public abstract class AbstractMCAchievementPlugin extends JavaPlugin {
 
         getServer().getServicesManager()
                 .register(MCAchievementProvider.class, this.provider, this, ServicePriority.Normal);
+        getServer().getPluginManager().registerEvents(new PlayerQuitListener(this.provider, getLogger()), this);
         getLogger().info("MCAchievement is enabled. Third-party plugins can request "
                 + MCAchievementProvider.class.getName() + " from the services manager.");
     }
@@ -63,6 +72,11 @@ public abstract class AbstractMCAchievementPlugin extends JavaPlugin {
         if (this.provider != null) {
             getServer().getServicesManager().unregister(MCAchievementProvider.class, this.provider);
             this.provider = null;
+        }
+        if (this.store != null) {
+            // Queued behind every pending write; not awaited, for the reason below.
+            this.store.close();
+            this.store = null;
         }
 
         // The shared pool is process-wide, so this shuts down every pending flush. Awaiting
@@ -79,7 +93,7 @@ public abstract class AbstractMCAchievementPlugin extends JavaPlugin {
      * @return the provider
      * @throws IllegalStateException if the service did not start
      */
-    public MCAchievementProvider provider() {
+    public AchievementService provider() {
         if (this.provider == null) {
             throw new IllegalStateException("MCAchievement is not enabled; there is no provider");
         }
@@ -87,16 +101,26 @@ public abstract class AbstractMCAchievementPlugin extends JavaPlugin {
     }
 
     /**
-     * Assembles the service: a store, the cache in front of it, the definitions loaded
-     * once into the registry, and the provider that ties them together.
+     * Assembles the service: the configured store, the cache in front of it, the
+     * definitions from {@code config.yml}, the account binding, and the provider that ties
+     * them together.
      *
      * @return the assembled provider
      */
     private AchievementService startProvider() {
-        final AchievementStore store = AchievementStorage.open(AchievementStorage.Backend.MEMORY);
-        final AchievementCache cache = new AchievementCache(store);
-        final CachedAchievementRegistry registry = new CachedAchievementRegistry(store::loadAll);
+        this.store = StorageConfig.open(getConfig(), getDataFolder());
+        this.store.open().exceptionally(failure -> {
+            getLogger().log(Level.SEVERE, "Could not prepare achievement storage; progress will not be saved.",
+                    failure);
+            return null;
+        });
 
-        return new AchievementService(registry, cache, store, Clock.systemUTC());
+        final List<Achievement> definitions = AchievementsConfig.read(getConfig(), getLogger());
+        getLogger().info(() -> "Loaded " + definitions.size() + " achievement definitions.");
+
+        final PlayerAccounts accounts = AccountBinding.bind(this);
+        final AchievementCache cache = new AchievementCache(this.store);
+        return new AchievementService(new CachedAchievementRegistry(definitions), cache, this.store,
+                Clock.systemUTC(), accounts);
     }
 }
