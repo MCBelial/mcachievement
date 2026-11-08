@@ -1,47 +1,52 @@
 package io.github.mcbelial.mcachievement.common.storage;
 
+import io.github.mcbelial.mcachievement.api.model.Account;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
-import io.github.mcbelial.mcachievement.common.AsyncExecutor;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
-import java.sql.Timestamp;
+import java.sql.Types;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * A durable backend over any JDBC source.
+ * A durable backend over any JDBC source, keyed by account.
  *
- * <p>Takes a {@link java.sql.Connection} rather than a driver or a URL, so this class
- * compiles and is testable against an in-memory database without the module taking a
- * dependency on a driver. Choosing SQLite, MySQL, or PostgreSQL is the caller's decision.
+ * <p>Progress rows are keyed by {@code (account_type, account_uuid, achievement_id)}, the
+ * same {@code account_type} + {@code account_uuid} pair MCEconomy keys wallets by, so an
+ * identity's progress and a player's never share a row.
+ *
+ * <p>Takes a {@link ConnectionSource} rather than a driver or a URL, so this class compiles
+ * and is testable without the module depending on a driver. Choosing SQLite, MySQL, or
+ * PostgreSQL is the caller's decision.
  *
  * <p><strong>Every statement is a {@link PreparedStatement} with its parameters bound.</strong>
- * A player UUID and an achievement id are attacker-influenced in the sense that any
- * plugin or client can supply them, so string-concatenated SQL is never acceptable here.
- * Column names are the only identifiers written into the statement text, and those are
- * compile-time constants in this file.
+ * Account ids and achievement ids can come from any plugin, so string-concatenated values are
+ * never acceptable here. The table and column names written into statement text are
+ * compile-time constants in {@link ProgressSchema}.
  *
- * <p>Every operation runs on {@link AsyncExecutor} and returns a future. A connection is
- * taken and returned per operation, so a slow query holds a pool slot rather than a
- * connection for the length of a player's session.
+ * <p>Every operation runs on this store's own single-thread executor and returns a future.
+ * One thread means writes are applied in the order they were asked for and a file database
+ * such as SQLite never sees two writers at once.
  */
 public final class SqlAchievementStore extends AchievementStore {
 
-    private static final String TABLE = "mcachievement_progress";
     private static final int BATCH_SIZE = 500;
 
     private final ConnectionSource connectionSource;
+    private final ExecutorService executor;
+    private final AtomicReference<CompletableFuture<Void>> ready = new AtomicReference<>();
 
     /**
      * Supplies a connection for one operation. Implemented by the caller, which is where
@@ -60,138 +65,159 @@ public final class SqlAchievementStore extends AchievementStore {
     }
 
     /**
-     * Creates a store over the given connection source.
+     * Creates a store over the given connection source, with its own worker thread.
      *
      * @param connectionSource supplies a connection per operation
      */
     public SqlAchievementStore(final ConnectionSource connectionSource) {
         this.connectionSource = Objects.requireNonNull(connectionSource, "connectionSource must not be null");
+        this.executor = Executors.newSingleThreadExecutor(runnable -> {
+            final Thread thread = new Thread(runnable, "MCAchievement-SQL");
+            thread.setDaemon(true);
+            return thread;
+        });
     }
 
     /**
-     * Creates the progress table if it is absent.
+     * Creates the progress table if it is absent and migrates a 0.1.0 table in place.
      *
-     * <p>Idempotent, so it is safe on every boot. Definitions are configuration rather
-     * than player data and are deliberately not stored here — the cache is seeded from
-     * configuration, which is where a server owner edits them.
+     * <p>Runs once; a second call returns the same future. Every other operation waits for
+     * it, so a caller that never calls it still gets a prepared table.
      *
-     * @return a future completing when the table exists
+     * @return a future completing when the table is ready
      */
-    public CompletableFuture<Void> createSchema() {
-        return CompletableFuture
-                .supplyAsync(() -> {
-                    try (Connection connection = this.connectionSource.open();
-                         Statement statement = connection.createStatement()) {
-
-                        statement.executeUpdate(
-                                "CREATE TABLE IF NOT EXISTS " + TABLE + " ("
-                                        + "player_id VARCHAR(36) NOT NULL, "
-                                        + "achievement_id VARCHAR(128) NOT NULL, "
-                                        + "tier INT NOT NULL, "
-                                        + "unlocked_at BIGINT, "
-                                        + "PRIMARY KEY (player_id, achievement_id))");
-
-                        return null;
-                    } catch (final SQLException exception) {
-                        throw new StorageException("Failed to create the progress table", exception);
-                    }
-                }, AsyncExecutor.executor());
+    @Override
+    public CompletableFuture<Void> open() {
+        final CompletableFuture<Void> existing = this.ready.get();
+        if (existing != null) {
+            return existing;
+        }
+        final CompletableFuture<Void> created = new CompletableFuture<>();
+        if (!this.ready.compareAndSet(null, created)) {
+            return this.ready.get();
+        }
+        CompletableFuture.runAsync(() -> {
+            try (Connection connection = this.connectionSource.open()) {
+                ProgressSchema.prepare(connection);
+            } catch (final SQLException exception) {
+                throw new StorageException("Failed to prepare the progress table", exception);
+            }
+        }, this.executor).whenComplete((ignored, failure) -> {
+            if (failure != null) {
+                created.completeExceptionally(failure);
+            } else {
+                created.complete(null);
+            }
+        });
+        return created;
     }
 
     @Override
     public CompletableFuture<List<Achievement>> loadAll() {
-        // Definitions are not stored. Returning an empty list is the honest answer, and a
-        // caller composes with it exactly as it would with a slow backend.
+        // Definitions are configuration, not player data, and are deliberately not stored.
         return CompletableFuture.completedFuture(List.of());
     }
 
     @Override
-    public CompletableFuture<List<AchievementProgress>> loadProgress(final UUID playerId) {
-        Objects.requireNonNull(playerId, "playerId must not be null");
-        final String id = playerId.toString();
+    public CompletableFuture<List<AchievementProgress>> loadProgress(final Account account) {
+        Objects.requireNonNull(account, "account must not be null");
 
-        return CompletableFuture.supplyAsync(() -> {
-            final String sql = "SELECT achievement_id, tier, unlocked_at FROM " + TABLE
-                    + " WHERE player_id = ?";
-
+        return open().thenApplyAsync(ignored -> {
             try (Connection connection = this.connectionSource.open();
-                 PreparedStatement statement = connection.prepareStatement(sql)) {
+                 PreparedStatement statement = connection.prepareStatement(ProgressSchema.SELECT)) {
 
-                statement.setString(1, id);
+                statement.setString(1, account.type());
+                statement.setString(2, account.uuid().toString());
 
                 final List<AchievementProgress> records = new ArrayList<>();
                 try (ResultSet results = statement.executeQuery()) {
                     while (results.next()) {
                         final long unlockedAt = results.getLong("unlocked_at");
+                        final boolean locked = results.wasNull() || unlockedAt <= 0L;
                         records.add(new AchievementProgress(
-                                playerId,
+                                account,
                                 results.getString("achievement_id"),
                                 results.getInt("tier"),
-                                results.wasNull() || unlockedAt <= 0L
-                                        ? Optional.empty()
-                                        : Optional.of(Instant.ofEpochMilli(unlockedAt))));
+                                locked ? Optional.empty() : Optional.of(Instant.ofEpochMilli(unlockedAt))));
                     }
                 }
                 return List.copyOf(records);
 
             } catch (final SQLException exception) {
-                throw new StorageException("Failed to load progress for " + id, exception);
+                throw new StorageException("Failed to load progress for " + account, exception);
             }
-        }, AsyncExecutor.executor());
+        }, this.executor);
     }
 
     @Override
-    public CompletableFuture<Void> saveProgress(
-            final UUID playerId,
-            final List<AchievementProgress> records) {
+    public CompletableFuture<Void> saveProgress(final Account account, final List<AchievementProgress> records) {
+        Objects.requireNonNull(account, "account must not be null");
+        final List<AchievementProgress> snapshot =
+                List.copyOf(Objects.requireNonNull(records, "records must not be null"));
 
-        Objects.requireNonNull(playerId, "playerId must not be null");
-        Objects.requireNonNull(records, "records must not be null");
-
-        return CompletableFuture.runAsync(() -> {
-            final String deleteSql = "DELETE FROM " + TABLE + " WHERE player_id = ?";
-            final String insertSql = "INSERT INTO " + TABLE
-                    + " (player_id, achievement_id, tier, unlocked_at) VALUES (?, ?, ?, ?)";
-
+        return open().thenRunAsync(() -> {
             try (Connection connection = this.connectionSource.open()) {
-
-                // Replace wholesale rather than diffing. A player's whole record set is
-                // small, and a diff would have to reason about rows this process never
-                // loaded — a cache that was only partially warm would silently drop
-                // progress it did not know about.
-                try (PreparedStatement delete = connection.prepareStatement(deleteSql)) {
-                    delete.setString(1, playerId.toString());
-                    delete.executeUpdate();
+                final boolean autoCommit = connection.getAutoCommit();
+                connection.setAutoCommit(false);
+                try {
+                    replace(connection, account, snapshot);
+                    connection.commit();
+                } catch (final SQLException | RuntimeException failure) {
+                    connection.rollback();
+                    throw failure;
+                } finally {
+                    connection.setAutoCommit(autoCommit);
                 }
-
-                try (PreparedStatement insert = connection.prepareStatement(insertSql)) {
-                    int pending = 0;
-                    for (final AchievementProgress record : records) {
-                        insert.setString(1, playerId.toString());
-                        insert.setString(2, requireId(record.achievementId()));
-                        insert.setInt(3, requireTier(record.tier()));
-                        insert.setTimestamp(4, record.unlockedAt()
-                                .map(instant -> Timestamp.from(instant))
-                                .orElse(null));
-                        insert.addBatch();
-
-                        if (++pending % BATCH_SIZE == 0) {
-                            insert.executeBatch();
-                        }
-                    }
-                    if (pending % BATCH_SIZE != 0) {
-                        insert.executeBatch();
-                    }
-                }
-
             } catch (final SQLException exception) {
-                throw new StorageException("Failed to save progress for " + playerId, exception);
+                throw new StorageException("Failed to save progress for " + account, exception);
             }
-        }, AsyncExecutor.executor());
+        }, this.executor);
+    }
+
+    /**
+     * Replaces an account's rows wholesale, inside the caller's transaction.
+     *
+     * <p>Wholesale rather than a diff: an account's record set is small, and a diff would
+     * have to reason about rows this process never loaded.
+     */
+    private void replace(final Connection connection, final Account account, final List<AchievementProgress> records)
+            throws SQLException {
+
+        final String uuid = account.uuid().toString();
+        try (PreparedStatement delete = connection.prepareStatement(ProgressSchema.DELETE)) {
+            delete.setString(1, account.type());
+            delete.setString(2, uuid);
+            delete.executeUpdate();
+        }
+
+        try (PreparedStatement insert = connection.prepareStatement(ProgressSchema.INSERT)) {
+            int pending = 0;
+            for (final AchievementProgress record : records) {
+                insert.setString(1, account.type());
+                insert.setString(2, uuid);
+                insert.setString(3, requireId(record.achievementId()));
+                insert.setInt(4, requireTier(record.tier()));
+                if (record.unlockedAt().isPresent()) {
+                    insert.setLong(5, record.unlockedAt().get().toEpochMilli());
+                } else {
+                    insert.setNull(5, Types.BIGINT);
+                }
+                insert.addBatch();
+
+                if (++pending % BATCH_SIZE == 0) {
+                    insert.executeBatch();
+                }
+            }
+            if (pending % BATCH_SIZE != 0) {
+                insert.executeBatch();
+            }
+        }
     }
 
     @Override
     public CompletableFuture<Void> close() {
-        return CompletableFuture.completedFuture(null);
+        // Queued behind every pending write, so a shutdown never drops one.
+        return CompletableFuture.runAsync(() -> { }, this.executor)
+                .whenComplete((ignored, failure) -> this.executor.shutdown());
     }
 }

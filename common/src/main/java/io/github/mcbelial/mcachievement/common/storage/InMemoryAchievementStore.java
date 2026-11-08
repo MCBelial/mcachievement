@@ -1,6 +1,7 @@
 package io.github.mcbelial.mcachievement.common.storage;
 
 import io.github.mcbelial.mcachievement.api.model.Achievement;
+import io.github.mcbelial.mcachievement.api.model.Account;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
 
@@ -8,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class InMemoryAchievementStore extends AchievementStore {
 
     private final Map<String, Achievement> definitions = new ConcurrentHashMap<>();
-    private final Map<UUID, List<AchievementProgress>> progress = new ConcurrentHashMap<>();
+    private final Map<Account, List<AchievementProgress>> progress = new ConcurrentHashMap<>();
 
     /** Creates an empty store. */
     public InMemoryAchievementStore() {
@@ -47,17 +47,17 @@ public final class InMemoryAchievementStore extends AchievementStore {
     }
 
     @Override
-    public CompletableFuture<List<AchievementProgress>> loadProgress(final UUID playerId) {
-        return CompletableFuture.completedFuture(snapshot(playerId));
+    public CompletableFuture<List<AchievementProgress>> loadProgress(final Account account) {
+        return CompletableFuture.completedFuture(snapshot(account));
     }
 
     @Override
     public CompletableFuture<Void> saveProgress(
-            final UUID playerId,
+            final Account account,
             final List<AchievementProgress> records) {
 
         this.progress.put(
-                Objects.requireNonNull(playerId, "playerId must not be null"),
+                Objects.requireNonNull(account, "account must not be null"),
                 List.copyOf(records));
         return CompletableFuture.completedFuture(null);
     }
@@ -89,8 +89,8 @@ public final class InMemoryAchievementStore extends AchievementStore {
         return Optional.ofNullable(this.definitions.get(requireId(achievementId)));
     }
 
-    private List<AchievementProgress> snapshot(final UUID playerId) {
-        final List<AchievementProgress> stored = this.progress.get(playerId);
+    private List<AchievementProgress> snapshot(final Account account) {
+        final List<AchievementProgress> stored = this.progress.get(account);
         return stored == null ? List.of() : List.copyOf(stored);
     }
 }

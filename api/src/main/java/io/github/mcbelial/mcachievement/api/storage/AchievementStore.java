@@ -1,10 +1,10 @@
 package io.github.mcbelial.mcachievement.api.storage;
 
+import io.github.mcbelial.mcachievement.api.model.Account;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -24,6 +24,19 @@ import java.util.concurrent.CompletableFuture;
 public abstract class AchievementStore {
 
     /**
+     * Prepares the backend: creates its tables and migrates older ones. Called once at
+     * enable; every other operation waits for it, so a caller never has to.
+     *
+     * <p>The default does nothing, for a backend with nothing to prepare.
+     *
+     * @return a future completing when the backend is ready, or exceptionally when it
+     *         cannot be
+     */
+    public CompletableFuture<Void> open() {
+        return CompletableFuture.completedFuture(null);
+    }
+
+    /**
      * Returns every known achievement definition.
      *
      * @return a future completing with an immutable list, never {@code null}
@@ -31,21 +44,21 @@ public abstract class AchievementStore {
     public abstract CompletableFuture<List<Achievement>> loadAll();
 
     /**
-     * Returns every stored progress record for one player.
+     * Returns every stored progress record for one account.
      *
-     * @param playerId the player to load
+     * @param account the account to load
      * @return a future completing with an immutable list, never {@code null}
      */
-    public abstract CompletableFuture<List<AchievementProgress>> loadProgress(UUID playerId);
+    public abstract CompletableFuture<List<AchievementProgress>> loadProgress(Account account);
 
     /**
-     * Writes progress for one player, replacing what is stored for them.
+     * Writes progress for one account, replacing what is stored for it.
      *
-     * @param playerId the player to write
+     * @param account  the account to write
      * @param progress the records to persist
      * @return a future completing when the write is durable
      */
-    public abstract CompletableFuture<Void> saveProgress(UUID playerId, List<AchievementProgress> progress);
+    public abstract CompletableFuture<Void> saveProgress(Account account, List<AchievementProgress> progress);
 
     /**
      * Releases the backend's resources. Called once at shutdown, off the game thread.
