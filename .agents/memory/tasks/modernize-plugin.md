@@ -105,3 +105,27 @@ when a `release/{version}` pull request merges into `master`, and Release follow
 successful Publish. `wiki/guides/releasing.md` explains the flow for humans, and the
 "no CI" lines are gone from the overview and the state file. The first real run is the
 release task's merge.
+
+### Task 4 — `feat/account-storage`
+
+Progress is keyed by `Account(type, uuid)` in `api` (copied from MCStory with its
+`AccountTypes`): `AchievementProgress.account`, `AchievementStore.loadProgress/saveProgress`,
+and every `MCAchievementProvider` method take an `Account`, and the provider gains
+`accountOf(UUID)`. `AchievementStore.open()` is new — the place a backend prepares itself.
+
+MCIdentity is a soft dependency: `bukkit/host/MCIdentityBridge` + `AccountBinding` (from
+MCStory) bind its active-identity lookup by reflection, and `common/account/PlayerAccounts`
+turns a player into `identity` + identity UUID, falling back to `player` + player UUID.
+
+Storage: `SqlAchievementStore` is rekeyed to `(account_type, account_uuid,
+achievement_id)` with the column widths MCEconomy uses, runs on its own single thread, and
+saves each account in one transaction. `ProgressSchema.prepare` migrates a 0.1.0
+`player_id` table in place (rename aside, create, copy as `player`, drop). The facade now
+offers `SQLITE` (default, driver from plugin.yml `libraries`, registered through the
+plugin's own class loader) and `MEMORY`. Fixed on the way: 0.1.0 wrote `unlocked_at` with
+`setTimestamp` but read it with `getLong`; both sides now use epoch milliseconds.
+
+Definitions come from `achievements:` in `config.yml` (`bukkit/config/AchievementsConfig`),
+storage from `database:` (`StorageConfig`), and `PlayerQuitListener` flushes and evicts a
+leaving player's account. Tests: `SqlAchievementStoreTest` (round trip, account
+separation, the 0.1.0 migration) and `PlayerAccountsTest`; `./gradlew build` green.

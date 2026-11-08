@@ -6,7 +6,7 @@ it can never start something as a side effect.
 
 ## Obtaining the provider
 
-`MCAchievementEnginePlugin` registers its provider through Bukkit's `ServicesManager` at
+MCAchievement registers its provider through Bukkit's `ServicesManager` at
 `ServicePriority.Normal`. Ask for it; do not construct it.
 
 ```java
@@ -29,12 +29,13 @@ the ordering is handled for you.
 
 ```java
 AchievementRegistry registry();
-CompletableFuture<List<AchievementProgress>> progressOf(UUID playerId);
-CompletableFuture<Optional<AchievementProgress>> progressOf(UUID playerId, String achievementId);
-CompletableFuture<Set<String>> unlockedOf(UUID playerId);
-CompletableFuture<Optional<AchievementProgress>> award(UUID playerId, String achievementId);
+CompletableFuture<Account> accountOf(UUID playerUuid);
+CompletableFuture<List<AchievementProgress>> progressOf(Account account);
+CompletableFuture<Optional<AchievementProgress>> progressOf(Account account, String achievementId);
+CompletableFuture<Set<String>> unlockedOf(Account account);
+CompletableFuture<Optional<AchievementProgress>> award(Account account, String achievementId);
 Optional<Achievement> definition(String achievementId);
-CompletableFuture<Integer> scoreOf(UUID playerId);
+CompletableFuture<Integer> scoreOf(Account account);
 ```
 
 **Every method that can touch storage returns a `CompletableFuture`, never a blocking
@@ -43,14 +44,35 @@ thread stalls everything in that region.
 
 | Method | Notes |
 |---|---|
-| `progressOf(playerId)` | All progress rows for a player. |
-| `progressOf(playerId, id)` | Empty when that player has no row for that achievement. |
-| `unlockedOf(playerId)` | The set of unlocked achievement ids. |
-| `award(playerId, id)` | **The one method that changes state.** The future completes when the write is durable — but the cache is updated *first*, so a read immediately after sees the unlock while the write is still in flight. |
+| `accountOf(playerUuid)` | The account a player's progress belongs to right now: their active MCIdentity identity, or the player. Never completes exceptionally. |
+| `progressOf(account)` | All progress rows for an account. |
+| `progressOf(account, id)` | Empty when that account has no row for that achievement. |
+| `unlockedOf(account)` | The set of unlocked achievement ids. |
+| `award(account, id)` | **The one method that changes state.** The future completes when the write is durable — but the cache is updated *first*, so a read immediately after sees the unlock while the write is still in flight. |
 | `definition(id)` | Synchronous, and reads only the in-memory registry — never storage. |
-| `scoreOf(playerId)` | Total points across unlocked achievements. |
+| `scoreOf(account)` | Total points across unlocked achievements. |
 
 `award` returns `Optional.empty()` when the achievement id is not in the registry.
+
+Award a player through their account, so the achievement lands on whichever identity they
+are playing as:
+
+```java
+achievements.accountOf(player.getUniqueId())
+        .thenCompose(account -> achievements.award(account, "explorer"));
+```
+
+## `Account`
+
+```java
+record Account(String type, UUID uuid)
+```
+
+The `account_type` + `account_uuid` pair MCEconomy keys wallets by. `AccountTypes` names the
+agreed types — `player`, `identity`, `clan` — and any other lower-case snake_case type of up
+to 50 characters is accepted for a plugin's own owners. `Account.player(uuid)` builds a
+player account. The same UUID under two types is two accounts. See
+[Accounts and storage](../information/accounts-and-storage.md).
 
 ## `Achievement`
 
@@ -82,7 +104,7 @@ key fields, and negative `points`.
 
 ```java
 record AchievementProgress(
-    UUID playerId,
+    Account account,
     String achievementId,
     int tier,
     Optional<Instant> unlockedAt
@@ -91,7 +113,7 @@ record AchievementProgress(
 
 | Member | Notes |
 |---|---|
-| `locked(playerId, id)` | Factory for tier `0` with no unlock time. |
+| `locked(account, id)` | Factory for tier `0` with no unlock time. |
 | `isUnlocked()` | Whether `unlockedAt` is present. |
 | `advanced(Instant)` | One tier higher. |
 | `unlockedAt(int tier, Instant)` | Sets the tier, keeping the **first** unlock time if one is already set — re-awarding does not move it. |
