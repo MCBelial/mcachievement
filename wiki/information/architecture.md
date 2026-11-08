@@ -1,17 +1,18 @@
 # Architecture
 
-Seven Gradle modules in one direction, the layout every plugin in the family uses. Nothing
+Eight Gradle modules in one direction, the layout every plugin in the family uses. Nothing
 depends upwards.
 
 ```
 api  <-  common  <-  bukkit  <-  {spigotmc, papermc, foliamc}  <-  platforms:engine
+api  <-  tools   <-  bukkit (compileOnly), engine (bundled)
 ```
 
 `platforms` is a Gradle **container** project with no `build.gradle` of its own. The shared
 build logic comes from the [MCEngine convention plugin](https://github.com/MCEngine/gradle-plugin)
 (`io.github.mcengine.build-logic`), applied once in the root `build.gradle`: it sets the
 group and version from `gradle.properties`, Maven Central, the Java 25 toolchain, UTF-8,
-GitHub Packages publishing for `api`, `common` and `bukkit`, and Shadow for every module
+GitHub Packages publishing for `api`, `common`, `bukkit` and `tools`, and Shadow for every module
 that applies it.
 
 ## The modules
@@ -20,14 +21,15 @@ that applies it.
 |---|---|---|---|
 | `:api` | nothing | none | Contracts only: `MCAchievementProvider`, the `Achievement` / `AchievementProgress` records, the `AchievementCategory` enum, `AchievementRegistry`, `AchievementStore`. Nothing in it runs, schedules, or loads. |
 | `:common` | `api` (`compileOnly`) | none | The RAM-first async data layer: `AchievementCache`, `CachedAchievementRegistry`, `AchievementService`, `AsyncExecutor`, and the storage implementations. |
+| `:tools` | `api` (`compileOnly`) | none | The MCAgents tools and `MCAgentsToolAdapter`, which proxies MCAgents' `AITool` by reflection. See [AI tools](../reference/ai-tools.md). |
 | `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.3 | Code shared by every server: `AbstractMCAchievementPlugin` (the whole lifecycle), `PlatformScheduler`, `Schedulers`, and `BukkitPlatformScheduler` for SpigotMC. |
 | `:platforms:spigotmc` | `api`, `common`, `bukkit` — all `compileOnly` | `spigot-api` 26.3 | `MCAchievementPlugin` with the Bukkit scheduler. Shaded to `MCAchievementSpigotMC-<version>.jar`. |
 | `:platforms:papermc` | `api`, `common`, `bukkit` — all `compileOnly` | `paper-api` 26.3 | `MCAchievementPlugin` and `PaperPlatformScheduler`. Shaded to `MCAchievementPaperMC-<version>.jar`. |
 | `:platforms:foliamc` | `api`, `common`, `bukkit` — all `compileOnly` | `folia-api` 26.3 | `MCAchievementPlugin` and `FoliaPlatformScheduler`. Shaded to `MCAchievementFoliaMC-<version>.jar`. |
-| `:platforms:engine` | all six, as `implementation` | `folia-api` 26.3 | `MCAchievementEnginePlugin`, the `main:` in the released `plugin.yml`, and the shaded universal jar. |
+| `:platforms:engine` | all seven, as `implementation` | `folia-api` 26.3 | `MCAchievementEnginePlugin`, the `main:` in the released `plugin.yml`, and the shaded universal jar. |
 
-`:api`, `:common` and `:bukkit` publish to GitHub Packages as `mcachievement-api`,
-`mcachievement-common` and `mcachievement-bukkit`. `bukkit` is the one re-exposer: it
+`:api`, `:common`, `:bukkit` and `:tools` publish to GitHub Packages as `mcachievement-api`,
+`mcachievement-common`, `mcachievement-bukkit` and `mcachievement-tools`. `bukkit` is the one re-exposer: it
 declares `:api` and `:common` under `api` scoping, so a consumer of `bukkit` receives both
 transitively.
 
@@ -142,8 +144,9 @@ scheduler implementations are bundled, so the runtime platform choice needs no s
 download — the choice is made at enable time rather than install time.
 
 `MCAchievementSpigotMC`, `MCAchievementPaperMC` and `MCAchievementFoliaMC` jars are built
-too, each with its own `plugin.yml`, so a platform can be run on its own while developing.
-They do not bundle `api`, `common` or `bukkit`; the engine does. `engine` wires the
+too, each with its own `plugin.yml`, but they are **intermediates**: they hold only their own
+classes and do not bundle `api`, `common`, `bukkit` or `tools`, so they do not run on their
+own. They exist so `engine` has something to bundle. `engine` wires the
 ordering explicitly — its `compileJava` and `shadowJar` both depend on the three platform
 `shadowJar` tasks. **Install `MCAchievement-<version>.jar`, the one the release attaches.**
 

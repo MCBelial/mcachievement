@@ -129,3 +129,20 @@ Definitions come from `achievements:` in `config.yml` (`bukkit/config/Achievemen
 storage from `database:` (`StorageConfig`), and `PlayerQuitListener` flushes and evicts a
 leaving player's account. Tests: `SqlAchievementStoreTest` (round trip, account
 separation, the 0.1.0 migration) and `PlayerAccountsTest`; `./gradlew build` green.
+
+### Task 5 — `feat/mcagents-tools`
+
+New `tools` module, the family convention (MCEconomy's `PluginTool`, `MCAgentsToolAdapter`
+and `ToolCaller`, with `ToolCaller.isServer()` added): `achievement_list`,
+`achievement_get_my_progress` and `achievement_award`, behind `AchievementToolPort`.
+`bukkit/bridge/MCAgentsToolRegistrar` registers them and the `achievement` category with
+MCAgents by reflection at enable; `BukkitAchievementToolPort` implements the port over
+`AchievementService`. Wiring follows the convention: `bukkit` `compileOnly` /
+`testImplementation`, `engine` `implementation`, `tools` added to `publishedModules`.
+
+plugin.yml gains `MCAgents` in `softdepend` and `mcbelial.mcachievement.agent.award`
+(default op) under `mcbelial.mcachievement.*`. `CachedAchievementRegistry` now keeps the
+configuration order (it used `Map.copyOf`, which does not). The architecture page's claim
+that the platform jars run on their own was wrong — they bundle nothing — and is corrected
+here. `AchievementToolsTest` covers the proxy, the hidden-achievement rule, the caller
+checks and both award targets; `./gradlew build` green, ten tool classes in the engine jar.

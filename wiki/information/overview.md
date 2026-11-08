@@ -28,6 +28,8 @@ storage backend — see [What is not built yet](#what-is-not-built-yet).
 * Keys progress by account — a player's active MCIdentity identity when MCIdentity is
   installed, the player otherwise — as described in
   [Accounts and storage](accounts-and-storage.md).
+* Gives MCAgents' AI agents three achievement tools when MCAgents is installed — see
+  [AI tools](../reference/ai-tools.md).
 * Keeps every shared structure concurrent, because Folia ticks regions in parallel.
 
 ## What is not built yet

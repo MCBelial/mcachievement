@@ -25,6 +25,7 @@ The full documentation is in [`wiki/`](wiki/), routed from
 | [Running the plugin](wiki/guides/running-the-plugin.md) | Installing on a server, and troubleshooting enable. |
 | [Releasing](wiki/guides/releasing.md) | How CI publishes and releases a version. |
 | [API surface](wiki/reference/api-surface.md) | Calling achievements from your own plugin. |
+| [AI tools](wiki/reference/ai-tools.md) | The MCAgents tools, when MCAgents is installed. |
 
 ## Quick start
 
@@ -55,7 +56,7 @@ The provider's full surface is in [API surface](wiki/reference/api-surface.md).
 | Coordinates | `io.github.mcbelial`, version `0.1.0` |
 | Language | Java 25 |
 | Build | Gradle 9.5.0, multi-project, wrapper committed |
-| Modules | `api`, `common`, `bukkit`, `platforms:{spigotmc,papermc,foliamc,engine}` |
+| Modules | `api`, `tools`, `common`, `bukkit`, `platforms:{spigotmc,papermc,foliamc,engine}` |
 | Targets | SpigotMC, PaperMC and Folia on Minecraft 26.3, from one shaded jar |
 | Build logic | [`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) 0.1.0 |
 
