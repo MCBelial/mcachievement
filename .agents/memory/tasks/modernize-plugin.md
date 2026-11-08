@@ -96,3 +96,12 @@ session's token cannot read GitHub Packages; CI reads it with `GITHUB_TOKEN`.
 The local rule files `repository.md`, `gradle-multi-project.md` and `async-and-threading.md`
 were updated in place: they described the layout the owner asked to replace, so leaving
 them would make them wrong rather than merely incomplete.
+
+### Task 3 — `ci/github-workflows`
+
+Added `publish.yml` and `release.yml`, copied from MCStory with only the jar name changed:
+both call `MCEngine/actions/.github/workflows/{publish,release}.yml@master`, Publish runs only
+when a `release/{version}` pull request merges into `master`, and Release follows a
+successful Publish. `wiki/guides/releasing.md` explains the flow for humans, and the
+"no CI" lines are gone from the overview and the state file. The first real run is the
+release task's merge.

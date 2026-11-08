@@ -42,7 +42,6 @@ sibling repository `/workspaces/mcidentity`.
 * **`wiki/logs/`.** Created by the release task, with a `logs-index.md` and its row in
   `project-wiki-index.md`.
 * **A `LICENSE`.** Never invented. The owner has not supplied a type, holder, or year.
-* **CI.** No `.github/` directory.
 
 ## Tooling in this Codespace
 
