@@ -1,0 +1,11 @@
+name: ${name}
+version: ${version}
+main: io.github.mcbelial.mcachievement.papermc.MCAchievementPlugin
+
+# The oldest Bukkit API this plugin promises to load on, as in the rest of the plugin
+# family. It is built against the Minecraft 26.3 APIs.
+api-version: '1.20'
+
+author: MCBelial
+website: https://github.com/MCBelial/mcachievement
+description: A universal achievement plugin for SpigotMC, PaperMC, and Folia

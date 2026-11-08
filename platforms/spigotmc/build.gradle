@@ -1,0 +1,69 @@
+plugins {
+    id 'com.gradleup.shadow'
+}
+
+repositories {
+    maven {
+        name = "spigotmc-repo"
+        url = "https://hub.spigotmc.org/nexus/content/repositories/snapshots/"
+    }
+    maven {
+        name = "sonatype"
+        url = "https://oss.sonatype.org/content/repositories/snapshots"
+    }
+}
+
+dependencies {
+    // The shared modules are shaded once by the universal engine jar, which is the only
+    // distributed artifact. This module is bundled into that jar, so it declares them
+    // compileOnly and ships only its own classes — never a second copy of api, common,
+    // or bukkit.
+    compileOnly project(':api')
+    compileOnly project(':common')
+    compileOnly project(':bukkit')
+
+    compileOnly 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
+
+    // compileOnly is not inherited by the test classpath; bukkit (which re-exposes api
+    // and common) is added back for tests explicitly.
+    testImplementation project(':bukkit')
+    testImplementation 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.0'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+jar {
+    enabled = false
+}
+
+shadowJar {
+    archiveClassifier.set('')
+    mergeServiceFiles()
+
+    // Ensure all implementation dependencies are shadowed
+    configurations = [project.configurations.runtimeClasspath]
+}
+
+processResources {
+    def props = [
+        version: project.version,
+        group: project.group,
+        name: 'MCAchievement'
+    ]
+    inputs.properties props
+    filteringCharset 'UTF-8'
+    filesMatching('plugin.yml') {
+        expand props
+    }
+}
+
+base {
+    archivesName = "MCAchievementSpigotMC"
+}
+
+build.dependsOn shadowJar
