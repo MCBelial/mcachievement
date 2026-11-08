@@ -43,9 +43,9 @@ the scheduler that owns the data it touches.
 * **Global region scheduler** — for region-independent work such as a world-wide timer.
   Use sparingly.
 
-Core and platform code **never** call a Bukkit or Folia scheduler directly. It goes
-through the `PlatformScheduler` abstraction in `platforms/bukkit/core`, with the concrete
-implementation chosen at enable time. That is what lets one jar serve both servers.
+Shared and platform code **never** call a Bukkit or Folia scheduler directly. It goes
+through the `PlatformScheduler` abstraction in `bukkit`, with the concrete
+implementation chosen at enable time. That is what lets one jar serve every server.
 
 ## Concurrency in the data layer
 

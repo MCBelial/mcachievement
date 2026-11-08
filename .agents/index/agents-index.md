@@ -23,5 +23,5 @@ override the shared file by `name` and then silently go stale.
 | File | Purpose |
 |---|---|
 | [`../rules/repository.md`](../rules/repository.md) | Rules specific to this repository: the module layout, what must never be introduced, and the build commands. |
-| [`../rules/gradle-multi-project.md`](../rules/gradle-multi-project.md) | Constraints on the six-module Gradle build — module scoping, the publishing gate, the silent no-`build.gradle` skip, and engine shading. |
+| [`../rules/gradle-multi-project.md`](../rules/gradle-multi-project.md) | Constraints on the Gradle build — the convention plugin, module scoping, publishing, and engine shading. |
 | [`../rules/async-and-threading.md`](../rules/async-and-threading.md) | `CompletableFuture` everywhere, never blocking the game thread, and the Folia region-scheduler rules. |

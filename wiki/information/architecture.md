@@ -1,15 +1,18 @@
 # Architecture
 
-Six Gradle modules in one direction. Nothing depends upwards.
+Seven Gradle modules in one direction, the layout every plugin in the family uses. Nothing
+depends upwards.
 
 ```
-api  <-  common  <-  platforms:bukkit:core  <-  {papermc, foliamc}  <-  platforms:bukkit:engine
+api  <-  common  <-  bukkit  <-  {spigotmc, papermc, foliamc}  <-  platforms:engine
 ```
 
-`platforms` and `platforms/bukkit` are Gradle **container** projects. Gradle creates an
-implicit project for every path segment in an `include` statement, and neither has a
-`build.gradle` — the root `subprojects` block early-returns when the file is absent. Do not
-add a build file to either; that guard is also what decides which modules publish.
+`platforms` is a Gradle **container** project with no `build.gradle` of its own. The shared
+build logic comes from the [MCEngine convention plugin](https://github.com/MCEngine/gradle-plugin)
+(`io.github.mcengine.build-logic`), applied once in the root `build.gradle`: it sets the
+group and version from `gradle.properties`, Maven Central, the Java 25 toolchain, UTF-8,
+GitHub Packages publishing for `api`, `common` and `bukkit`, and Shadow for every module
+that applies it.
 
 ## The modules
 
@@ -17,36 +20,33 @@ add a build file to either; that guard is also what decides which modules publis
 |---|---|---|---|
 | `:api` | nothing | none | Contracts only: `MCAchievementProvider`, the `Achievement` / `AchievementProgress` records, the `AchievementCategory` enum, `AchievementRegistry`, `AchievementStore`. Nothing in it runs, schedules, or loads. |
 | `:common` | `api` (`compileOnly`) | none | The RAM-first async data layer: `AchievementCache`, `CachedAchievementRegistry`, `AchievementService`, `AsyncExecutor`, and the storage implementations. |
-| `:platforms:bukkit:core` | `api`, `common` — both `api` | `paper-api` | Code shared by both servers: `PlatformScheduler`, `Schedulers`, `TranslatableText`. |
-| `:platforms:bukkit:papermc` | `api`, `common`, `core` — all `compileOnly` | `paper-api` | `PaperPlatformScheduler`. Shaded to `MCAchievementPaperMC-<version>.jar`. |
-| `:platforms:bukkit:foliamc` | `api`, `common`, `core` — all `compileOnly` | `folia-api` | `FoliaPlatformScheduler`. Shaded to `MCAchievementFoliaMC-<version>.jar`. |
-| `:platforms:bukkit:engine` | all five, as `implementation` | `folia-api` | `MCAchievementEnginePlugin`, the `main:` in `plugin.yml`, and the shaded universal jar. |
+| `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.3 | Code shared by every server: `AbstractMCAchievementPlugin` (the whole lifecycle), `PlatformScheduler`, `Schedulers`, and `BukkitPlatformScheduler` for SpigotMC. |
+| `:platforms:spigotmc` | `api`, `common`, `bukkit` — all `compileOnly` | `spigot-api` 26.3 | `MCAchievementPlugin` with the Bukkit scheduler. Shaded to `MCAchievementSpigotMC-<version>.jar`. |
+| `:platforms:papermc` | `api`, `common`, `bukkit` — all `compileOnly` | `paper-api` 26.3 | `MCAchievementPlugin` and `PaperPlatformScheduler`. Shaded to `MCAchievementPaperMC-<version>.jar`. |
+| `:platforms:foliamc` | `api`, `common`, `bukkit` — all `compileOnly` | `folia-api` 26.3 | `MCAchievementPlugin` and `FoliaPlatformScheduler`. Shaded to `MCAchievementFoliaMC-<version>.jar`. |
+| `:platforms:engine` | all six, as `implementation` | `folia-api` 26.3 | `MCAchievementEnginePlugin`, the `main:` in the released `plugin.yml`, and the shaded universal jar. |
 
-Only `:api`, `:common`, and `:platforms:bukkit:core` publish to GitHub Packages — the root
-`subprojects` guard returns early for every other module. `core` is the one re-exposer: it
-declares `:api` and `:common` under `api` scoping, so a consumer of `core` receives both
+`:api`, `:common` and `:bukkit` publish to GitHub Packages as `mcachievement-api`,
+`mcachievement-common` and `mcachievement-bukkit`. `bukkit` is the one re-exposer: it
+declares `:api` and `:common` under `api` scoping, so a consumer of `bukkit` receives both
 transitively.
 
-## Two server artifacts, not three
+## One lifecycle, four entry points
 
-Three modules reference a server API, and only two distinct artifacts exist:
+`AbstractMCAchievementPlugin` in `bukkit` owns enable and disable. The three platform
+plugins and the engine extend it and supply one thing, the scheduler:
 
-* **`core` and `papermc` compile against `paper-api`.** Every user-facing string in `core`
-  must be a `Component.translatable()`, and Adventure is not in the Spigot API — so the
-  Spigot API cannot satisfy what `core` is required to do. Paper is also a pinned release
-  rather than a rotating snapshot, whose versions can disappear between one build and the
-  next and present as an unreachable repository.
-* **`foliamc` and `engine` compile against `folia-api` only.** Folia is a superset: it
-  declares the Paper and Spigot capabilities, so it provides every Bukkit, Paper, and Folia
-  type the bundled schedulers reference. Declaring all three at once is impossible — each
-  provides that same capability and Gradle rejects them as a mutually exclusive conflict.
-  Platform detection is a runtime check, so no compile-time Paper or Spigot dependency is
-  needed by `engine`.
+| Entry point | Scheduler |
+|---|---|
+| `spigotmc.MCAchievementPlugin` | `BukkitPlatformScheduler` |
+| `papermc.MCAchievementPlugin` | `PaperPlatformScheduler` |
+| `foliamc.MCAchievementPlugin` | `FoliaPlatformScheduler` |
+| `engine.MCAchievementEnginePlugin` | detected at enable: Folia, then Paper, then Spigot |
 
-The Spigot API appears nowhere in the build.
-
-Paper is safe for `core` on a Folia server because `folia-api` is a superset of `paper-api`:
-Folia provides every type `core` was compiled against.
+The engine compiles against `folia-api` only. Folia declares the Paper and Spigot
+capabilities, so it provides every type the bundled schedulers reference, and declaring all
+three at once is a mutually exclusive capability conflict Gradle rejects. Detection is a
+runtime class check, so no compile-time Paper or Spigot dependency is needed by `engine`.
 
 ## Scheduling
 
@@ -73,9 +73,15 @@ Paper has backported Folia's scheduler surface: at the pinned versions, `paper-a
 when called off the main thread, and hopping back from `runAsync` is exactly the pattern
 this plugin depends on.
 
-The two implementations are therefore currently identical, and that is stated in their
-javadoc so a later reader does not take it for an oversight. They remain two classes: they
-compile against different artifacts, and they are where the platforms will diverge.
+The Paper and Folia implementations are therefore currently identical, and that is stated
+in their javadoc so a later reader does not take it for an oversight. They remain two
+classes: they compile against different artifacts, and they are where the platforms will
+diverge.
+
+**`BukkitPlatformScheduler` is the SpigotMC answer.** Spigot has one main thread and only
+`BukkitScheduler`, so entity, location and global work all run there through `runTask`,
+which accepts a call from any thread. Async work uses `runTaskAsynchronously`, and the
+repeating job converts its milliseconds to ticks.
 
 `Schedulers` is a static access point installed once in `onEnable`, before any listener or
 command can run. It is `volatile` because Folia's region threads read it after enable.
@@ -94,7 +100,7 @@ package boundary would be the only way to enforce the rule below — which it wo
 break itself.
 
 Java cannot express "public within this Gradle project", so the boundary is enforced by a
-test. `ArchitectureBoundaryTest` reads the four platform modules' **sources** and fails the
+test. `ArchitectureBoundaryTest` reads the `bukkit` and platform modules' **sources** and fails the
 build when one of them names `InMemoryAchievementStore`, `SqlAchievementStore`,
 `StorageException`, or anything in the `common.storage` package. The failure names a file
 path and a line number.
@@ -131,21 +137,22 @@ Three classes, each solving a specific problem:
 
 ## The universal jar
 
-`platforms:bukkit:engine` produces `MCAchievement-<version>.jar` with the Shadow plugin. Both
+`platforms:engine` produces `MCAchievement-<version>.jar` with the Shadow plugin. All three
 scheduler implementations are bundled, so the runtime platform choice needs no second
-download — which is the point: the choice is made at enable time rather than install time.
+download — the choice is made at enable time rather than install time.
 
-`MCAchievementPaperMC-<version>.jar` and `MCAchievementFoliaMC-<version>.jar` are **intermediates, not
-plugins**. Neither module carries resources of its own, so neither has a `plugin.yml` or a
-main class; they exist so `engine` has something to bundle. `engine` wires the ordering
-explicitly — its `compileJava` and `shadowJar` both depend on the two platform `shadowJar`
-tasks — rather than relying on Gradle's heuristics. **Install `MCAchievement-<version>.jar` only.**
+`MCAchievementSpigotMC`, `MCAchievementPaperMC` and `MCAchievementFoliaMC` jars are built
+too, each with its own `plugin.yml`, so a platform can be run on its own while developing.
+They do not bundle `api`, `common` or `bukkit`; the engine does. `engine` wires the
+ordering explicitly — its `compileJava` and `shadowJar` both depend on the three platform
+`shadowJar` tasks. **Install `MCAchievement-<version>.jar`, the one the release attaches.**
 
-The build strictly excludes every `plugin.yml` that did not come from the engine's own
-resources output, so the jar carries exactly one descriptor. Verify it after any change:
+The build strictly excludes every `plugin.yml` and `config.yml` that did not come from the
+engine's own resources output, so the jar carries exactly one descriptor. Verify it after
+any change:
 
 ```bash
-unzip -l platforms/bukkit/engine/build/libs/MCAchievement-*.jar | grep -c plugin.yml   # must print 1
+unzip -l platforms/engine/build/libs/MCAchievement-*.jar | grep -c plugin.yml   # must print 1
 ```
 
 This fails at server start rather than at build time, which is why it is worth checking by

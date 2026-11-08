@@ -1,8 +1,8 @@
 # mcachievement
 
-An achievement system for Minecraft servers running **PaperMC** or **Folia**.
+An achievement system for Minecraft servers running **SpigotMC**, **PaperMC** or **Folia**.
 
-One jar serves both. The plugin identifies the server it is running on at enable time and
+One jar serves all three. The plugin identifies the server it is running on at enable time and
 installs the matching scheduler, so there is nothing to choose and no second download.
 
 > **Status: `0.1.0` — scaffold and contracts, not a finished plugin.** The module graph,
@@ -19,7 +19,7 @@ The full documentation is in [`wiki/`](wiki/), routed from
 | Start here | For |
 |---|---|
 | [Overview](wiki/information/overview.md) | What the project is, and its current limits. |
-| [Architecture](wiki/information/architecture.md) | The six modules, scheduling, and the storage boundary. |
+| [Architecture](wiki/information/architecture.md) | The modules, scheduling, and the storage boundary. |
 | [Building](wiki/guides/building.md) | Commands, the shaded jar, and two silent build failures. |
 | [Running the plugin](wiki/guides/running-the-plugin.md) | Installing on a server, and troubleshooting enable. |
 | [API surface](wiki/reference/api-surface.md) | Calling achievements from your own plugin. |
@@ -30,8 +30,8 @@ The full documentation is in [`wiki/`](wiki/), routed from
 ./gradlew build
 ```
 
-The artifact is `platforms/bukkit/engine/build/libs/MCAchievement-<version>.jar`. Copy it into a
-Paper or Folia server's `plugins/` directory. Full instructions in
+The artifact is `platforms/engine/build/libs/MCAchievement-<version>.jar`. Copy it into a
+SpigotMC, PaperMC or Folia server's `plugins/` directory. Full instructions in
 [Running the plugin](wiki/guides/running-the-plugin.md).
 
 ## Using it from another plugin
@@ -53,8 +53,9 @@ The provider's full surface is in [API surface](wiki/reference/api-surface.md).
 | Coordinates | `io.github.mcbelial`, version `0.1.0` |
 | Language | Java 25 |
 | Build | Gradle 9.5.0, multi-project, wrapper committed |
-| Modules | `api`, `common`, `platforms:bukkit/{core,papermc,foliamc,engine}` |
-| Targets | PaperMC and Folia, from one shaded jar |
+| Modules | `api`, `common`, `bukkit`, `platforms:{spigotmc,papermc,foliamc,engine}` |
+| Targets | SpigotMC, PaperMC and Folia on Minecraft 26.3, from one shaded jar |
+| Build logic | [`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) 0.1.0 |
 
 ## Contributing
 

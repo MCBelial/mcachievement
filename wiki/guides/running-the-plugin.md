@@ -5,7 +5,7 @@
 1. Build it — see [Building](building.md). The artifact is:
 
    ```
-   platforms/bukkit/engine/build/libs/MCAchievement-<version>.jar
+   platforms/engine/build/libs/MCAchievement-<version>.jar
    ```
 
 2. Drop that one file into your server's `plugins/` directory.
@@ -13,17 +13,18 @@
 3. Start the server. On success the log contains:
 
    ```
-   Running on FOLIA; installed the folia scheduler.
+   Running on FOLIA; installing the folia scheduler.
    MCAchievement is enabled. Third-party plugins can request
    io.github.mcbelial.mcachievement.api.MCAchievementProvider from the services manager.
    ```
 
-   On Paper, the first line reads `Running on PAPER; installed the paper scheduler.`
+   On Paper the first line names `PAPER`, and on Spigot `SPIGOT`.
 
-## One jar, both servers
+## One jar, every server
 
 There is nothing to choose and no second download. The plugin detects the server at enable
-time by probing for Folia's own `RegionizedServer` class, then installs the matching
+time by probing for Folia's own `RegionizedServer` class, then for Paper's region
+scheduler, and falls back to Spigot; it installs the matching
 scheduler before anything else runs.
 
 `folia-supported: true` is declared in `plugin.yml`. Without it Folia refuses to load the

@@ -74,3 +74,25 @@ against player UUIDs first would mean rewriting them one branch later.
 ### Task 1 — `plan/modernize-plugin`
 
 Opened this record and its memory-index row. Nothing else.
+
+### Task 2 — `build/project-structure`
+
+Moved onto the MCAgents layout. `platforms:bukkit:core` is now `bukkit` (package
+`…mcachievement.bukkit`), the platforms sit directly under `platforms/`, and
+`platforms:spigotmc` is new with a `BukkitPlatformScheduler` in `bukkit`. The lifecycle the
+engine used to own is `AbstractMCAchievementPlugin`; the three platform plugins and the
+engine only pick a scheduler, and the engine detects Folia, then Paper (by its region
+scheduler interface), then falls back to Spigot.
+
+Minecraft 26.3 everywhere: `spigot-api 26.3-R0.1-SNAPSHOT`, `paper-api 26.3.build.+`,
+`folia-api 26.3.build.5-alpha` — the coordinates MCAgents and MCStory use. `api-version`
+is `'1.20'`, as in the family. The root build is the convention plugin alone, so the
+`subprojects` block, the version catalogue and its Shadow 9.4.1 pin are gone.
+
+Verified: `./gradlew build` green with JDK 25, the engine jar holds one `plugin.yml` and all
+three schedulers. The convention plugin was resolved from `mavenLocal` here, because the
+session's token cannot read GitHub Packages; CI reads it with `GITHUB_TOKEN`.
+
+The local rule files `repository.md`, `gradle-multi-project.md` and `async-and-threading.md`
+were updated in place: they described the layout the owner asked to replace, so leaving
+them would make them wrong rather than merely incomplete.

@@ -23,12 +23,12 @@ sibling repository `/workspaces/mcidentity`.
 
 | Layer | What it is |
 |---|---|
-| Java | 25, provisioned by the Foojay resolver. |
-| Gradle | 9.5.0, wrapper committed, configuration cache and parallelism on. |
+| Java | 25, provisioned by the Foojay resolver; set by the MCEngine convention plugin. |
+| Gradle | 9.5.0, wrapper committed, configuration cache and parallelism on; root build applies `io.github.mcengine.build-logic` 0.1.0. |
 | Coordinates | `io.github.mcbelial`, version `0.1.0`. |
-| Targets | PaperMC and Folia from one shaded engine jar. |
-| Modules | `api`, `common`, `platforms:bukkit/{core,papermc,foliamc,engine}`. |
-| Server APIs | `paper-api` for `core` and `papermc`; `folia-api` for `foliamc` and `engine`. |
+| Targets | SpigotMC, PaperMC and Folia on Minecraft 26.3, from one shaded engine jar. |
+| Modules | `api`, `common`, `bukkit`, `platforms:{spigotmc,papermc,foliamc,engine}`. |
+| Server APIs | `spigot-api` for `bukkit` and `spigotmc`; `paper-api` for `papermc`; `folia-api` for `foliamc` and `engine`. |
 | Storage | Not chosen. `common` is written against `AchievementStore`, and the engine opens the in-memory backend through `AchievementStorage`. |
 | Docs | `wiki/` exists — overview, architecture, two guides, one reference page. |
 
