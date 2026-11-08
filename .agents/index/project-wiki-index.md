@@ -30,6 +30,7 @@ restate them. A fact that appears on both sides is a fact that will go stale on 
 |---|---|
 | [`wiki/guides/building.md`](../../wiki/guides/building.md) | Build and test commands, the shaded jar, and two silent build failures. |
 | [`wiki/guides/running-the-plugin.md`](../../wiki/guides/running-the-plugin.md) | Installing one jar on SpigotMC, PaperMC or Folia, and what to do when it does not enable. |
+| [`wiki/guides/releasing.md`](../../wiki/guides/releasing.md) | How Publish and Release cut a version from a `release/{version}` pull request, and how to retry. |
 
 ## Reference
 

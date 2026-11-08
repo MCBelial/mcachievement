@@ -74,7 +74,8 @@ anonymously.
 
 The `artifactId` is qualified with the repository name (`mcachievement-api`,
 `mcachievement-common`, `mcachievement-bukkit`), so it never collides with another plugin's
-`api`.
+`api`. Publishing runs in CI when a release pull request merges — see
+[Releasing](releasing.md).
 
 ## Two silent failures worth knowing about
 

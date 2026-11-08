@@ -38,7 +38,6 @@ These are deliberate and are not bugs:
 * **No achievement content.** The modules hold contracts, not features. Nothing is awarded
   by gameplay events.
 * **No commands, permissions, or configuration file.** Not designed yet.
-* **No CI.** There is no `.github/` directory.
 * **No `LICENSE`.** A license type, holder, and year are legal statements and are never
   invented by an agent. The owner has to supply one.
 

@@ -22,6 +22,7 @@ The full documentation is in [`wiki/`](wiki/), routed from
 | [Architecture](wiki/information/architecture.md) | The modules, scheduling, and the storage boundary. |
 | [Building](wiki/guides/building.md) | Commands, the shaded jar, and two silent build failures. |
 | [Running the plugin](wiki/guides/running-the-plugin.md) | Installing on a server, and troubleshooting enable. |
+| [Releasing](wiki/guides/releasing.md) | How CI publishes and releases a version. |
 | [API surface](wiki/reference/api-surface.md) | Calling achievements from your own plugin. |
 
 ## Quick start
