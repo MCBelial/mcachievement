@@ -136,9 +136,8 @@ storage backend, and platform code reaches it only through
 
 ## Translation keys
 
-`nameKey`, `descriptionKey`, and `iconKey` are keys, not text. The plugin's own strings are
-`Component.translatable(key, fallback)` with an English fallback compiled in, so a client
-with no translation still renders something readable.
+`nameKey`, `descriptionKey`, and `iconKey` are keys, not text, so a plugin that renders an
+achievement can look them up in its own language files.
 
 If you ship achievements of your own, supply the translations through a resource pack or
 language file keyed on the same names.

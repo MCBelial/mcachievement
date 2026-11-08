@@ -22,14 +22,14 @@ restate them. A fact that appears on both sides is a fact that will go stale on 
 | File | Purpose |
 |---|---|
 | [`wiki/information/overview.md`](../../wiki/information/overview.md) | What the project is, who it is for, and what is not built yet. |
-| [`wiki/information/architecture.md`](../../wiki/information/architecture.md) | The six modules, the dependency direction, scheduling, and the storage boundary. |
+| [`wiki/information/architecture.md`](../../wiki/information/architecture.md) | The modules, the dependency direction, scheduling, and the storage boundary. |
 
 ## Guides
 
 | File | Purpose |
 |---|---|
 | [`wiki/guides/building.md`](../../wiki/guides/building.md) | Build and test commands, the shaded jar, and two silent build failures. |
-| [`wiki/guides/running-the-plugin.md`](../../wiki/guides/running-the-plugin.md) | Installing one jar on Paper or Folia, and what to do when it does not enable. |
+| [`wiki/guides/running-the-plugin.md`](../../wiki/guides/running-the-plugin.md) | Installing one jar on SpigotMC, PaperMC or Folia, and what to do when it does not enable. |
 
 ## Reference
 

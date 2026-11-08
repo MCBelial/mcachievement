@@ -38,8 +38,8 @@ Read one of these before touching anything else.
 | Working on | Read first |
 |---|---|
 | Storage or the cache | `AchievementService`, then `common/.../cache/AchievementCache.java` |
-| Scheduling or platform support | `platforms/bukkit/core/.../scheduler/PlatformScheduler.java`, then both implementations |
-| The plugin lifecycle | `platforms/bukkit/engine/.../MCAchievementEnginePlugin.java` |
+| Scheduling or platform support | `bukkit/.../scheduler/PlatformScheduler.java`, then the three implementations |
+| The plugin lifecycle | `bukkit/.../AbstractMCAchievementPlugin.java`, then `platforms/engine/.../MCAchievementEnginePlugin.java` |
 | Anything a third-party plugin calls | `MCAchievementProvider` in `api/` |
 | The build | `settings.gradle`, then the root `build.gradle` |
 
@@ -55,17 +55,16 @@ Read one of these before touching anything else.
 These are for an agent, not for a human contributor, which is why they are not in `wiki/`.
 They fail **silently** — a green build is not evidence that they are fine.
 
-* **A module without a `build.gradle` is skipped, not rejected.** The root `subprojects`
-  block early-returns when the file is absent, which is how the `platforms/` and
-  `platforms/bukkit/` containers stay out of the build. The same guard decides who
-  publishes. A new module missing its build file exists on disk, is listed in
-  `settings.gradle`, and contributes nothing. Check with `./gradlew projects`.
+* **A module without a `build.gradle` contributes nothing.** The `platforms/` container has
+  none on purpose. A new module listed in `settings.gradle` but missing its build file — or
+  missing from `publishedModules` / `shadowModules` in the root `mcengineBuild` block when it
+  needs either — builds green and does nothing. Check with `./gradlew projects`.
 * **A `NO-SOURCE` compile proves nothing.** A module with no sources yet compiles
   successfully against an unresolvable dependency, because there is nothing to resolve it
   for. Verify a dependency resolves with
   `./gradlew :module:dependencies --configuration compileClasspath`.
 * **`compileOnly` does not reach the test classpath.** Platform modules re-add
-  `testImplementation project(':platforms:bukkit:core')` and a matching test-scoped server
+  `testImplementation project(':bukkit')` and a matching test-scoped server
   API for exactly this reason.
 * **`--rerun-tasks` masks up-to-date problems.** The boundary-test trap above is invisible
   under that flag; run the plain command when checking it.

@@ -5,8 +5,8 @@ description: Universal entry point for agents working in the mcachievement repos
 
 # AGENTS.md
 
-This repository is **mcachievement**: a Minecraft achievement plugin for **PaperMC** and
-**Folia**, built as a Gradle multi-project (`api`, `common`, `platforms/bukkit/*`) and
+This repository is **mcachievement**: a Minecraft achievement plugin for **SpigotMC**, **PaperMC** and
+**Folia**, built as a Gradle multi-project (`api`, `common`, `bukkit`, `platforms/*`) and
 distributed as one shaded engine jar. It is the sibling of `mcidentity`, which is a
 separate repository with its own conventions — nothing is shared between them except the
 instruction set below.
