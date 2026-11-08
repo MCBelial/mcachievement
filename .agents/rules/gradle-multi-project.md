@@ -5,11 +5,12 @@ description: Constraints on the Gradle build — the convention plugin, module s
 
 # Gradle multi-project rules
 
-Constraints on the Gradle build. Seven modules, one direction — the layout every plugin in
+Constraints on the Gradle build. Eight modules, one direction — the layout every plugin in
 the family uses:
 
 ```
 api  ←  common  ←  bukkit  ←  {spigotmc, papermc, foliamc}  ←  platforms:engine
+api  ←  tools   ←  bukkit (compileOnly), engine (implementation)
 ```
 
 For what each module *does*, see [`repository.md`](repository.md). This file holds only
@@ -39,11 +40,12 @@ The scoping each module uses is deliberate. Do not promote a `compileOnly` to `a
 |---|---|---|---|
 | `api` | none (leaf) | — | Published library, `java-library`. |
 | `common` | `compileOnly project(':api')` | — | Must not drag `api` into consumers. |
-| `bukkit` | `api` on `:api` and `:common` | `spigot-api` 26.3 | The one re-exposer; the surface every server provides. |
+| `tools` | `compileOnly project(':api')` | — | Pure Java MCAgents tools; no MCAgents compile dependency. |
+| `bukkit` | `api` on `:api` and `:common`, `compileOnly` on `:tools` | `spigot-api` 26.3 | The one re-exposer; the surface every server provides. |
 | `platforms:spigotmc` | `compileOnly` on all three | `spigot-api` 26.3 | Bundled into engine. |
 | `platforms:papermc` | `compileOnly` on all three | `paper-api` 26.3 | Bundled into engine. |
 | `platforms:foliamc` | `compileOnly` on all three | `folia-api` 26.3 | Bundled into engine. |
-| `platforms:engine` | `implementation` on all six | `folia-api` 26.3 | The shaded artifact. |
+| `platforms:engine` | `implementation` on all seven | `folia-api` 26.3 | The shaded artifact. |
 
 * **Server platform APIs are ALWAYS `compileOnly`.** They are provided by the running
   server and must never be bundled.
@@ -60,7 +62,7 @@ The scoping each module uses is deliberate. Do not promote a `compileOnly` to `a
 ## Publishing
 
 * `api`, `common`, and `bukkit` reach GitHub Packages — the convention plugin's default
-  `publishedModules`. A module added to that list needs the line in the root
+  `publishedModules` — and `tools`, added in the root `mcengineBuild {}` block. A module added to that list needs the line in the root
   `mcengineBuild {}` block, never a `maven-publish` block of its own.
 * The artifactId is `${rootProject.name}-${project.name}` (`mcachievement-api`, …), set by
   the plugin, so it never collides with another plugin's `api`.
@@ -69,7 +71,7 @@ The scoping each module uses is deliberate. Do not promote a `compileOnly` to `a
 
 ## Shading
 
-* `platforms:engine` is responsible for shading. It bundles `bukkit`, `spigotmc`,
+* `platforms:engine` is responsible for shading. It bundles `bukkit`, `tools`, `spigotmc`,
   `papermc`, and `foliamc` into one universal jar.
 * All four platform modules set `jar { enabled = false }` and rely on `shadowJar` with
   `archiveClassifier.set('')` and `mergeServiceFiles()`.

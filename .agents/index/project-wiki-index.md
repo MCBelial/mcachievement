@@ -38,6 +38,7 @@ restate them. A fact that appears on both sides is a fact that will go stale on 
 | File | Purpose |
 |---|---|
 | [`wiki/reference/api-surface.md`](../../wiki/reference/api-surface.md) | The public API third-party plugins call, and the model records. |
+| [`wiki/reference/ai-tools.md`](../../wiki/reference/ai-tools.md) | The MCAgents tools MCAchievement registers, who may call each, and the reload limit. |
 
 ## Logs
 

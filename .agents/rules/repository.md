@@ -48,7 +48,7 @@ test, not by a unit test of its own.
 * **Never block the game thread.** See
   [`async-and-threading.md`](async-and-threading.md).
 * **The MCAgents layout.** `api`, `common`, `bukkit`, `platforms:{spigotmc,papermc,foliamc,engine}`
-  (and `tools` once it exists), as in every plugin of the family, by the owner's request of
+  and `tools`, as in every plugin of the family, by the owner's request of
   2026-11-08.
 * **Versions.** Never edit `project-version` in `gradle.properties` on your own
   initiative. See `{shared}/rules/versioning.md`.
