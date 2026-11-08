@@ -1,5 +1,6 @@
 package io.github.mcbelial.mcachievement.api;
 
+import io.github.mcbelial.mcachievement.api.model.Account;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.api.registry.AchievementRegistry;
@@ -25,6 +26,11 @@ import java.util.concurrent.CompletableFuture;
  * without risking a stall — but the contract does not guarantee a future is already
  * complete, so a caller on a game thread must compose rather than wait. See
  * {@code .agents/rules/async-and-threading.md}.
+ *
+ * <p><strong>Progress belongs to an {@link Account}</strong> — an {@code account_type}
+ * plus an {@code account_uuid}, the key MCEconomy uses for wallets. A player's account is
+ * their active MCIdentity identity when MCIdentity is installed, and the player otherwise;
+ * {@link #accountOf(UUID)} resolves it, so a caller never decides that itself.
  */
 public interface MCAchievementProvider {
 
@@ -36,47 +42,58 @@ public interface MCAchievementProvider {
     AchievementRegistry registry();
 
     /**
-     * Returns every progress record for one player.
+     * Resolves the account a player's progress belongs to right now.
      *
-     * <p>Served from the RAM cache when the player is cached, and loaded asynchronously
+     * <p>With MCIdentity bound, the player's active identity ({@code identity} + its UUID);
+     * without it, or when it cannot be read, the player ({@code player} + their UUID).
+     *
+     * @param playerUuid the player
+     * @return a future completing with the account; it never completes exceptionally
+     */
+    CompletableFuture<Account> accountOf(UUID playerUuid);
+
+    /**
+     * Returns every progress record for one account.
+     *
+     * <p>Served from the RAM cache when the account is cached, and loaded asynchronously
      * from storage otherwise. The future never completes on a game thread doing I/O.
      *
-     * @param playerId the player to look up
+     * @param account the account to look up
      * @return a future completing with an immutable snapshot
      */
-    CompletableFuture<List<AchievementProgress>> progressOf(UUID playerId);
+    CompletableFuture<List<AchievementProgress>> progressOf(Account account);
 
     /**
-     * Looks up one player's progress with a single achievement.
+     * Looks up one account's progress with a single achievement.
      *
-     * @param playerId      the player to look up
+     * @param account       the account to look up
      * @param achievementId the achievement to look up
-     * @return a future completing with the record, or empty when the player has none
+     * @return a future completing with the record, or empty when the account has none
      */
-    CompletableFuture<Optional<AchievementProgress>> progressOf(UUID playerId, String achievementId);
+    CompletableFuture<Optional<AchievementProgress>> progressOf(Account account, String achievementId);
 
     /**
-     * Returns the identifiers a player has unlocked.
+     * Returns the identifiers an account has unlocked.
      *
-     * @param playerId the player to look up
+     * @param account the account to look up
      * @return a future completing with an immutable set of identifiers
      */
-    CompletableFuture<Set<String>> unlockedOf(UUID playerId);
+    CompletableFuture<Set<String>> unlockedOf(Account account);
 
     /**
-     * Awards one achievement to a player, if they have not already unlocked it.
+     * Awards one achievement to an account, if it has not already unlocked it.
      *
      * <p>The RAM cache is updated first so the player sees the result immediately, and the
      * storage write is flushed asynchronously behind it. The returned future completes when
      * the write is durable — a caller that only wants the player to see the change does
      * not have to wait for it.
      *
-     * @param playerId      the player to award
+     * @param account       the account to award
      * @param achievementId the achievement to award
      * @return a future completing with the updated record, or empty when the achievement
      *         is unknown or already unlocked
      */
-    CompletableFuture<Optional<AchievementProgress>> award(UUID playerId, String achievementId);
+    CompletableFuture<Optional<AchievementProgress>> award(Account account, String achievementId);
 
     /**
      * Returns one achievement definition.
@@ -87,10 +104,10 @@ public interface MCAchievementProvider {
     Optional<Achievement> definition(String achievementId);
 
     /**
-     * Returns the total score a player has earned.
+     * Returns the total score an account has earned.
      *
-     * @param playerId the player to look up
+     * @param account the account to look up
      * @return a future completing with the summed score
      */
-    CompletableFuture<Integer> scoreOf(UUID playerId);
+    CompletableFuture<Integer> scoreOf(Account account);
 }

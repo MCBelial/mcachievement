@@ -2,7 +2,10 @@ package io.github.mcbelial.mcachievement.common;
 
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
 import io.github.mcbelial.mcachievement.common.storage.InMemoryAchievementStore;
+import io.github.mcbelial.mcachievement.common.storage.SqlAchievementStore;
 
+import java.nio.file.Path;
+import java.sql.DriverManager;
 import java.util.Objects;
 
 /**
@@ -17,11 +20,8 @@ import java.util.Objects;
  * show up as a dependency change. Selecting through this factory keeps them depending on
  * the contract alone, which is what the architecture boundary test checks for.
  *
- * <p>Backends are added here as they are chosen, not speculatively. {@link Backend#MEMORY}
- * is the only one, because it is the only one implemented: {@code SqlAchievementStore} is
- * written and compiles, but which SQL dialect and driver a server runs is a decision that
- * has not been made, and shipping the constant before that would advertise a choice nobody
- * has made.
+ * <p>Backends are added here as they are chosen, not speculatively: {@link Backend#SQLITE}
+ * for a real server, {@link Backend#MEMORY} for tests and throwaway servers.
  */
 public final class AchievementStorage {
 
@@ -40,24 +40,71 @@ public final class AchievementStorage {
          * <p>The default until a durable backend is chosen. Correct for a development
          * server and for a test; not something to point a live server at.
          */
-        MEMORY
+        MEMORY,
+
+        /**
+         * Progress in a SQLite file in the plugin folder, keyed by
+         * {@code (account_type, account_uuid, achievement_id)}. The default.
+         *
+         * <p>The driver is {@code org.xerial:sqlite-jdbc}, which the server downloads
+         * through the plugin.yml {@code libraries} section.
+         */
+        SQLITE
+    }
+
+    /** The SQLite JDBC driver class. */
+    private static final String SQLITE_DRIVER = "org.sqlite.JDBC";
+
+    /**
+     * Opens a backend that needs no file, which is {@link Backend#MEMORY}.
+     *
+     * @param backend which backend to open
+     * @return the store, ready to use
+     * @throws IllegalArgumentException if the backend needs a file
+     */
+    public static AchievementStore open(final Backend backend) {
+        Objects.requireNonNull(backend, "backend must not be null");
+        if (backend != Backend.MEMORY) {
+            throw new IllegalArgumentException(backend.name().toLowerCase() + " storage needs a database file");
+        }
+        return new InMemoryAchievementStore();
     }
 
     /**
      * Opens a backend.
      *
-     * @param backend which backend to open
-     * @return the store, ready to use
+     * <p>Opening does no I/O. The SQLite table is created, and a 0.1.0 table migrated, by
+     * {@link AchievementStore#open()}, which the caller starts once at enable; every
+     * operation waits for it.
+     *
+     * @param backend    which backend to open
+     * @param sqliteFile the database file, used by {@link Backend#SQLITE}
+     * @return the store
      * @throws IllegalArgumentException if the backend cannot be opened, so a server fails
      *                                  at start with a clear cause rather than at the first
      *                                  player's first award
      */
-    public static AchievementStore open(final Backend backend) {
+    public static AchievementStore open(final Backend backend, final Path sqliteFile) {
         Objects.requireNonNull(backend, "backend must not be null");
 
         return switch (backend) {
             case MEMORY -> new InMemoryAchievementStore();
+            case SQLITE -> openSqlite(Objects.requireNonNull(sqliteFile, "sqliteFile must not be null"));
         };
+    }
+
+    private static AchievementStore openSqlite(final Path file) {
+        try {
+            // Registering the driver through this plugin's class loader is what lets
+            // DriverManager hand it out: the server loads plugin libraries in a loader
+            // DriverManager's own service lookup never sees.
+            Class.forName(SQLITE_DRIVER, true, AchievementStorage.class.getClassLoader());
+        } catch (final ClassNotFoundException missing) {
+            throw new IllegalArgumentException("SQLite storage needs " + SQLITE_DRIVER
+                    + "; it is listed under libraries in plugin.yml", missing);
+        }
+        final String url = "jdbc:sqlite:" + file.toAbsolutePath();
+        return new SqlAchievementStore(() -> DriverManager.getConnection(url));
     }
 
     /**
