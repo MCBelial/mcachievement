@@ -47,4 +47,5 @@ Release notes, one directory per version. Routed from
 
 | File | Purpose |
 |---|---|
+| [`wiki/logs/0/2/0/CHANGELOG.md`](../../wiki/logs/0/2/0/CHANGELOG.md) | 0.2.0 — MCAgents layout, shared build and CI, AI tools, MCIdentity accounts, SQLite. |
 | [`wiki/logs/0/1/0/CHANGELOG.md`](../../wiki/logs/0/1/0/CHANGELOG.md) | 0.1.0 — the initial scaffold and contracts. |

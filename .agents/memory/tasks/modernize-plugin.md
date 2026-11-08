@@ -29,11 +29,11 @@ than asked.
 
 | # | Title | Scope (one line) | Repository | Branch | Files / areas | PR |
 |---|---|---|---|---|---|---|
-| 1 | Task record | Write this record before the work | mcachievement | `plan/modernize-plugin` | this file, `.agents/index/memory-index.md` | |
-| 2 | Project structure | MCAgents layout, Minecraft 26.3, SpigotMC module, the shared Gradle plugin | mcachievement | `build/project-structure` | `settings.gradle`, `build.gradle`, every module `build.gradle`, `bukkit/**`, `platforms/**`, docs | |
-| 3 | CI workflows | Publish and Release callers of MCEngine/actions | mcachievement | `ci/github-workflows` | `.github/workflows/*.yml`, docs | |
-| 4 | Account storage | Account keys, MCIdentity soft dependency, SQLite with `account_type`/`account_uuid` and an in-place migration, config-defined achievements | mcachievement | `feat/account-storage` | `api/**`, `common/**`, `bukkit/**`, `platforms/*/src/main/resources/**`, docs | |
-| 5 | MCAgents tools | Soft dependency and a reflective `tools` module | mcachievement | `feat/mcagents-tools` | `tools/**`, `bukkit/**`, `settings.gradle`, `build.gradle`, plugin.yml, docs | |
+| 1 | Task record | Write this record before the work | mcachievement | `plan/modernize-plugin` | this file, `.agents/index/memory-index.md` | #10 |
+| 2 | Project structure | MCAgents layout, Minecraft 26.3, SpigotMC module, the shared Gradle plugin | mcachievement | `build/project-structure` | `settings.gradle`, `build.gradle`, every module `build.gradle`, `bukkit/**`, `platforms/**`, docs | #11 |
+| 3 | CI workflows | Publish and Release callers of MCEngine/actions | mcachievement | `ci/github-workflows` | `.github/workflows/*.yml`, docs | #12 |
+| 4 | Account storage | Account keys, MCIdentity soft dependency, SQLite with `account_type`/`account_uuid` and an in-place migration, config-defined achievements | mcachievement | `feat/account-storage` | `api/**`, `common/**`, `bukkit/**`, `platforms/*/src/main/resources/**`, docs | #13 |
+| 5 | MCAgents tools | Soft dependency and a reflective `tools` module | mcachievement | `feat/mcagents-tools` | `tools/**`, `bukkit/**`, `settings.gradle`, `build.gradle`, plugin.yml, docs | #14 |
 | 6 | Release | Version bump, changelog, close this record | mcachievement | `release/0.2.0` | `gradle.properties`, `wiki/logs/0/2/0/`, indexes, this record | |
 
 Task 4 comes before task 5 although the owner listed the tools second: the tools read a
@@ -146,3 +146,9 @@ configuration order (it used `Map.copyOf`, which does not). The architecture pag
 that the platform jars run on their own was wrong — they bundle nothing — and is corrected
 here. `AchievementToolsTest` covers the proxy, the hidden-achievement rule, the caller
 checks and both award targets; `./gradlew build` green, ten tool classes in the engine jar.
+
+### Task 6 — `release/0.2.0`
+
+`project-version` 0.2.0, `wiki/logs/0/2/0/CHANGELOG.md` with its rows in `logs-index.md`
+and `project-wiki-index.md`, the status lines in the README, overview and running guide,
+and the state file rewritten. Pull requests #10–#14 merged in order by rebase, each restacked onto `master` first; Publish and Release run on the release merge.

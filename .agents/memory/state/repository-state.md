@@ -5,52 +5,40 @@ description: Live state of the mcachievement repository — the stack, what is b
 
 # Repository state
 
-Written at task 1 of the gradle scaffold and rewritten at the documentation task. It is
-accurate as of the commit that wrote it; the task log in
-[`../tasks/gradle-scaffold.md`](../tasks/gradle-scaffold.md) is what is current in between.
+Rewritten at the release task of [`../tasks/modernize-plugin.md`](../tasks/modernize-plugin.md)
+(0.2.0). Accurate as of the commit that wrote it; that task log is what is current in between.
 
 ## What this repository is
 
-`mcachievement` — a Minecraft achievement plugin for PaperMC and Folia, at
-`https://github.com/MCBelial/mcachievement`. A Gradle multi-project build modelled on the
-sibling repository `/workspaces/mcidentity`.
+`mcachievement` — a Minecraft achievement plugin for SpigotMC, PaperMC and Folia, at
+`https://github.com/MCBelial/mcachievement`, laid out like MCAgents and the rest of the
+plugin family.
 
-**Mode B — Consumer.** The shared instruction set is served by the
-`lxagents-shared-instruction` connector over HTTP and is read, never vendored. Nothing from
-`git/`, `prompts/`, or `creators/` exists in this repository.
+**Consumer.** The shared instruction set is served by the connector and read, never
+vendored; when it fails to connect, the project copy is used.
 
 ## The stack, as built
 
 | Layer | What it is |
 |---|---|
-| Java | 25, provisioned by the Foojay resolver; set by the MCEngine convention plugin. |
-| Gradle | 9.5.0, wrapper committed, configuration cache and parallelism on; root build applies `io.github.mcengine.build-logic` 0.1.0. |
-| Coordinates | `io.github.mcbelial`, version `0.1.0`. |
+| Java | 25, toolchain set by the MCEngine convention plugin, provisioned by Foojay. |
+| Gradle | 9.5.0 wrapper; root build applies `io.github.mcengine.build-logic` 0.1.0. |
+| Coordinates | `io.github.mcbelial`, version `0.2.0`. |
 | Targets | SpigotMC, PaperMC and Folia on Minecraft 26.3, from one shaded engine jar. |
-| Modules | `api`, `common`, `bukkit`, `platforms:{spigotmc,papermc,foliamc,engine}`. |
-| Server APIs | `spigot-api` for `bukkit` and `spigotmc`; `paper-api` for `papermc`; `folia-api` for `foliamc` and `engine`. |
-| Storage | Not chosen. `common` is written against `AchievementStore`, and the engine opens the in-memory backend through `AchievementStorage`. |
-| Docs | `wiki/` exists — overview, architecture, two guides, one reference page. |
+| Modules | `api`, `tools`, `common`, `bukkit`, `platforms:{spigotmc,papermc,foliamc,engine}`. |
+| Published | `mcachievement-api`, `-common`, `-bukkit`, `-tools` to GitHub Packages, by CI. |
+| Storage | SQLite (default) or memory, keyed by `(account_type, account_uuid, achievement_id)`. |
+| Accounts | MCIdentity soft dependency: identity when bound, player otherwise. |
+| AI | MCAgents soft dependency: three tools in category `achievement`. |
+| CI | `publish.yml` / `release.yml` calling MCEngine/actions; ships on a `release/{version}` merge. |
 
 ## Not built yet
 
-* **Any persistent storage backend.** `SqlAchievementStore` compiles against the contract,
-  but no SQL dialect or driver has been chosen, so the `AchievementStorage` facade does not
-  advertise it and only `MEMORY` is offered.
-* **Any achievement content.** The modules hold contracts, not features.
-* **Commands, permissions, and a configuration file.** Not designed yet.
-* **`wiki/logs/`.** Created by the release task, with a `logs-index.md` and its row in
-  `project-wiki-index.md`.
+* **Gameplay awards.** No listener awards an achievement on its own.
+* **Commands.** None.
+* **MySQL, PostgreSQL, central-server storage.**
 * **A `LICENSE`.** Never invented. The owner has not supplied a type, holder, or year.
-
-## Tooling in this Codespace
-
-`gh` is not installed. The only credential in the environment is the Codespaces token, and
-it does carry `admin` on this repository, so `git push` and the GitHub REST API both work.
-Anything that shells out to `gh` does not. `curl` plus `GITHUB_API_URL` covers pull request
-creation and merging.
 
 ## Next obvious step
 
-The release task: run the verification suite, write `wiki/logs/0/1/0/CHANGELOG.md`, close
-the task record with the pull request numbers, and push the stack.
+Gameplay triggers for the config-defined achievements, and a `/achievements` command.

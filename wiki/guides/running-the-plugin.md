@@ -69,8 +69,8 @@ The full surface is in [API surface](../reference/api-surface.md).
 
 ## What you can and cannot do with it yet
 
-At `0.1.0` the service starts, registers, and answers reads — but there is **no achievement
-content**, so `registry().all()` returns an empty list, and no gameplay event awards
-anything. Progress is held in memory only and is lost on restart, because no persistent
-storage backend has been chosen. Treat this as the platform to build features on, not a
-finished plugin. [What is not built yet](../information/overview.md#what-is-not-built-yet).
+At `0.2.0` the achievements are the ones listed under `achievements:` in
+`plugins/MCAchievement/config.yml`, and progress is saved to `mcachievement.db` beside it —
+see [Accounts and storage](../information/accounts-and-storage.md). No gameplay event awards
+anything yet: achievements are awarded by another plugin through the API, or by an AI agent
+through the [MCAgents tools](../reference/ai-tools.md). [What is not built yet](../information/overview.md#what-is-not-built-yet).
