@@ -1,0 +1,15 @@
+name: ${name}
+version: ${version}
+main: io.github.mcbelial.mcachievement.engine.MCAchievementEnginePlugin
+
+# The oldest Bukkit API this plugin promises to load on, as in the rest of the plugin
+# family. It is built against the Minecraft 26.3 APIs.
+api-version: '1.20'
+
+# One universal jar serves SpigotMC, PaperMC and Folia. Without this flag Folia refuses to
+# load the plugin outright rather than letting the engine detect the platform.
+folia-supported: true
+
+author: MCBelial
+website: https://github.com/MCBelial/mcachievement
+description: A universal achievement plugin for SpigotMC, PaperMC, and Folia

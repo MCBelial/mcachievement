@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.PathSensitivity
+
 plugins {
     id 'java-library'
 }
@@ -5,14 +7,12 @@ plugins {
 dependencies {
     // compileOnly, not api: common must not drag the API into a consumer's runtime.
     compileOnly project(':api')
-    compileOnly libs.gson
 
     testImplementation project(':api')
-    testImplementation libs.gson
-    testImplementation libs.junit.api
-    testImplementation libs.mockito.core
-    testRuntimeOnly libs.junit.engine
-    testRuntimeOnly libs.junit.launcher
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.0'
+    testImplementation 'org.mockito:mockito-core:5.23.0'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
@@ -28,7 +28,8 @@ test {
     // one of them: everyPlatformModuleIsCovered fails when a module has a build.gradle but
     // no row in the test.
     inputs.files(
-        fileTree("${rootDir}/platforms/bukkit") { include '*/src/main/java/**/*.java' }
+        fileTree("${rootDir}/bukkit/src/main/java") { include '**/*.java' },
+        fileTree("${rootDir}/platforms") { include '*/src/main/java/**/*.java' }
     ).withPropertyName('platformSources').withPathSensitivity(PathSensitivity.RELATIVE)
 }
 

@@ -41,16 +41,17 @@ class ArchitectureBoundaryTest {
      * nothing here ever reads, which passes by reading nothing.
      */
     private static final String[] PLATFORM_SOURCE_ROOTS = {
-        "../platforms/bukkit/core/src/main/java",
-        "../platforms/bukkit/papermc/src/main/java",
-        "../platforms/bukkit/foliamc/src/main/java",
-        "../platforms/bukkit/engine/src/main/java"
+        "../bukkit/src/main/java",
+        "../platforms/spigotmc/src/main/java",
+        "../platforms/papermc/src/main/java",
+        "../platforms/foliamc/src/main/java",
+        "../platforms/engine/src/main/java"
     };
 
     /**
      * Where the platform modules live, relative to this module.
      */
-    private static final Path PLATFORM_MODULE_ROOT = Path.of("../platforms/bukkit");
+    private static final Path PLATFORM_MODULE_ROOT = Path.of("../platforms");
 
     /**
      * Identifiers no platform source may mention: the concrete backends and the package
@@ -111,7 +112,7 @@ class ArchitectureBoundaryTest {
 
         final Set<String> declared = new LinkedHashSet<>();
         for (final String root : PLATFORM_SOURCE_ROOTS) {
-            final String module = root.replaceAll("^\\.\\./platforms/bukkit/", "").split("/")[0];
+            final String module = root.replaceAll("^\\.\\./platforms/", "").split("/")[0];
             declared.add(module);
         }
 
