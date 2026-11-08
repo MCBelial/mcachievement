@@ -5,10 +5,9 @@ An achievement system for Minecraft servers running **SpigotMC**, **PaperMC** or
 One jar serves all three. The plugin identifies the server it is running on at enable time and
 installs the matching scheduler, so there is nothing to choose and no second download.
 
-> **Status: `0.1.0` — scaffold and contracts, not a finished plugin.** The module graph,
-> scheduler abstraction, cached data layer, storage boundary, and public API all exist and
-> are tested. There is no achievement content yet and no persistent storage, so nothing is
-> awarded by gameplay and progress is lost on restart. See
+> **Status: `0.2.0`.** Achievements are defined in `config.yml`, saved to SQLite per
+> account (MCIdentity identity or player), and awarded through the API or the MCAgents
+> tools. Nothing is awarded by gameplay events yet and there are no commands. See
 > [What is not built yet](wiki/information/overview.md#what-is-not-built-yet).
 
 ## Documentation
@@ -53,7 +52,7 @@ The provider's full surface is in [API surface](wiki/reference/api-surface.md).
 
 | | |
 |---|---|
-| Coordinates | `io.github.mcbelial`, version `0.1.0` |
+| Coordinates | `io.github.mcbelial`, version `0.2.0` |
 | Language | Java 25 |
 | Build | Gradle 9.5.0, multi-project, wrapper committed |
 | Modules | `api`, `tools`, `common`, `bukkit`, `platforms:{spigotmc,papermc,foliamc,engine}` |
