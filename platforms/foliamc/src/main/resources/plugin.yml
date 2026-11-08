@@ -13,10 +13,22 @@ author: MCBelial
 website: https://github.com/MCBelial/mcachievement
 description: A universal achievement plugin for SpigotMC, PaperMC, and Folia
 
-# Optional. With MCIdentity, achievement progress belongs to a player's active identity.
+# Optional. With MCIdentity, achievement progress belongs to a player's active identity;
+# with MCAgents, its AI agents get the achievement tools.
 softdepend:
   - MCIdentity
+  - MCAgents
 
 # Downloaded by the server at load, not shaded into the jar.
 libraries:
   - org.xerial:sqlite-jdbc:3.53.0.0
+
+permissions:
+  mcbelial.mcachievement.*:
+    description: Every MCAchievement permission.
+    default: op
+    children:
+      mcbelial.mcachievement.agent.award: true
+  mcbelial.mcachievement.agent.award:
+    description: Let an AI agent acting for you award achievements through the achievement_award tool.
+    default: op
