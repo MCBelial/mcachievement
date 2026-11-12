@@ -5,9 +5,9 @@ description: Task record for giving every MCAchievement AI tool a permission nod
 
 # Tool permissions
 
-**Status:** in progress
+**Status:** done
 
-*Opened on project version 0.2.0.*
+*Opened on project version 0.2.0; closed on 0.3.0.*
 
 ## Goal
 
@@ -43,9 +43,9 @@ again when a tool runs; this plugin names the node of each of its tools.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Record the plan | `plan/tool-permissions` | |
-| 2 | Name a permission node for every tool | `feat/tool-permissions` | |
-| 3 | Release 0.3.0 | `release/0.3.0` | |
+| 1 | Record the plan | `plan/tool-permissions` | #17 |
+| 2 | Name a permission node for every tool | `feat/tool-permissions` | #18 |
+| 3 | Release 0.3.0 | `release/0.3.0` | #19 |
 
 ## Progress
 
@@ -60,3 +60,7 @@ Record opened. Nothing built yet.
 * `achievement_award` returns `mcbelial.mcachievement.agent.award`, which it already required.
 * All four `plugin.yml` declare the nodes in the table above.
 * `wiki/reference/ai-tools.md` documents the nodes.
+
+### Task 3 — release/0.3.0
+
+`project-version` 0.3.0, `wiki/logs/0/3/0/CHANGELOG.md`, record closed.
