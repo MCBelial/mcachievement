@@ -52,3 +52,11 @@ again when a tool runs; this plugin names the node of each of its tools.
 ### Task 1 — plan/tool-permissions
 
 Record opened. Nothing built yet.
+
+### Task 2 — feat/tool-permissions
+
+* `PluginTool#getPermission()` defaults to `mcbelial.mcachievement.tool.<tool_name>`; the MCAgents adapter
+  answers `getPermission` with it.
+* `achievement_award` returns `mcbelial.mcachievement.agent.award`, which it already required.
+* All four `plugin.yml` declare the nodes in the table above.
+* `wiki/reference/ai-tools.md` documents the nodes.

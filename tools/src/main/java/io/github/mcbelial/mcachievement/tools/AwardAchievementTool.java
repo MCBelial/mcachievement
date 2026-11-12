@@ -62,6 +62,17 @@ public final class AwardAchievementTool implements PluginTool {
         return List.of(AchievementTools.CATEGORY);
     }
 
+    /**
+     * Gates the tool on the node its own action already requires, so a player
+     * without it is never offered the tool.
+     *
+     * @return the node.
+     */
+    @Override
+    public String getPermission() {
+        return AchievementTools.AWARD_PERMISSION;
+    }
+
     @Override
     public CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
         if (!this.port.isReady()) {

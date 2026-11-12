@@ -20,3 +20,18 @@ answer beginning `Error:` and nothing changes.
 
 MCAgents has no way to unregister a tool. After reloading MCAchievement on its own, the old
 tools answer with an error until MCAgents restarts too.
+
+## Permissions
+
+Every tool has a permission node. MCAgents 6.9.0 and later only offer a player the
+tools they are OP for or hold the node of, so nobody spends tokens on a tool they cannot
+use, and they check the node again when the tool runs. The server caller is never
+restricted. Older MCAgents versions ignore the nodes.
+
+| Tool | Node | Default |
+|---|---|---|
+| `achievement_list` | `mcbelial.mcachievement.tool.achievement_list` | `true` |
+| `achievement_get_my_progress` | `mcbelial.mcachievement.tool.achievement_get_my_progress` | `true` |
+| `achievement_award` | `mcbelial.mcachievement.agent.award` | `op` |
+
+`mcbelial.mcachievement.tool.*` grants every tool with a `true` default; deny one node to hide that tool from a player.
