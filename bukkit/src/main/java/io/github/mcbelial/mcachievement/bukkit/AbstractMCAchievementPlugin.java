@@ -52,6 +52,14 @@ public abstract class AbstractMCAchievementPlugin extends JavaPlugin {
         Schedulers.set(createScheduler());
         saveDefaultConfig();
 
+        // A fresh install ships 'enable: false' so the owner sets up storage first. A
+        // config.yml written before 0.3.1 has no such key and keeps running.
+        if (!getConfig().getBoolean("enable", true)) {
+            getLogger().warning("Plugin is set to 'enable: false' in config.yml. Shutting down MCAchievement...");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
         try {
             this.provider = startProvider();
         } catch (final RuntimeException failure) {
