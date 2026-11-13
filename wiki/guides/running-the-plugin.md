@@ -10,7 +10,18 @@
 
 2. Drop that one file into your server's `plugins/` directory.
 
-3. Start the server. On success the log contains:
+3. Start the server once. It writes `plugins/MCAchievement/config.yml` and stays off,
+   because a fresh config ships `enable: false`:
+
+   ```
+   Plugin is set to 'enable: false' in config.yml. Shutting down MCAchievement...
+   ```
+
+   Set up `database` in that file (see [Accounts and storage](../information/accounts-and-storage.md)),
+   set `enable: true`, and restart. A server upgrading from 0.3.0 or earlier has no `enable`
+   key in its config and keeps running as before.
+
+4. On success the log contains:
 
    ```
    Running on FOLIA; installing the folia scheduler.
@@ -40,6 +51,7 @@ directory, replacing the previous MCAchievement jar.
 
 | Symptom | Cause |
 |---|---|
+| `Plugin is set to 'enable: false' in config.yml.` | The flag is off, as a fresh install ships it. Set up `database`, set `enable: true`, and restart. |
 | Server refuses to load it at all | `folia-supported` is missing, or the jar holds more than one `plugin.yml`. Check with `unzip -l … \| grep -c plugin.yml` — it must print `1`. |
 | `Could not start the achievement service; disabling.` | The service failed to assemble. The stack trace above it is the real error; the plugin disables itself rather than running half-initialised. |
 | `MCAchievement is not enabled; there is no provider` | You called `provider()` after `onDisable`, or before `onEnable` finished. Third-party plugins should ask the `ServicesManager` instead. |
