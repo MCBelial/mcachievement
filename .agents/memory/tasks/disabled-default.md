@@ -5,9 +5,9 @@ description: Task record for giving MCAchievement an enable flag that ships fals
 
 # Disabled by default
 
-**Status:** in progress
+**Status:** done
 
-*Opened on project version 0.3.0.*
+*Opened on project version 0.3.0; closed on 0.3.1.*
 
 ## Goal
 
@@ -37,9 +37,9 @@ Every MCPlugins plugin follows the same rule; this one had no `enable` key at al
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Record the plan | `plan/disabled-default` | |
-| 2 | Ship the plugin disabled | `fix/disabled-default` | |
-| 3 | Release 0.3.1 | `release/0.3.1` | |
+| 1 | Record the plan | `plan/disabled-default` | #20 |
+| 2 | Ship the plugin disabled | `fix/disabled-default` | #21 |
+| 3 | Release 0.3.1 | `release/0.3.1` | #22 |
 
 ## Progress
 
@@ -56,3 +56,7 @@ Record opened. Nothing built yet.
   `onDisable` already tolerates a provider and store that were never built.
 * `wiki/guides/running-the-plugin.md` and `wiki/information/accounts-and-storage.md`
   describe the flag.
+
+### Task 3 — release/0.3.1
+
+`project-version` 0.3.1, `wiki/logs/0/3/1/CHANGELOG.md`, record closed.
