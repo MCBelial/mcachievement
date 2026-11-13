@@ -46,3 +46,13 @@ Every MCPlugins plugin follows the same rule; this one had no `enable` key at al
 ### Task 1 — plan/disabled-default
 
 Record opened. Nothing built yet.
+
+### Task 2 — fix/disabled-default
+
+* All four platform `config.yml` start with `enable: false` and a comment to set up
+  `database` first.
+* `AbstractMCAchievementPlugin#onEnable` checks the flag right after `saveDefaultConfig`,
+  before the registry, storage, service, listener or tools; a missing key reads as `true`.
+  `onDisable` already tolerates a provider and store that were never built.
+* `wiki/guides/running-the-plugin.md` and `wiki/information/accounts-and-storage.md`
+  describe the flag.

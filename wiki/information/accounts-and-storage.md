@@ -28,7 +28,8 @@ than deciding for themselves — see the [API surface](../reference/api-surface.
 
 ## Storage
 
-`database.type` in `config.yml` picks the backend:
+`database.type` in `config.yml` picks the backend. A fresh `config.yml` ships `enable: false`,
+so nothing is opened until this is set and `enable` is turned on:
 
 | Type | What it is |
 |---|---|
