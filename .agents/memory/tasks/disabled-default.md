@@ -1,0 +1,48 @@
+---
+name: disabled-default
+description: Task record for giving MCAchievement an enable flag that ships false, so a server owner configures storage before it first runs, through release 0.3.1.
+---
+
+# Disabled by default
+
+**Status:** in progress
+
+*Opened on project version 0.3.0.*
+
+## Goal
+
+A fresh install opens no database until the server owner has set up `config.yml`,
+including `database.type`, so MCAchievement never starts against a store nobody chose.
+Every MCPlugins plugin follows the same rule; this one had no `enable` key at all.
+
+## Objective
+
+* Every platform `config.yml` (engine, spigotmc, papermc, foliamc) starts with
+  `enable: false`.
+* While `enable` is `false` the plugin logs one warning and disables itself before it reads
+  achievements or opens storage, with no error, no service, no listener and no tools.
+* A server upgrading from 0.3.0 or earlier has a `config.yml` with no `enable` key; it keeps
+  running, because a missing key is read as `true`.
+* The wiki shows the flag.
+* `./gradlew build` passes; Publish and Release are green on 0.3.1.
+
+## Decisions taken while the owner was away
+
+| Question | Choice |
+|---|---|
+| Missing `enable` key | Read as `true`: every installed server's config predates the key, and an upgrade must not switch them off. New installs get `false` from the shipped file. |
+| Version | `0.3.1`: a new installs-only default, nothing breaks for an installed server. |
+
+## Tasks
+
+| # | Title | Branch | PR |
+|---|---|---|---|
+| 1 | Record the plan | `plan/disabled-default` | |
+| 2 | Ship the plugin disabled | `fix/disabled-default` | |
+| 3 | Release 0.3.1 | `release/0.3.1` | |
+
+## Progress
+
+### Task 1 — plan/disabled-default
+
+Record opened. Nothing built yet.
