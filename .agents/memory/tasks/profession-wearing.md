@@ -5,7 +5,7 @@ description: Task record for MCAchievement 0.4.0, every player's progress keyed 
 
 # Profession wearing
 
-**Status:** in progress
+**Status:** done, merged through release 0.4.0
 
 ## Goal
 
@@ -36,9 +36,9 @@ progress to the player account and stops reading MCIdentity.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `plan/profession-wearing` | |
-| 2 | Key progress to the player | `refactor/profession-wearing` | |
-| 3 | Release | `release/0.4.0` | |
+| 1 | Task record | `plan/profession-wearing` | #23 |
+| 2 | Key progress to the player | `refactor/profession-wearing` | #24 |
+| 3 | Release | `release/0.4.0` | #25 |
 
 ## Progress
 
@@ -60,3 +60,9 @@ progress to the player account and stops reading MCIdentity.
 * Docs: README, `wiki/information/{overview,accounts-and-storage}.md`,
   `wiki/reference/{api-surface,ai-tools}.md`, project wiki index, repository state.
 * Next: task 3 cuts 0.4.0.
+
+### Task 3 — release/0.4.0
+
+* Set `project-version=0.4.0` and added `wiki/logs/0/4/0/CHANGELOG.md`, listed in the
+  logs index with the missing 0.3.0 and 0.3.1 rows.
+* The chain merges in order #23 to #25; merging #25 runs Publish, then Release.
