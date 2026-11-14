@@ -24,8 +24,8 @@ import java.util.concurrent.atomic.AtomicReference;
  * A durable backend over any JDBC source, keyed by account.
  *
  * <p>Progress rows are keyed by {@code (account_type, account_uuid, achievement_id)}, the
- * same {@code account_type} + {@code account_uuid} pair MCEconomy keys wallets by, so an
- * identity's progress and a player's never share a row.
+ * same {@code account_type} + {@code account_uuid} pair MCEconomy keys wallets by, so a
+ * clan's progress and a player's never share a row.
  *
  * <p>Takes a {@link ConnectionSource} rather than a driver or a URL, so this class compiles
  * and is testable without the module depending on a driver. Choosing SQLite, MySQL, or

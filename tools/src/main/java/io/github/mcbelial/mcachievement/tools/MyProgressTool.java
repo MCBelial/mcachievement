@@ -1,7 +1,6 @@
 package io.github.mcbelial.mcachievement.tools;
 
 import io.github.mcbelial.mcachievement.api.model.Account;
-import io.github.mcbelial.mcachievement.api.model.AccountTypes;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 
@@ -14,8 +13,7 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * {@code achievement_get_my_progress} — the calling player's own unlocked achievements and
- * score. Read-only, and only ever the caller's own account: their active MCIdentity
- * identity when MCIdentity is installed, the player otherwise.
+ * score. Read-only, and only ever the caller's own player account.
  */
 public final class MyProgressTool implements PluginTool {
 
@@ -36,7 +34,7 @@ public final class MyProgressTool implements PluginTool {
     @Override
     public String getDescription() {
         return "Gets the calling player's own achievements (MCAchievement): which they have unlocked, when, and "
-                + "their total score. Progress belongs to their active identity when MCIdentity is installed. "
+                + "their total score. "
                 + "It cannot read another player's progress.";
     }
 
@@ -73,17 +71,15 @@ public final class MyProgressTool implements PluginTool {
 
     private String describe(Account account, List<AchievementProgress> records) {
         List<AchievementProgress> unlocked = records.stream().filter(AchievementProgress::isUnlocked).toList();
-        boolean identity = AccountTypes.IDENTITY.equals(account.type());
         if (unlocked.isEmpty()) {
-            return identity ? "Your active identity has not unlocked any achievements yet."
-                    : "You have not unlocked any achievements yet.";
+            return "You have not unlocked any achievements yet.";
         }
         Map<String, Achievement> byId = new HashMap<>();
         for (Achievement achievement : this.port.definitions()) {
             byId.put(achievement.id(), achievement);
         }
         int score = 0;
-        StringBuilder out = new StringBuilder(identity ? "Your active identity unlocked:" : "You unlocked:");
+        StringBuilder out = new StringBuilder("You unlocked:");
         for (AchievementProgress record : unlocked) {
             Achievement definition = byId.get(record.achievementId());
             int points = definition == null ? 0 : definition.points();

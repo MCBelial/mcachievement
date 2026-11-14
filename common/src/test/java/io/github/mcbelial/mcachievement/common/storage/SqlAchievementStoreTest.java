@@ -36,7 +36,7 @@ class SqlAchievementStoreTest {
         final var store = AchievementStorage.open(AchievementStorage.Backend.SQLITE, this.folder.resolve("test.db"));
         final UUID uuid = UUID.randomUUID();
         final Account player = Account.player(uuid);
-        final Account identity = new Account(AccountTypes.IDENTITY, uuid);
+        final Account clan = new Account(AccountTypes.CLAN, uuid);
         final Instant when = Instant.ofEpochMilli(1_700_000_000_000L);
 
         store.open().join();
@@ -51,7 +51,7 @@ class SqlAchievementStoreTest {
         assertEquals(player, first.account());
 
         // The same UUID under another account type is another account.
-        assertTrue(store.loadProgress(identity).join().isEmpty());
+        assertTrue(store.loadProgress(clan).join().isEmpty());
         store.close().join();
     }
 

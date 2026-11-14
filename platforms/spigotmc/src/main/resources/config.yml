@@ -14,8 +14,7 @@ enable: false
 #  restart; for testing only).
 #
 #  Progress is keyed by account_type + account_uuid, as MCEconomy keys wallets.
-#  With MCIdentity installed, a player's progress belongs to their active
-#  identity (account_type "identity"); without it, to the player ("player").
+#  A player's progress belongs to the player (account_type "player").
 #  A table written by MCAchievement 0.1.0 is migrated in place on first start.
 # -----------------------------------------------------------------------------
 database:

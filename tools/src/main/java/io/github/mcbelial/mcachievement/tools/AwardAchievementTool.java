@@ -14,8 +14,7 @@ import java.util.concurrent.CompletableFuture;
  *
  * <p>The one tool that changes state, so it fails closed: the caller must be the server
  * itself, or an online player holding {@link AchievementTools#AWARD_PERMISSION} (default
- * op). A player target is resolved to their current account, so the award lands on the
- * identity they are playing as.
+ * op). A player target is resolved to their player account.
  */
 public final class AwardAchievementTool implements PluginTool {
 
@@ -51,7 +50,7 @@ public final class AwardAchievementTool implements PluginTool {
                 + "\"" + ACHIEVEMENT + "\": {\"type\": \"string\", \"description\": \"The achievement id.\"},"
                 + "\"" + PLAYER + "\": {\"type\": \"string\", \"description\": \"An online player's name.\"},"
                 + "\"" + ACCOUNT_TYPE + "\": {\"type\": \"string\", \"description\": "
-                + "\"Instead of player: the account type, such as player or identity.\"},"
+                + "\"Instead of player: the account type, such as player or clan.\"},"
                 + "\"" + ACCOUNT_UUID + "\": {\"type\": \"string\", \"description\": "
                 + "\"Instead of player: the account UUID.\"}"
                 + "}, \"required\": [\"" + ACHIEVEMENT + "\"]}";

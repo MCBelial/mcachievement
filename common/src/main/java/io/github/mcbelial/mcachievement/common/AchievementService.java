@@ -73,8 +73,7 @@ public final class AchievementService implements MCAchievementProvider {
     }
 
     /**
-     * Names the account type players resolve to: {@code identity} with MCIdentity bound,
-     * {@code player} otherwise.
+     * Names the account type players resolve to: {@code player}.
      *
      * @return the account type
      */

@@ -29,8 +29,8 @@ import java.util.concurrent.CompletableFuture;
  *
  * <p><strong>Progress belongs to an {@link Account}</strong> — an {@code account_type}
  * plus an {@code account_uuid}, the key MCEconomy uses for wallets. A player's account is
- * their active MCIdentity identity when MCIdentity is installed, and the player otherwise;
- * {@link #accountOf(UUID)} resolves it, so a caller never decides that itself.
+ * the player ({@code player} + their UUID); {@link #accountOf(UUID)} resolves it, so a
+ * caller never decides that itself.
  */
 public interface MCAchievementProvider {
 
@@ -44,8 +44,7 @@ public interface MCAchievementProvider {
     /**
      * Resolves the account a player's progress belongs to right now.
      *
-     * <p>With MCIdentity bound, the player's active identity ({@code identity} + its UUID);
-     * without it, or when it cannot be read, the player ({@code player} + their UUID).
+     * <p>The player ({@code player} + their UUID), whatever profession they wear.
      *
      * @param playerUuid the player
      * @return a future completing with the account; it never completes exceptionally
