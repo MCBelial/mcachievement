@@ -44,7 +44,7 @@ thread stalls everything in that region.
 
 | Method | Notes |
 |---|---|
-| `accountOf(playerUuid)` | The account a player's progress belongs to right now: their active MCIdentity identity, or the player. Never completes exceptionally. |
+| `accountOf(playerUuid)` | The account a player's progress belongs to: the player. Never completes exceptionally. |
 | `progressOf(account)` | All progress rows for an account. |
 | `progressOf(account, id)` | Empty when that account has no row for that achievement. |
 | `unlockedOf(account)` | The set of unlocked achievement ids. |
@@ -54,8 +54,7 @@ thread stalls everything in that region.
 
 `award` returns `Optional.empty()` when the achievement id is not in the registry.
 
-Award a player through their account, so the achievement lands on whichever identity they
-are playing as:
+Award a player through their account:
 
 ```java
 achievements.accountOf(player.getUniqueId())
@@ -69,7 +68,7 @@ record Account(String type, UUID uuid)
 ```
 
 The `account_type` + `account_uuid` pair MCEconomy keys wallets by. `AccountTypes` names the
-agreed types — `player`, `identity`, `clan` — and any other lower-case snake_case type of up
+agreed types — `player`, `clan` — and any other lower-case snake_case type of up
 to 50 characters is accepted for a plugin's own owners. `Account.player(uuid)` builds a
 player account. The same UUID under two types is two accounts. See
 [Accounts and storage](../information/accounts-and-storage.md).

@@ -25,8 +25,7 @@ exist yet is gameplay that awards them on its own, and commands — see
   other plugins can obtain it rather than constructing it.
 * Loads achievement definitions from `config.yml` once into a registry, and account
   progress through a RAM cache that loads through to SQLite asynchronously.
-* Keys progress by account — a player's active MCIdentity identity when MCIdentity is
-  installed, the player otherwise — as described in
+* Keys progress by account, the player account for players, as described in
   [Accounts and storage](accounts-and-storage.md).
 * Gives MCAgents' AI agents three achievement tools when MCAgents is installed — see
   [AI tools](../reference/ai-tools.md).
