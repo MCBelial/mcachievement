@@ -18,8 +18,7 @@ import java.util.Set;
  * <p><strong>The 0.1.0 table</strong> was keyed by {@code (player_id, achievement_id)}.
  * {@link #prepare} finds it by its {@code player_id} column and migrates it in place: the
  * rows keep their table name and every one becomes {@code account_type = 'player'},
- * {@code account_uuid = player_id}, which is exactly the account a player resolves to
- * without MCIdentity. The migration runs in one transaction, so a failure leaves the old
+ * {@code account_uuid = player_id}, which is exactly the account a player resolves to. The migration runs in one transaction, so a failure leaves the old
  * table untouched.
  */
 final class ProgressSchema {

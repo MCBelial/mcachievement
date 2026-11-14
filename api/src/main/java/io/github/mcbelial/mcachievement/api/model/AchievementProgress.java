@@ -12,8 +12,7 @@ import java.util.Optional;
  * storage is in flight on another — an instance that changed underneath a reader would
  * make the cache's guarantees meaningless.
  *
- * @param account   the account this progress belongs to: a player, or their active
- *                  MCIdentity identity
+ * @param account   the account this progress belongs to, such as a player
  * @param achievementId the achievement being tracked
  * @param tier      how many tiers have been completed, never negative
  * @param unlockedAt when it was first unlocked, empty while still locked

@@ -1,7 +1,6 @@
 package io.github.mcbelial.mcachievement.tools;
 
 import io.github.mcbelial.mcachievement.api.model.Account;
-import io.github.mcbelial.mcachievement.api.model.AccountTypes;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementCategory;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
@@ -41,9 +40,8 @@ class AchievementToolsTest {
 
     private static final UUID OP = UUID.randomUUID();
     private static final UUID PLAYER = UUID.randomUUID();
-    private static final UUID IDENTITY = UUID.randomUUID();
 
-    /** One op and one ordinary player online; the ordinary player plays as an identity. */
+    /** One op and one ordinary player online. */
     private static final class StubPort implements AchievementToolPort {
         final List<Account> awarded = new ArrayList<>();
         final Set<String> unlocked = new java.util.HashSet<>();
@@ -60,8 +58,7 @@ class AchievementToolsTest {
 
         @Override
         public CompletableFuture<Account> accountOf(UUID uuid) {
-            return CompletableFuture.completedFuture(PLAYER.equals(uuid)
-                    ? new Account(AccountTypes.IDENTITY, IDENTITY) : Account.player(uuid));
+            return CompletableFuture.completedFuture(Account.player(uuid));
         }
 
         @Override
@@ -102,7 +99,7 @@ class AchievementToolsTest {
         port.unlocked.add("explorer");
 
         String answer = ai.execute(Map.of(), new FakeAccount("player", PLAYER.toString())).join();
-        assertTrue(answer.startsWith("Your active identity unlocked:"), answer);
+        assertTrue(answer.startsWith("You unlocked:"), answer);
         assertTrue(answer.contains("Total score: 10."), answer);
     }
 
@@ -131,7 +128,7 @@ class AchievementToolsTest {
         assertTrue(port.awarded.isEmpty());
 
         String byOp = tool.execute(args, new ToolCaller("player", OP.toString())).join();
-        assertEquals("Awarded 'explorer' to identity:" + IDENTITY + ".", byOp);
+        assertEquals("Awarded 'explorer' to player:" + PLAYER + ".", byOp);
 
         String again = tool.execute(args, new ToolCaller("server", "x")).join();
         assertTrue(again.contains("already unlocked"), again);

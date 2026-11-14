@@ -15,16 +15,10 @@ import java.util.regex.Pattern;
 public final class AccountTypes {
 
     /**
-     * A player. The account UUID is the player UUID. Used when MCIdentity is not
-     * installed.
+     * A player. The account UUID is the player UUID, whatever profession the
+     * player wears.
      */
     public static final String PLAYER = "player";
-
-    /**
-     * An MCIdentity identity. The account UUID is the identity UUID, never the
-     * player UUID, so each identity a player owns keeps its own progress.
-     */
-    public static final String IDENTITY = "identity";
 
     /**
      * A clan. The account UUID is the clan's UUID, as the clan plugin names it.
