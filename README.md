@@ -6,7 +6,7 @@ One jar serves all three. The plugin identifies the server it is running on at e
 installs the matching scheduler, so there is nothing to choose and no second download.
 
 > **Status: `0.2.0`.** Achievements are defined in `config.yml`, saved to SQLite per
-> account (MCIdentity identity or player), and awarded through the API or the MCAgents
+> player account, and awarded through the API or the MCAgents
 > tools. Nothing is awarded by gameplay events yet and there are no commands. See
 > [What is not built yet](wiki/information/overview.md#what-is-not-built-yet).
 
@@ -19,7 +19,7 @@ The full documentation is in [`wiki/`](wiki/), routed from
 |---|---|
 | [Overview](wiki/information/overview.md) | What the project is, and its current limits. |
 | [Architecture](wiki/information/architecture.md) | The modules, scheduling, and the storage boundary. |
-| [Accounts and storage](wiki/information/accounts-and-storage.md) | MCIdentity accounts, SQLite, and defining achievements. |
+| [Accounts and storage](wiki/information/accounts-and-storage.md) | Player accounts, SQLite, and defining achievements. |
 | [Building](wiki/guides/building.md) | Commands, the shaded jar, and two silent build failures. |
 | [Running the plugin](wiki/guides/running-the-plugin.md) | Installing on a server, and troubleshooting enable. |
 | [Releasing](wiki/guides/releasing.md) | How CI publishes and releases a version. |

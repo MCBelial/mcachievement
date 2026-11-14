@@ -3,24 +3,14 @@
 ## Who progress belongs to
 
 Achievement progress belongs to an **account**: an `account_type` plus an `account_uuid`,
-the same pair MCEconomy keys wallets by. The same UUID under two types is two accounts, so
-a player and one of their identities never share progress.
+the same pair MCEconomy keys wallets by. The same UUID under two types is two accounts.
 
-| MCIdentity | A player's account |
-|---|---|
-| Not installed | `player` + the player's UUID |
-| Installed and bound | `identity` + the identity the player has equipped |
-| Installed but not ready, no identity equipped, or a failed lookup | `player` + the player's UUID |
-
-MCIdentity is a **soft dependency**, bound by reflection through its own class loader, so
-MCAchievement never compiles against it and never reads its tables. Only the active-identity
-lookup is used. Unlike a wallet, an achievement list has nothing at stake that is worth
-going inert for, so every failure falls back to the player account. The enable log names
-which way the binding went:
+A player's account is always `player` + the player's UUID. MCAchievement does not read
+MCIdentity: it keeps one character per player UUID, wearing one profession at a time, so
+the profession worn never moves a player's progress. The enable log says:
 
 ```
-MCIdentity is not installed; achievement progress belongs to players.
-Found MCIdentity; achievement progress belongs to active identities.
+Achievement progress belongs to players.
 ```
 
 Other plugins resolve a player's account through `MCAchievementProvider#accountOf` rather
@@ -58,8 +48,7 @@ A 0.1.0 table keyed by `player_id` is migrated **in place** on the first start: 
 transaction the old table is renamed aside, the new one is created under the same name,
 every row is copied as `account_type = 'player'`, `account_uuid = player_id`, and the old
 table is dropped. A failure rolls the whole step back and leaves the old table untouched.
-Those rows are exactly the accounts players resolve to without MCIdentity; with MCIdentity
-installed, progress earned from then on belongs to identities.
+Those rows are exactly the accounts players resolve to.
 
 ## Achievement definitions
 

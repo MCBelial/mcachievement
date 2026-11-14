@@ -28,7 +28,7 @@ vendored; when it fails to connect, the project copy is used.
 | Modules | `api`, `tools`, `common`, `bukkit`, `platforms:{spigotmc,papermc,foliamc,engine}`. |
 | Published | `mcachievement-api`, `-common`, `-bukkit`, `-tools` to GitHub Packages, by CI. |
 | Storage | SQLite (default) or memory, keyed by `(account_type, account_uuid, achievement_id)`. |
-| Accounts | MCIdentity soft dependency: identity when bound, player otherwise. |
+| Accounts | Player accounts only; MCIdentity is not read since 0.4.0. |
 | AI | MCAgents soft dependency: three tools in category `achievement`. |
 | CI | `publish.yml` / `release.yml` calling MCEngine/actions; ships on a `release/{version}` merge. |
 

@@ -46,3 +46,17 @@ progress to the player account and stops reading MCIdentity.
 
 * Added this record and its memory index row.
 * Next: task 2 removes the MCIdentity binding.
+
+### Task 2 — refactor/profession-wearing
+
+* `AccountBinding.bind` always returns `PlayerAccounts.players()`.
+* Deleted `common/account/IdentitySource` and `bukkit/host/MCIdentityBridge`; removed
+  `PlayerAccounts.identities` and `AccountTypes.IDENTITY`.
+* `achievement_get_my_progress` answers "You unlocked:" or "You have not unlocked any
+  achievements yet." only.
+* Every platform `plugin.yml` declares `softdepend: [MCAgents]`; the `config.yml` comment
+  names the player account.
+* Local run: common 7, tools 7 tests pass.
+* Docs: README, `wiki/information/{overview,accounts-and-storage}.md`,
+  `wiki/reference/{api-surface,ai-tools}.md`, project wiki index, repository state.
+* Next: task 3 cuts 0.4.0.
