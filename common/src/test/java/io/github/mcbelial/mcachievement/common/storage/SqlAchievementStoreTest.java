@@ -12,6 +12,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Instant;
 import java.util.List;
@@ -19,7 +20,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SqlAchievementStoreTest {
@@ -56,32 +57,45 @@ class SqlAchievementStoreTest {
     }
 
     @Test
-    void migratesAPlayerKeyedTableInPlace() throws Exception {
-        final UUID uuid = UUID.randomUUID();
-        try (Connection connection = DriverManager.getConnection(url());
-             Statement statement = connection.createStatement()) {
-            statement.executeUpdate("CREATE TABLE mcachievement_progress (player_id VARCHAR(36) NOT NULL, "
-                    + "achievement_id VARCHAR(128) NOT NULL, tier INT NOT NULL, unlocked_at BIGINT, "
-                    + "PRIMARY KEY (player_id, achievement_id))");
-            try (PreparedStatement insert = connection.prepareStatement(
-                    "INSERT INTO mcachievement_progress VALUES (?, 'first_steps', 1, 1700000000000)")) {
-                insert.setString(1, uuid.toString());
-                insert.executeUpdate();
-            }
-        }
-
+    void registersEveryAccountOnceInTheSharedTable() throws Exception {
         final var store = AchievementStorage.open(AchievementStorage.Backend.SQLITE, this.folder.resolve("test.db"));
-        store.open().join();
+        final Account player = Account.player(UUID.randomUUID());
+        final Account empty = Account.player(UUID.randomUUID());
 
-        final List<AchievementProgress> loaded = store.loadProgress(Account.player(uuid)).join();
-        assertEquals(1, loaded.size());
-        assertEquals("first_steps", loaded.get(0).achievementId());
-        assertTrue(loaded.get(0).isUnlocked());
+        store.saveProgress(player, List.of(AchievementProgress.locked(player, "explorer"))).join();
+        store.saveProgress(player, List.of(AchievementProgress.locked(player, "first_steps"))).join();
+        store.saveProgress(empty, List.of()).join();
         store.close().join();
 
+        assertEquals(1, accountRows(player));
+        assertEquals(0, accountRows(empty), "an empty save references no account");
+    }
+
+    @Test
+    void progressCannotReferenceAnUnregisteredAccount() throws Exception {
+        final var store = AchievementStorage.open(AchievementStorage.Backend.SQLITE, this.folder.resolve("test.db"));
+        store.open().join();
+        store.close().join();
+
+        final String insert = "INSERT INTO mcachievement_progress (account_type, account_uuid, achievement_id, tier) "
+                + "VALUES ('player', '" + UUID.randomUUID() + "', 'explorer', 0)";
         try (Connection connection = DriverManager.getConnection(url());
-             ResultSet tables = connection.getMetaData().getTables(null, null, "mcachievement_progress_v010", null)) {
-            assertFalse(tables.next(), "the legacy table is dropped once its rows are copied");
+             Statement statement = connection.createStatement()) {
+            statement.execute("PRAGMA foreign_keys = ON");
+            assertThrows(SQLException.class, () -> statement.executeUpdate(insert));
+        }
+    }
+
+    private int accountRows(final Account account) throws SQLException {
+        try (Connection connection = DriverManager.getConnection(url());
+             PreparedStatement select = connection.prepareStatement(
+                     "SELECT COUNT(*) FROM accounts WHERE account_type = ? AND account_uuid = ?")) {
+            select.setString(1, account.type());
+            select.setString(2, account.uuid().toString());
+            try (ResultSet results = select.executeQuery()) {
+                results.next();
+                return results.getInt(1);
+            }
         }
     }
 }
