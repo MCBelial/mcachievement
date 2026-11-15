@@ -50,3 +50,15 @@ and MCRealm, so when either is installed it loads first and creates the table.
 
 * Added this record and its memory index row.
 * Next: task 2 creates the shared table.
+
+### Task 2 — feat/shared-accounts
+
+* `schema/accounts/sqlite.sql` holds the shared statement byte for byte;
+  `SharedAccountsChecksumTest` pins its SHA-256.
+* `ProgressSchema` creates `accounts` and `mcachievement_progress` with `TEXT` account
+  columns and the foreign key; the 0.1.0 migration and its test are gone.
+* `SqlAchievementStore` inserts the account before a non-empty save, and
+  `AchievementStorage` opens SQLite connections with `foreign_keys` on.
+* Docs: `wiki/information/accounts-and-storage.md`, project wiki index.
+* Local run: the build passes, 16 tests.
+* Next: task 3 adds the soft depends.
