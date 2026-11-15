@@ -7,6 +7,7 @@ import io.github.mcbelial.mcachievement.common.storage.SqlAchievementStore;
 import java.nio.file.Path;
 import java.sql.DriverManager;
 import java.util.Objects;
+import java.util.Properties;
 
 /**
  * The one way into the storage layer, deliberately placed outside the
@@ -44,7 +45,8 @@ public final class AchievementStorage {
 
         /**
          * Progress in a SQLite file in the plugin folder, keyed by
-         * {@code (account_type, account_uuid, achievement_id)}. The default.
+         * {@code (account_type, account_uuid, achievement_id)} and referencing the shared
+         * {@code accounts} table. The default.
          *
          * <p>The driver is {@code org.xerial:sqlite-jdbc}, which the server downloads
          * through the plugin.yml {@code libraries} section.
@@ -73,7 +75,7 @@ public final class AchievementStorage {
     /**
      * Opens a backend.
      *
-     * <p>Opening does no I/O. The SQLite table is created, and a 0.1.0 table migrated, by
+     * <p>Opening does no I/O. The shared accounts table and the progress table are created by
      * {@link AchievementStore#open()}, which the caller starts once at enable; every
      * operation waits for it.
      *
@@ -104,7 +106,10 @@ public final class AchievementStorage {
                     + "; it is listed under libraries in plugin.yml", missing);
         }
         final String url = "jdbc:sqlite:" + file.toAbsolutePath();
-        return new SqlAchievementStore(() -> DriverManager.getConnection(url));
+        // SQLite checks the progress table's foreign key only on connections that ask.
+        final Properties properties = new Properties();
+        properties.setProperty("foreign_keys", "true");
+        return new SqlAchievementStore(() -> DriverManager.getConnection(url, properties));
     }
 
     /**

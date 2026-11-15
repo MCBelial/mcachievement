@@ -24,8 +24,9 @@ import java.util.concurrent.atomic.AtomicReference;
  * A durable backend over any JDBC source, keyed by account.
  *
  * <p>Progress rows are keyed by {@code (account_type, account_uuid, achievement_id)}, the
- * same {@code account_type} + {@code account_uuid} pair MCEconomy keys wallets by, so a
- * clan's progress and a player's never share a row.
+ * same {@code account_type} + {@code account_uuid} pair every account-keyed plugin uses, so
+ * a clan's progress and a player's never share a row. Every account with progress is
+ * registered in the shared {@code accounts} table, which the progress rows reference.
  *
  * <p>Takes a {@link ConnectionSource} rather than a driver or a URL, so this class compiles
  * and is testable without the module depending on a driver. Choosing SQLite, MySQL, or
@@ -79,7 +80,7 @@ public final class SqlAchievementStore extends AchievementStore {
     }
 
     /**
-     * Creates the progress table if it is absent and migrates a 0.1.0 table in place.
+     * Creates the shared accounts table and the progress table if they are absent.
      *
      * <p>Runs once; a second call returns the same future. Every other operation waits for
      * it, so a caller that never calls it still gets a prepared table.
@@ -175,7 +176,7 @@ public final class SqlAchievementStore extends AchievementStore {
     }
 
     /**
-     * Replaces an account's rows wholesale, inside the caller's transaction.
+     * Registers the account and replaces its rows wholesale, inside the caller's transaction.
      *
      * <p>Wholesale rather than a diff: an account's record set is small, and a diff would
      * have to reason about rows this process never loaded.
@@ -184,6 +185,14 @@ public final class SqlAchievementStore extends AchievementStore {
             throws SQLException {
 
         final String uuid = account.uuid().toString();
+        if (!records.isEmpty()) {
+            // The progress table references the shared accounts table.
+            try (PreparedStatement ensure = connection.prepareStatement(ProgressSchema.ENSURE_ACCOUNT)) {
+                ensure.setString(1, account.type());
+                ensure.setString(2, uuid);
+                ensure.executeUpdate();
+            }
+        }
         try (PreparedStatement delete = connection.prepareStatement(ProgressSchema.DELETE)) {
             delete.setString(1, account.type());
             delete.setString(2, uuid);
