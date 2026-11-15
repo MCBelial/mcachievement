@@ -3,7 +3,7 @@
 ## Who progress belongs to
 
 Achievement progress belongs to an **account**: an `account_type` plus an `account_uuid`,
-the same pair MCEconomy keys wallets by. The same UUID under two types is two accounts.
+the same pair every account-keyed plugin uses. The same UUID under two types is two accounts.
 
 A player's account is always `player` + the player's UUID. MCAchievement does not read
 MCIdentity: it keeps one character per player UUID, wearing one profession at a time, so
@@ -26,29 +26,38 @@ so nothing is opened until this is set and `enable` is turned on:
 | `sqlite` | The default. A file in the plugin folder, `mcachievement.db` unless `database.sqlite.file` says otherwise. The driver, `org.xerial:sqlite-jdbc`, is downloaded by the server through the plugin.yml `libraries` section. |
 | `memory` | Progress in RAM, lost on restart. For tests and throwaway servers. |
 
+Every account with progress is registered in `accounts`, the table MCAchievement shares
+with MCMultiverse, MCRealm and every other plugin keyed by `account_type` + `account_uuid`:
+
+```sql
+CREATE TABLE IF NOT EXISTS accounts (account_type TEXT NOT NULL, account_uuid TEXT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (account_type, account_uuid));
+```
+
+The statement is `common/src/main/resources/schema/accounts/sqlite.sql`, byte-identical to
+the copy in every plugin that shares the table, and `SharedAccountsChecksumTest` pins its
+SHA-256. Whichever plugin starts first creates it; `plugin.yml` soft depends on MCMultiverse
+and MCRealm so that, when installed, they start first. MCAchievement never creates
+`account_property`, which belongs to MCMultiverse and MCRealm.
+
 The progress table:
 
 ```sql
 CREATE TABLE mcachievement_progress (
-    account_type   VARCHAR(50)  NOT NULL,
-    account_uuid   VARCHAR(36)  NOT NULL,
+    account_type   TEXT         NOT NULL,
+    account_uuid   TEXT         NOT NULL,
     achievement_id VARCHAR(128) NOT NULL,
     tier           INT          NOT NULL,
     unlocked_at    BIGINT,              -- epoch milliseconds, NULL while locked
-    PRIMARY KEY (account_type, account_uuid, achievement_id)
+    PRIMARY KEY (account_type, account_uuid, achievement_id),
+    FOREIGN KEY (account_type, account_uuid) REFERENCES accounts (account_type, account_uuid)
 );
 ```
 
-Every statement is prepared with bound values, and all SQL runs on one background thread,
-so the game thread never waits on the file and SQLite never sees two writers.
-
-### Upgrading from 0.1.0
-
-A 0.1.0 table keyed by `player_id` is migrated **in place** on the first start: in one
-transaction the old table is renamed aside, the new one is created under the same name,
-every row is copied as `account_type = 'player'`, `account_uuid = player_id`, and the old
-table is dropped. A failure rolls the whole step back and leaves the old table untouched.
-Those rows are exactly the accounts players resolve to.
+Saving progress inserts the account into `accounts` if it is missing, in the same
+transaction, before the rows are written. Every connection turns SQLite's `foreign_keys`
+on, so a row can never name an unregistered account. Every statement is prepared with bound
+values, and all SQL runs on one background thread, so the game thread never waits on the
+file and SQLite never sees two writers.
 
 ## Achievement definitions
 
