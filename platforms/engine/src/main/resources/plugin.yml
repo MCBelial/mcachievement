@@ -17,6 +17,8 @@ description: A universal achievement plugin for SpigotMC, PaperMC, and Folia
 # Optional. With MCAgents, its AI agents get the achievement tools.
 softdepend:
   - MCAgents
+  - MCMultiverse
+  - MCRealm
 
 # Downloaded by the server at load, not shaded into the jar.
 libraries:
