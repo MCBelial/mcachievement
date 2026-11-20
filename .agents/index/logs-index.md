@@ -23,6 +23,7 @@ Versions are listed newest first.
 
 | Version | Directory | Summary | Documents |
 |---|---|---|---|
+| 0.5.0 | [`wiki/logs/0/5/0/`](../../wiki/logs/0/5/0/) | The shared `accounts` table and the MCMultiverse and MCRealm soft depends. | [`CHANGELOG.md`](../../wiki/logs/0/5/0/CHANGELOG.md) |
 | 0.4.0 | [`wiki/logs/0/4/0/`](../../wiki/logs/0/4/0/) | Every player's progress keyed to the player account; MCIdentity no longer read. | [`CHANGELOG.md`](../../wiki/logs/0/4/0/CHANGELOG.md) |
 | 0.3.1 | [`wiki/logs/0/3/1/`](../../wiki/logs/0/3/1/) | The `enable` flag, shipped `false` by default. | [`CHANGELOG.md`](../../wiki/logs/0/3/1/CHANGELOG.md) |
 | 0.3.0 | [`wiki/logs/0/3/0/`](../../wiki/logs/0/3/0/) | A permission node for every AI tool. | [`CHANGELOG.md`](../../wiki/logs/0/3/0/CHANGELOG.md) |

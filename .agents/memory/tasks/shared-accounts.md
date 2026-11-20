@@ -5,7 +5,7 @@ description: Task record for MCAchievement 0.5.0, every account with progress re
 
 # Shared accounts
 
-**Status:** in progress
+**Status:** done, merged through release 0.5.0
 
 ## Goal
 
@@ -39,10 +39,10 @@ and MCRealm, so when either is installed it loads first and creates the table.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `plan/shared-accounts` | |
-| 2 | Shared accounts table | `feat/shared-accounts` | |
-| 3 | Soft depend on MCMultiverse and MCRealm | `chore/softdepend-universe` | |
-| 4 | Release | `release/0.5.0` | |
+| 1 | Task record | `plan/shared-accounts` | #26 |
+| 2 | Shared accounts table | `feat/shared-accounts` | #27 |
+| 3 | Soft depend on MCMultiverse and MCRealm | `chore/softdepend-universe` | #28 |
+| 4 | Release | `release/0.5.0` | #29 |
 
 ## Progress
 
@@ -67,3 +67,9 @@ and MCRealm, so when either is installed it loads first and creates the table.
 
 * Every `plugin.yml` soft depends on MCAgents, MCMultiverse and MCRealm.
 * Next: task 4 cuts 0.5.0.
+
+### Task 4 — release/0.5.0
+
+* Set `project-version=0.5.0` and added `wiki/logs/0/5/0/CHANGELOG.md`, listed in the logs
+  index.
+* The chain merges in order #26 to #29; merging #29 runs Publish, then Release.
