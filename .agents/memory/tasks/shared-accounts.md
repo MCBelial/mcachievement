@@ -62,3 +62,8 @@ and MCRealm, so when either is installed it loads first and creates the table.
 * Docs: `wiki/information/accounts-and-storage.md`, project wiki index.
 * Local run: the build passes, 16 tests.
 * Next: task 3 adds the soft depends.
+
+### Task 3 — chore/softdepend-universe
+
+* Every `plugin.yml` soft depends on MCAgents, MCMultiverse and MCRealm.
+* Next: task 4 cuts 0.5.0.
