@@ -1,6 +1,6 @@
 ---
-name: async-and-threading
-description: CompletableFuture everywhere, never block the game thread, and the Folia region-scheduler rules.
+name: Async and Threading
+description: CompletableFuture everywhere, never block the game thread, and the Folia scheduler rules for MCAchievement.
 ---
 
 # Async and threading

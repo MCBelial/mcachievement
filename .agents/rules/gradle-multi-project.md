@@ -1,6 +1,6 @@
 ---
-name: gradle-multi-project
-description: Constraints on the Gradle build — the convention plugin, module scoping, publishing, and engine shading.
+name: Gradle Multi-Project Rules
+description: Constraints on the MCAchievement Gradle build, covering the convention plugin, module scoping, publishing and engine shading.
 ---
 
 # Gradle multi-project rules
