@@ -1,36 +1,24 @@
 ---
 name: Repository State
-description: Live state of the mcachievement repository, the stack, what is built and what is not, and the next obvious step.
+description: Live state of MCAchievement, covering what is built, what is not built yet, and the next obvious step.
 ---
 
-# Repository state
+# Repository State
 
-Rewritten at the release task of [`../tasks/modernize-plugin.md`](../tasks/modernize-plugin.md)
-(0.2.0). Accurate as of the commit that wrote it; that task log is what is current in between.
+Accurate as of release 0.5.0 ([`../tasks/shared-accounts.md`](../tasks/shared-accounts.md)).
+The task records are what is current in between. Modules, build and publishing are in
+[`../../wiki/context/repository-map.md`](../../wiki/context/repository-map.md) and the rules
+under `.agents/rules/`.
 
-## What this repository is
+## Built
 
-`mcachievement` — a Minecraft achievement plugin for SpigotMC, PaperMC and Folia, at
-`https://github.com/MCBelial/mcachievement`, laid out like MCAgents and the rest of the
-plugin family.
-
-**Consumer.** The shared instruction set is served by the connector and read, never
-vendored; when it fails to connect, the project copy is used.
-
-## The stack, as built
-
-| Layer | What it is |
+| Area | State |
 |---|---|
-| Java | 25, toolchain set by the MCEngine convention plugin, provisioned by Foojay. |
-| Gradle | 9.5.0 wrapper; root build applies `io.github.mcengine.build-logic` 0.1.0. |
-| Coordinates | `io.github.mcbelial`, version `0.2.0`. |
 | Targets | SpigotMC, PaperMC and Folia on Minecraft 26.3, from one shaded engine jar. |
-| Modules | `api`, `tools`, `common`, `bukkit`, `platforms:{spigotmc,papermc,foliamc,engine}`. |
-| Published | `mcachievement-api`, `-common`, `-bukkit`, `-tools` to GitHub Packages, by CI. |
-| Storage | SQLite (default) or memory, keyed by `(account_type, account_uuid, achievement_id)`. |
-| Accounts | Player accounts only; MCIdentity is not read since 0.4.0. |
-| AI | MCAgents soft dependency: three tools in category `achievement`. |
-| CI | `publish.yml` / `release.yml` calling MCEngine/actions; ships on a `release/{version}` merge. |
+| Storage | SQLite (default), or memory for tests, keyed by `(account_type, account_uuid, achievement_id)`. |
+| Accounts | Player accounts only, registered in the shared `accounts` table; MCIdentity is not read since 0.4.0. |
+| AI | MCAgents soft dependency, three tools in category `achievement`. |
+| Config | `enable` ships `false`; achievements are defined under `achievements` in `config.yml`. |
 
 ## Not built yet
 

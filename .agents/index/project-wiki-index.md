@@ -1,21 +1,12 @@
 ---
-name: project-wiki-index
-description: Index of wiki/ — the human documentation tree, for contributors, server owners, and plugin authors.
+name: Project Wiki Index
+description: Index of wiki/, the human documentation for contributors, server owners and plugin authors.
 ---
 
 # Project Wiki Index
 
 **Scope:** `wiki/`
 **Parent:** [`root-index.md`](root-index.md)
-
-This index owns `wiki/`, the human documentation tree. No file outside that tree may
-dictate or write files inside it. Any file added to or removed from `wiki/` is reflected
-here in the same commit.
-
-These pages are written for humans: contributors, server owners, and plugin authors. The
-facts live **here**. The agent-facing pages under `.agents/wiki/` carry only the procedure
-and framing that exists so an agent behaves correctly, and link back to these — they do not
-restate them. A fact that appears on both sides is a fact that will go stale on one side.
 
 ## Information
 
@@ -42,10 +33,4 @@ restate them. A fact that appears on both sides is a fact that will go stale on 
 
 ## Logs
 
-Release notes, one directory per version. Routed from
-[`logs-index.md`](logs-index.md).
-
-| File | Purpose |
-|---|---|
-| [`wiki/logs/0/2/0/CHANGELOG.md`](../../wiki/logs/0/2/0/CHANGELOG.md) | 0.2.0 — MCAgents layout, shared build and CI, AI tools, MCIdentity accounts, SQLite. |
-| [`wiki/logs/0/1/0/CHANGELOG.md`](../../wiki/logs/0/1/0/CHANGELOG.md) | 0.1.0 — the initial scaffold and contracts. |
+Release notes, one directory per version, are listed in [`logs-index.md`](logs-index.md).
