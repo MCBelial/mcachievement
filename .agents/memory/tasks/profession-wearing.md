@@ -1,5 +1,5 @@
 ---
-name: profession-wearing
+name: Profession Wearing
 description: Task record for MCAchievement 0.4.0, every player's progress keyed to the player account now that MCIdentity is one character per player wearing a profession.
 ---
 
