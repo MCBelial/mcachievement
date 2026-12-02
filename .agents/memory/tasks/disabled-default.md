@@ -1,5 +1,5 @@
 ---
-name: disabled-default
+name: Disabled Default
 description: Task record for giving MCAchievement an enable flag that ships false, so a server owner configures storage before it first runs, through release 0.3.1.
 ---
 

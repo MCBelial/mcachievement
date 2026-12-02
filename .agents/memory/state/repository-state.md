@@ -1,6 +1,6 @@
 ---
-name: memory-state-repository-state
-description: Live state of the mcachievement repository — the stack, what is built and what is not, and the next obvious step.
+name: Repository State
+description: Live state of the mcachievement repository, the stack, what is built and what is not, and the next obvious step.
 ---
 
 # Repository state

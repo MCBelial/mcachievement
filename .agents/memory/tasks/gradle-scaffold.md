@@ -1,6 +1,6 @@
 ---
-name: memory-tasks-gradle-scaffold
-description: Task record for scaffolding mcachievement — the shared instruction set and the six-module Gradle build.
+name: Gradle Scaffold
+description: Task record for scaffolding mcachievement, the shared instruction set and the six-module Gradle build.
 ---
 
 # Task record — gradle scaffold

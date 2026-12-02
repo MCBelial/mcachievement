@@ -1,5 +1,5 @@
 ---
-name: shared-accounts
+name: Shared Accounts
 description: Task record for MCAchievement 0.5.0, every account with progress registered in the shared accounts table, and the MCMultiverse and MCRealm soft depends.
 ---
 

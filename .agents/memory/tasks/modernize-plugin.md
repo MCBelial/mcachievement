@@ -1,5 +1,5 @@
 ---
-name: memory-tasks-modernize-plugin
+name: Modernize Plugin
 description: Task record for bringing mcachievement up to the MCAgents layout, the shared Gradle plugin and CI, MCAgents tools, and MCIdentity accounts.
 ---
 
