@@ -30,6 +30,7 @@ released jar.
 
 * [Repository map](.agents/wiki/context/repository-map.md) for orientation and silent traps.
 * [Root index](.agents/index/root-index.md) routes to every index.
+* [Skills index](.agents/index/skills-index.md) lists step-by-step tasks, such as adding an AI tool.
 * [Memory index](.agents/index/memory-index.md) lists task records and live state; read it each session.
 
 Branching, commits, pull requests and the plan workflow follow the owner's shared
