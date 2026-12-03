@@ -12,3 +12,4 @@ description: Index of the MCAchievement skills, the repeatable tasks an agent fo
 |---|---|
 | [`../skills/tools/add-ai-tool.md`](../skills/tools/add-ai-tool.md) | Adding an AI tool that MCAgents offers under the `achievement` category. |
 | [`../skills/storage/add-storage-backend.md`](../skills/storage/add-storage-backend.md) | Adding a `database.type` backend. |
+| [`../skills/modules/add-gradle-module.md`](../skills/modules/add-gradle-module.md) | Adding a Gradle module, including a new platform module. |
