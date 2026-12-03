@@ -87,9 +87,4 @@ The scoping each module uses is deliberate. Do not promote a `compileOnly` to `a
 
 ## Adding a module
 
-In order: register it in `settings.gradle`; give it a `build.gradle`; give it its siblings
-with `compileOnly` and the server API with `compileOnly`; add `testImplementation
-project(':bukkit')` if it has tests; for a platform, add it to engine's `implementation`
-list and its `dependsOn` loop, add a `PLATFORM_SOURCE_ROOTS` row to the architecture
-boundary test, a branch to the engine's platform detection, and its own `plugin.yml`.
-Confirm with `./gradlew projects` before moving on.
+Follow the [Add a Gradle Module](../skills/modules/add-gradle-module.md) skill.
