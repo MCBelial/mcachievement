@@ -1,12 +1,23 @@
 ---
 name: Add a Gradle Module
 description: Steps for adding a module, including a new platform module, to the MCAchievement build.
+tags:
+  - agents/skill
+  - area/gradle
+related:
+  - "[[gradle-multi-project]]"
+  - "[[build-and-test]]"
+updated: 2026-12-05
 ---
 
 # Add a Gradle Module
 
-Constraints this task must keep: [Gradle Multi-Project Rules](../../rules/gradle-multi-project.md)
+Constraints this task must keep: [[gradle-multi-project|Gradle Multi-Project Rules]]
 (module scoping, publishing and shading).
+
+## When to Use
+
+- A new Gradle module is added to the build.
 
 ## Steps
 
@@ -30,3 +41,8 @@ Constraints this task must keep: [Gradle Multi-Project Rules](../../rules/gradle
    4. Give it its own `plugin.yml` under `src/main/resources/`.
 7. **Confirm.** Run `./gradlew projects` and check the module is listed before moving on.
 8. **Docs.** Add a row to the module table in `wiki/information/architecture.md`.
+
+## Related
+
+- [[gradle-multi-project|Gradle Multi-Project Rules]]
+- [[build-and-test|Build and Test mcachievement]]
