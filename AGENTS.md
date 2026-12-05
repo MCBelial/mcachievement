@@ -1,37 +1,75 @@
 ---
 name: Agent Entry File
-description: Summary of the MCAchievement repository and navigation to its detailed agent files.
+description: Entry point for AI agents working in mcachievement. Summarizes the repository and links to detailed docs, skills, current state, and history.
+tags:
+  - agents/entry
+updated: 2026-12-05
 ---
 
-# AGENTS.md
+# Agent Entry File
 
-MCAchievement is an achievement plugin for SpigotMC, PaperMC and Folia, built as a Gradle
-multi-project and shipped as one shaded engine jar. Achievements are defined in
-`config.yml`, progress is stored per account in SQLite, and MCAgents agents can list and
-award achievements through AI tools.
+> [!info] Audience
+> This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
-## Modules
+`mcachievement` builds MCAchievement, an achievement plugin for SpigotMC, PaperMC and Folia, shipped as one shaded engine jar. Achievements are defined in `config.yml`, progress is stored per account in SQLite, and MCAgents agents can list and award achievements through AI tools.
 
-`api` (contracts only), `common` (pure Java service, cache and storage), `tools`
-(MCAgents AI tools), `bukkit` (shared plugin code and the scheduler abstraction), and
-`platforms:{spigotmc,papermc,foliamc,engine}`, where `engine` shades everything into the
-released jar.
+## Tech Stack
 
-## Key boundaries
+- Java 25 toolchain, Gradle wrapper, the `io.github.mcengine.build-logic` convention plugin, Shadow for the engine jar.
+- Server API 26.3: `spigot-api` for `bukkit`, `folia-api` for `platforms/engine`.
+- SQLite storage through `sqlite-jdbc`, loaded by the server from `plugin.yml`.
+- JUnit tests in `common` and `tools`.
 
-* What each module may hold, verification, version carriers:
-  [repository rules](.agents/rules/repository.md).
-* Module scoping, publishing and shading:
-  [Gradle multi-project rules](.agents/rules/gradle-multi-project.md).
-* Never block the game thread; schedule through `PlatformScheduler`:
-  [async and threading](.agents/rules/async-and-threading.md).
+## Repository Map
 
-## Navigation
+| Path | Purpose |
+|------|---------|
+| `api/` | Contracts only. |
+| `common/` | Pure-Java service, cache and storage. |
+| `tools/` | MCAgents AI tools, pure Java. |
+| `bukkit/` | Shared plugin code and the scheduler abstraction. |
+| `platforms/{spigotmc,papermc,foliamc}/` | Thin platform entry points. |
+| `platforms/engine/` | Shades everything into the released jar. |
+| `.github/workflows/` | `publish.yml` and `release.yml`. |
+| `wiki/`, `README.md` | Human documentation and release changelogs. |
 
-* [Repository map](.agents/wiki/context/repository-map.md) for orientation and silent traps.
-* [Root index](.agents/index/root-index.md) routes to every index.
-* [Skills index](.agents/index/skills-index.md) lists step-by-step tasks, such as adding an AI tool.
-* [Memory index](.agents/index/memory-index.md) lists task records and live state; read it each session.
+## Key Boundaries
 
-Branching, commits, pull requests and the plan workflow follow the owner's shared
-conventions and are not restated in this repository.
+- Module contents, verification and version carriers: [Repository Rules](.agents/architecture/repository-rules.md).
+- Module scoping, publishing and shading: [Gradle Multi-Project Rules](.agents/gradle/gradle-multi-project.md).
+- Never block the game thread; schedule through `PlatformScheduler`: [Async and Threading](.agents/concurrency/async-and-threading.md).
+
+## External Integrations
+
+- MCAgents (optional) receives the `tools` module through reflection; MCMultiverse and MCRealm share the `accounts` table and are soft dependencies: [Repository Rules](.agents/architecture/repository-rules.md), [Decision 0005](.agents/decisions/0005-player-accounts-in-shared-accounts-table.md).
+- MCEngine shared workflows and the `io.github.mcengine.build-logic` Gradle plugin: [Gradle Multi-Project Rules](.agents/gradle/gradle-multi-project.md), [Release Workflows](.agents/ci/release-workflows.md).
+
+## Documentation
+
+- [Repository Map](.agents/architecture/repository-map.md): where to start reading, generated paths, silent traps
+- [Repository Rules](.agents/architecture/repository-rules.md): module rules, verification, version carriers
+- [Async and Threading](.agents/concurrency/async-and-threading.md): futures and Folia schedulers
+- [Gradle Multi-Project Rules](.agents/gradle/gradle-multi-project.md): convention plugin, scoping, shading
+- [Release Workflows](.agents/ci/release-workflows.md): Publish and Release workflows
+
+## Skills
+
+- [Build and Test mcachievement](.agents/skills/gradle/build-and-test.md): after any code or build change
+- [Add a Gradle Module](.agents/skills/modules/add-gradle-module.md): new module in the build
+- [Add a Storage Backend](.agents/skills/storage/add-storage-backend.md): new storage backend
+- [Add an AI Tool](.agents/skills/tools/add-ai-tool.md): new MCAgents tool
+- [Release a Version](.agents/skills/release/release-a-version.md): cut a `release/{version}` branch
+- [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md): keep these docs current
+
+## State and History
+
+- [Project Status](.agents/state/project-status.md): current state of the repository
+- [Open Work](.agents/state/open-work.md): in-progress and planned work
+- [Known Issues](.agents/state/known-issues.md): known bugs and limitations
+- [History Index](.agents/history/history-index.md): chronological record of changes
+- [Decisions Index](.agents/decisions/decisions-index.md): significant technical decisions
+
+## Working Rules
+
+- Before starting a task, read Project Status and Open Work.
+- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md).
