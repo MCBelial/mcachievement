@@ -1,13 +1,24 @@
 ---
 name: Add a Storage Backend
 description: Steps for adding a database.type backend behind the AchievementStore contract and the AchievementStorage facade.
+tags:
+  - agents/skill
+  - area/storage
+related:
+  - "[[async-and-threading]]"
+  - "[[repository-rules]]"
+updated: 2026-12-05
 ---
 
 # Add a Storage Backend
 
-Rules this task must keep: [Async and Threading](../../rules/async-and-threading.md)
+Rules this task must keep: [[async-and-threading|Async and Threading]]
 (every call returns a `CompletableFuture` and never blocks) and the storage boundary in
 `wiki/information/architecture.md#the-storage-boundary`.
+
+## When to Use
+
+- A new storage backend is added next to SQLite and memory.
 
 ## Steps
 
@@ -33,3 +44,8 @@ Rules this task must keep: [Async and Threading](../../rules/async-and-threading
    backend through `AchievementStorage`, as `SqlAchievementStoreTest` does.
 7. **Docs.** Add a row to the `Storage` table in
    `wiki/information/accounts-and-storage.md`.
+
+## Related
+
+- [[async-and-threading|Async and Threading]]
+- [[repository-rules|Repository Rules]]

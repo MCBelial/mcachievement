@@ -1,13 +1,24 @@
 ---
 name: Add an AI Tool
 description: Steps for adding an MCAchievement tool that MCAgents offers under the achievement category.
+tags:
+  - agents/skill
+  - area/tools
+related:
+  - "[[repository-rules]]"
+  - "[[async-and-threading]]"
+updated: 2026-12-05
 ---
 
 # Add an AI Tool
 
-Rules this task must keep: [Repository Rules](../../rules/repository.md) (`tools` is pure
+Rules this task must keep: [[repository-rules|Repository Rules]] (`tools` is pure
 Java with no MCAgents compile dependency) and
-[Async and Threading](../../rules/async-and-threading.md).
+[[async-and-threading|Async and Threading]].
+
+## When to Use
+
+- Adding an MCAgents tool in the `achievement` category.
 
 ## Steps
 
@@ -33,3 +44,8 @@ Java with no MCAgents compile dependency) and
 6. **Test.** Add a case to `AchievementToolsTest`. `ToolPermissionTest` already covers the
    adapter.
 7. **Docs.** Add the tool to both tables in `wiki/reference/ai-tools.md`.
+
+## Related
+
+- [[repository-rules|Repository Rules]]
+- [[async-and-threading|Async and Threading]]
