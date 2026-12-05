@@ -1,9 +1,13 @@
 ---
-name: Disabled Default
+name: 2026-11-13 Disabled Default
 description: Task record for giving MCAchievement an enable flag that ships false, so a server owner configures storage before it first runs, through release 0.3.1.
+tags:
+  - agents/history
+  - area/bukkit
+date: 2026-11-13
 ---
 
-# Disabled by default
+# 2026-11-13 Disabled Default
 
 **Status:** done
 

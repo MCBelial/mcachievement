@@ -1,9 +1,13 @@
 ---
-name: Shared Accounts
+name: 2026-11-15 Shared Accounts
 description: Task record for MCAchievement 0.5.0, every account with progress registered in the shared accounts table, and the MCMultiverse and MCRealm soft depends.
+tags:
+  - agents/history
+  - area/common
+date: 2026-11-15
 ---
 
-# Shared accounts
+# 2026-11-15 Shared Accounts
 
 **Status:** done, merged through release 0.5.0
 

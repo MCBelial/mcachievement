@@ -1,9 +1,13 @@
 ---
-name: Profession Wearing
+name: 2026-11-14 Profession Wearing
 description: Task record for MCAchievement 0.4.0, every player's progress keyed to the player account now that MCIdentity is one character per player wearing a profession.
+tags:
+  - agents/history
+  - area/bukkit
+date: 2026-11-14
 ---
 
-# Profession wearing
+# 2026-11-14 Profession Wearing
 
 **Status:** done, merged through release 0.4.0
 

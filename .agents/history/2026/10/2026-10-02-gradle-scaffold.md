@@ -1,9 +1,13 @@
 ---
-name: Gradle Scaffold
+name: 2026-10-02 Gradle Scaffold
 description: Task record for scaffolding mcachievement, the shared instruction set and the six-module Gradle build.
+tags:
+  - agents/history
+  - area/gradle
+date: 2026-10-02
 ---
 
-# Task record — gradle scaffold
+# 2026-10-02 Gradle Scaffold
 
 The durable record for this piece of work. Written before any of it exists, so a reviewer
 checks the plan against the diff rather than inferring one from the other. Each task

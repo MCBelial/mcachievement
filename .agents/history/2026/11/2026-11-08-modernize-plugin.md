@@ -1,9 +1,13 @@
 ---
-name: Modernize Plugin
+name: 2026-11-08 Modernize Plugin
 description: Task record for bringing mcachievement up to the MCAgents layout, the shared Gradle plugin and CI, MCAgents tools, and MCIdentity accounts.
+tags:
+  - agents/history
+  - area/gradle
+date: 2026-11-08
 ---
 
-# Task record — modernize the plugin
+# 2026-11-08 Modernize Plugin
 
 **Goal.** Bring mcachievement in line with the rest of the plugin family so it builds,
 ships, and integrates the same way they do.

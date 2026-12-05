@@ -1,9 +1,13 @@
 ---
-name: Repository State
+name: 2026-10-02 Repository State
 description: Live state of MCAchievement, covering what is built, what is not built yet, and the next obvious step.
+tags:
+  - agents/history
+  - area/repository
+date: 2026-10-02
 ---
 
-# Repository State
+# 2026-10-02 Repository State
 
 Accurate as of release 0.5.0 ([`../tasks/shared-accounts.md`](../tasks/shared-accounts.md)).
 The task records are what is current in between. Modules, build and publishing are in
