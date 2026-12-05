@@ -1,9 +1,23 @@
 ---
 name: Async and Threading
-description: CompletableFuture everywhere, never block the game thread, and the Folia scheduler rules for MCAchievement.
+description: CompletableFuture everywhere, never block the game thread, and the Folia scheduler rules for mcachievement.
+tags:
+  - agents/domain
+  - area/concurrency
+related:
+  - "[[repository-rules]]"
+  - "[[add-storage-backend]]"
+  - "[[0002-never-block-the-game-thread]]"
+source-paths:
+  - api/
+  - common/
+  - bukkit/src/main/java/io/github/mcbelial/mcachievement/bukkit/scheduler/
+updated: 2026-12-05
 ---
 
-# Async and threading
+# Async and Threading
+
+No database call blocks the game thread, and scheduler work goes through `PlatformScheduler`.
 
 ## The strict rule
 

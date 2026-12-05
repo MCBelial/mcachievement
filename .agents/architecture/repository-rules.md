@@ -1,12 +1,29 @@
 ---
 name: Repository Rules
-description: Rules specific to the MCAchievement repository, covering what each module may hold, how to verify a change, the version carriers and the blast radius.
+description: What each mcachievement module may hold, how to verify a change, the version carriers and the blast radius of a change.
+tags:
+  - agents/domain
+  - area/architecture
+related:
+  - "[[gradle-multi-project]]"
+  - "[[async-and-threading]]"
+  - "[[repository-map]]"
+source-paths:
+  - api/
+  - common/
+  - tools/
+  - bukkit/
+  - platforms/
+  - gradle.properties
+updated: 2026-12-05
 ---
 
 # Repository Rules
 
-Module graph and scoping: [`gradle-multi-project.md`](gradle-multi-project.md). Threading:
-[`async-and-threading.md`](async-and-threading.md). Build commands:
+Module rules and verification for every change in this repository.
+
+Module graph and scoping: [[gradle-multi-project|Gradle Multi-Project Rules]]. Threading:
+[[async-and-threading|Async and Threading]]. Build commands:
 `wiki/guides/building.md`.
 
 ## Module rules

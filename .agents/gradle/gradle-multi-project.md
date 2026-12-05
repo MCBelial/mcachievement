@@ -1,9 +1,24 @@
 ---
 name: Gradle Multi-Project Rules
-description: Constraints on the MCAchievement Gradle build, covering the convention plugin, module scoping, publishing and engine shading.
+description: "Constraints on the mcachievement Gradle build: the convention plugin, module scoping, publishing and engine shading."
+tags:
+  - agents/domain
+  - area/gradle
+related:
+  - "[[repository-rules]]"
+  - "[[add-gradle-module]]"
+  - "[[0006-engine-compiles-against-folia-api-only]]"
+source-paths:
+  - build.gradle
+  - settings.gradle
+  - gradle.properties
+  - platforms/engine/build.gradle
+updated: 2026-12-05
 ---
 
-# Gradle multi-project rules
+# Gradle Multi-Project Rules
+
+The constraints a build change must not break.
 
 Constraints on the Gradle build. Eight modules, one direction — the layout every plugin in
 the family uses:
@@ -13,7 +28,7 @@ api  ←  common  ←  bukkit  ←  {spigotmc, papermc, foliamc}  ←  platforms
 api  ←  tools   ←  bukkit (compileOnly), engine (implementation)
 ```
 
-For what each module *does*, see [`repository.md`](repository.md). This file holds only
+For what each module *does*, see [[repository-rules|Repository Rules]]. This file holds only
 the constraints a change must not break.
 
 ## The convention plugin owns the shared logic
@@ -87,4 +102,4 @@ The scoping each module uses is deliberate. Do not promote a `compileOnly` to `a
 
 ## Adding a module
 
-Follow the [Add a Gradle Module](../skills/modules/add-gradle-module.md) skill.
+Follow the [[add-gradle-module|Add a Gradle Module]] skill.

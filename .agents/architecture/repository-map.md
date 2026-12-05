@@ -1,25 +1,41 @@
 ---
 name: Repository Map
-description: Orientation for agents working in MCAchievement, covering where to start reading, which paths are generated and which failures are silent.
+description: Where to start reading in mcachievement, which paths are generated and which failures are silent.
+tags:
+  - agents/domain
+  - area/architecture
+related:
+  - "[[repository-rules]]"
+  - "[[gradle-multi-project]]"
+source-paths:
+  - settings.gradle
+  - build.gradle
+  - api/
+  - common/
+  - bukkit/
+  - platforms/
+updated: 2026-12-05
 ---
 
 # Repository Map
 
+Orientation for `mcachievement`: published as `MCBelial/mcachievement`, group `io.github.mcbelial`, root package `io.github.mcbelial.mcachievement`.
+
 MCAchievement is published as `MCBelial/mcachievement`, group `io.github.mcbelial`, root
 package `io.github.mcbelial.mcachievement`. The facts about the project live once in
-`wiki/` and are linked here, not restated.
+`wiki/` and are referenced here by path, not restated.
 
 | You need | Read |
 |---|---|
-| What this project is, and its current limits | [`wiki/information/overview.md`](../../../wiki/information/overview.md) |
-| The module graph, scheduling, the storage boundary | [`wiki/information/architecture.md`](../../../wiki/information/architecture.md) |
-| Build and test commands, the jar location | [`wiki/guides/building.md`](../../../wiki/guides/building.md) |
-| How a release is cut | [`wiki/guides/releasing.md`](../../../wiki/guides/releasing.md) |
-| Running it on a server | [`wiki/guides/running-the-plugin.md`](../../../wiki/guides/running-the-plugin.md) |
-| The public API | [`wiki/reference/api-surface.md`](../../../wiki/reference/api-surface.md) |
-| The storage boundary test, and why it goes stale | [`wiki/guides/building.md`](../../../wiki/guides/building.md#two-silent-failures-worth-knowing-about) |
-| Agent-only rules | [`../../index/rules-index.md`](../../index/rules-index.md) |
-| What is built and what is not | [`../../memory/state/repository-state.md`](../../memory/state/repository-state.md) |
+| What this project is, and its current limits | `wiki/information/overview.md` |
+| The module graph, scheduling, the storage boundary | `wiki/information/architecture.md` |
+| Build and test commands, the jar location | `wiki/guides/building.md` |
+| How a release is cut | `wiki/guides/releasing.md` |
+| Running it on a server | `wiki/guides/running-the-plugin.md` |
+| The public API | `wiki/reference/api-surface.md` |
+| The storage boundary test, and why it goes stale | `wiki/guides/building.md` |
+| Agent-only rules | [[repository-rules]], [[async-and-threading]], [[gradle-multi-project]] |
+| What is built and what is not | [[project-status]], [[open-work]] |
 
 ## Start reading here
 
