@@ -1,13 +1,10 @@
 ---
-name: Add a Gradle Module
+name: add-gradle-module
 description: Steps for adding a module, including a new platform module, to the MCAchievement build.
-tags:
-  - agents/skill
-  - area/gradle
-related:
-  - "[[gradle-multi-project]]"
-  - "[[build-and-test]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/gradle
+  related: "gradle-multi-project build-and-test"
+  updated: "2026-12-14"
 ---
 
 # Add a Gradle Module
@@ -45,4 +42,4 @@ Constraints this task must keep: [[gradle-multi-project|Gradle Multi-Project Rul
 ## Related
 
 - [[gradle-multi-project|Gradle Multi-Project Rules]]
-- [[build-and-test|Build and Test mcachievement]]
+- [Build and Test mcachievement](../build-and-test/SKILL.md)
