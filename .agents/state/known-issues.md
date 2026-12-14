@@ -19,5 +19,5 @@ updated: 2026-12-05
 
 - **Where:** `api/`, `bukkit/`, `platforms/`
 - **Symptom:** A change there is verified by compilation and `ArchitectureBoundaryTest`.
-- **Workaround:** See [[build-and-test]].
+- **Workaround:** See [Build and Test mcachievement](../skills/build-and-test/SKILL.md).
 - **Evidence:** [[repository-rules#Verifying a change]]

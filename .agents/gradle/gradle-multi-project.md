@@ -6,7 +6,7 @@ tags:
   - area/gradle
 related:
   - "[[repository-rules]]"
-  - "[[add-gradle-module]]"
+  - "[Add a Gradle Module](../skills/add-gradle-module/SKILL.md)"
   - "[[0006-engine-compiles-against-folia-api-only]]"
 source-paths:
   - build.gradle
@@ -102,4 +102,4 @@ The scoping each module uses is deliberate. Do not promote a `compileOnly` to `a
 
 ## Adding a module
 
-Follow the [[add-gradle-module|Add a Gradle Module]] skill.
+Follow the [Add a Gradle Module](../skills/add-gradle-module/SKILL.md) skill.
