@@ -54,12 +54,12 @@ updated: 2026-12-05
 
 ## Skills
 
-- [Build and Test mcachievement](.agents/skills/gradle/build-and-test.md): after any code or build change
-- [Add a Gradle Module](.agents/skills/modules/add-gradle-module.md): new module in the build
-- [Add a Storage Backend](.agents/skills/storage/add-storage-backend.md): new storage backend
-- [Add an AI Tool](.agents/skills/tools/add-ai-tool.md): new MCAgents tool
-- [Release a Version](.agents/skills/release/release-a-version.md): cut a `release/{version}` branch
-- [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md): keep these docs current
+- [Build and Test mcachievement](.agents/skills/build-and-test/SKILL.md): after any code or build change
+- [Add a Gradle Module](.agents/skills/add-gradle-module/SKILL.md): new module in the build
+- [Add a Storage Backend](.agents/skills/add-storage-backend/SKILL.md): new storage backend
+- [Add an AI Tool](.agents/skills/add-ai-tool/SKILL.md): new MCAgents tool
+- [Release a Version](.agents/skills/release-a-version/SKILL.md): cut a `release/{version}` branch
+- [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
 
 ## State and History
 
@@ -72,4 +72,4 @@ updated: 2026-12-05
 ## Working Rules
 
 - Before starting a task, read Project Status and Open Work.
-- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md).
+- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md).

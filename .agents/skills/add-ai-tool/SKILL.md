@@ -1,13 +1,10 @@
 ---
-name: Add an AI Tool
+name: add-ai-tool
 description: Steps for adding an MCAchievement tool that MCAgents offers under the achievement category.
-tags:
-  - agents/skill
-  - area/tools
-related:
-  - "[[repository-rules]]"
-  - "[[async-and-threading]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/tools
+  related: "repository-rules async-and-threading"
+  updated: "2026-12-14"
 ---
 
 # Add an AI Tool

@@ -1,13 +1,10 @@
 ---
-name: Add a Storage Backend
+name: add-storage-backend
 description: Steps for adding a database.type backend behind the AchievementStore contract and the AchievementStorage facade.
-tags:
-  - agents/skill
-  - area/storage
-related:
-  - "[[async-and-threading]]"
-  - "[[repository-rules]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/storage
+  related: "async-and-threading repository-rules"
+  updated: "2026-12-14"
 ---
 
 # Add a Storage Backend

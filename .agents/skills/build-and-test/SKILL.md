@@ -1,13 +1,10 @@
 ---
-name: Build and Test mcachievement
+name: build-and-test
 description: Build every module, run the tests, build the universal jar and check it carries a single plugin.yml.
-tags:
-  - agents/skill
-  - area/gradle
-related:
-  - "[[gradle-multi-project]]"
-  - "[[repository-rules]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/gradle
+  related: "gradle-multi-project repository-rules"
+  updated: "2026-12-14"
 ---
 
 # Build and Test mcachievement

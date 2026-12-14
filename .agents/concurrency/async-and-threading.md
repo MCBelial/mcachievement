@@ -6,7 +6,7 @@ tags:
   - area/concurrency
 related:
   - "[[repository-rules]]"
-  - "[[add-storage-backend]]"
+  - "[Add a Storage Backend](../skills/add-storage-backend/SKILL.md)"
   - "[[0002-never-block-the-game-thread]]"
 source-paths:
   - api/

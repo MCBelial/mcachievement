@@ -6,7 +6,7 @@ tags:
 date: 2026-11-12
 status: accepted
 related:
-  - "[[add-ai-tool]]"
+  - "[Add an AI Tool](../skills/add-ai-tool/SKILL.md)"
 ---
 
 # 0004 One Permission Node per AI Tool
@@ -26,4 +26,4 @@ A new tool needs its node declared in every platform `plugin.yml`. Older MCAgent
 ## Evidence
 
 - [[2026-11-12-tool-permissions]]
-- [[add-ai-tool]]
+- [Add an AI Tool](../skills/add-ai-tool/SKILL.md)

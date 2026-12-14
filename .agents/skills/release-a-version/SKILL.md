@@ -1,14 +1,10 @@
 ---
-name: Release a Version
+name: release-a-version
 description: Cut a mcachievement release through a release/{version} branch, the project-version bump and a changelog under wiki/logs.
-tags:
-  - agents/skill
-  - area/release
-related:
-  - "[[release-workflows]]"
-  - "[[gradle-multi-project]]"
-  - "[[build-and-test]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/release
+  related: "release-workflows gradle-multi-project build-and-test"
+  updated: "2026-12-14"
 ---
 
 # Release a Version
@@ -29,7 +25,7 @@ Publish a new `MCAchievement` version by merging a `release/{version}` pull requ
 1. Branch from `master` as `release/{version}`, using the new `{Major}.{Minor}.{Patch}`.
 2. Set `project-version={version}` in `gradle.properties`.
 3. Add `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md`, following the layout of the existing logs such as `wiki/logs/0/5/0/CHANGELOG.md`. The Release workflow uses it as the release notes.
-4. Build and test, see [[build-and-test]].
+4. Build and test, see [Build and Test mcachievement](../build-and-test/SKILL.md).
 5. Open a pull request into `master` and merge it. Publish then publishes `api`, `common`, `bukkit` and `tools` and tags `v{version}`, and Release attaches the jar. See [[release-workflows]].
 
 ## Verification
@@ -44,4 +40,4 @@ Publish a new `MCAchievement` version by merging a `release/{version}` pull requ
 ## Related
 
 - [[release-workflows|Release Workflows]]
-- [[build-and-test|Build and Test mcachievement]]
+- [Build and Test mcachievement](../build-and-test/SKILL.md)
