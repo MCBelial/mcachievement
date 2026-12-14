@@ -27,7 +27,7 @@ Keep `AGENTS.md` and `.agents/**` accurate after every change to mcachievement.
 | `.agents/concurrency/` | Async and Folia threading rules. |
 | `.agents/gradle/` | Gradle multi-project rules. |
 | `.agents/ci/` | GitHub Actions workflows. |
-| `.agents/skills/` | Procedures, one per file. |
+| `.agents/skills/{skill-name}/SKILL.md` | Procedures, one folder per skill. |
 | `.agents/state/` | `project-status.md`, `open-work.md`, `known-issues.md`. |
 | `.agents/history/` | `history-index.md` and `{YYYY}/{MM}/{YYYY-MM-DD}-{slug}.md`. |
 | `.agents/decisions/` | `decisions-index.md` and `{NNNN}-{slug}.md`. |
