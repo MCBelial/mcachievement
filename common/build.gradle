@@ -1,45 +1,17 @@
 import org.gradle.api.tasks.PathSensitivity
 
-plugins {
-    id 'java-library'
-}
-
+// Pure Java. The server downloads the SQLite driver from plugin.yml's libraries.
 dependencies {
-    // compileOnly, not api: common must not drag the API into a consumer's runtime.
     compileOnly project(':api')
 
-    testImplementation project(':api')
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.0'
-    testImplementation 'org.mockito:mockito-core:5.23.0'
     testImplementation 'org.xerial:sqlite-jdbc:3.53.0.0'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.0'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
-    useJUnitPlatform()
-
     // ArchitectureBoundaryTest reads the sources of bukkit and platforms, which are on no
     // class path of this module. Without this the test stays UP-TO-DATE when they change.
     inputs.files(
         fileTree("${rootDir}/bukkit/src/main/java") { include '**/*.java' },
         fileTree("${rootDir}/platforms") { include '*/src/**/*.java' }
     ).withPropertyName('serverSources').withPathSensitivity(PathSensitivity.RELATIVE)
-}
-
-base {
-    archivesName = "${rootProject.name}-common"
-}
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-
-            pom {
-                name = "${rootProject.name}-${project.name}"
-                description = "MCAchievement Plugin Common"
-            }
-        }
-    }
 }

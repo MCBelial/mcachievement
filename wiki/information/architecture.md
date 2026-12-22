@@ -8,12 +8,10 @@ api  <-  common  <-  bukkit  <-  platforms:engine
 api  <-  tools   <-  bukkit (compileOnly), engine (bundled)
 ```
 
-`platforms` is a Gradle **container** project with no `build.gradle` of its own. The shared
-build logic comes from the [MCEngine convention plugin](https://github.com/MCEngine/gradle-plugin)
-(`io.github.mcengine.build-logic`), applied once in the root `build.gradle`: it sets the
-group and version from `gradle.properties`, Maven Central, the Java 25 toolchain, UTF-8,
-GitHub Packages publishing for `api`, `common`, `bukkit` and `tools`, and Shadow for every module
-that applies it.
+The shared build logic comes from the
+[MCEngine convention plugin](https://github.com/MCEngine/gradle-plugin)
+(`io.github.mcengine.build-logic`), applied once in the root `build.gradle`. A module's own
+build file holds only the dependencies it adds; a module that adds none has no build file.
 
 ## The modules
 

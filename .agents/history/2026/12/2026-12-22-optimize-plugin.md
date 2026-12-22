@@ -31,3 +31,5 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - The scheduler layer is gone: `PlatformScheduler`, `PlatformTask`, `Schedulers` and the three implementations. Nothing scheduled anything. A feature that needs a scheduler uses the one in MCLibs.
 - `platforms/spigotmc`, `platforms/papermc` and `platforms/foliamc` are gone. Only the engine jar was ever released. `MCAchievementPlugin` in `bukkit` is the entry point on every server, and `platforms/engine` holds only resources.
 - `ArchitectureBoundaryTest` finds its sources by walking `bukkit` and `platforms` instead of listing module folders, so a new module cannot be missed.
+- `io.github.mcengine.build-logic` 0.3.0 comes from the Gradle Plugin Portal and supplies what the module build files configured before. Only `common` and `tools` still have one.
+- `./gradlew build` passes, and the engine jar holds the same resources and classes as before apart from what is listed here.

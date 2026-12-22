@@ -45,7 +45,6 @@ directory, replacing the previous MCAchievement jar.
 | Symptom | Cause |
 |---|---|
 | `Plugin is set to 'enable: false' in config.yml.` | The flag is off, as a fresh install ships it. Set up `database`, set `enable: true`, and restart. |
-| Server refuses to load it at all | `folia-supported` is missing, or the jar holds more than one `plugin.yml`. Check with `unzip -l … \| grep -c plugin.yml` — it must print `1`. |
 | `Could not start the achievement service; disabling.` | The service failed to assemble. The stack trace above it is the real error; the plugin disables itself rather than running half-initialised. |
 | `MCAchievement is not enabled; there is no provider` | You called `provider()` after `onDisable`, or before `onEnable` finished. Third-party plugins should ask the `ServicesManager` instead. |
 

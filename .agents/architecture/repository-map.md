@@ -21,8 +21,7 @@ updated: 2026-12-22
 
 Orientation for `mcachievement`: published as `MCBelial/mcachievement`, group `io.github.mcbelial`, root package `io.github.mcbelial.mcachievement`.
 
-MCAchievement is published as `MCBelial/mcachievement`, group `io.github.mcbelial`, root
-package `io.github.mcbelial.mcachievement`. The facts about the project live once in
+The facts about the project live once in
 `wiki/` and are referenced here by path, not restated.
 
 | You need | Read |
@@ -56,10 +55,8 @@ package `io.github.mcbelial.mcachievement`. The facts about the project live onc
 
 A green build is not evidence that these are fine.
 
-* **A module without a `build.gradle` contributes nothing.** The `platforms/` container has
-  none on purpose. A module listed in `settings.gradle` but missing its build file, or
-  missing from `publishedModules` in the root `mcengineBuild` block when it needs it,
-  builds green and does nothing. Check with `./gradlew projects`.
+* **A module missing from `publishedModules`** in the root `mcengineBuild` block builds green
+  and is never published. `api`, `common` and `bukkit` are in it by default.
 * **A `NO-SOURCE` compile proves nothing.** A module with no sources compiles against an
   unresolvable dependency. Verify with
   `./gradlew :module:dependencies --configuration compileClasspath`.

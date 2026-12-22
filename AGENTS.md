@@ -15,8 +15,8 @@ updated: 2026-12-22
 
 ## Tech Stack
 
-- Java 25 toolchain, Gradle wrapper, the `io.github.mcengine.build-logic` convention plugin, Shadow for the engine jar.
-- Server API 26.3: `spigot-api` for `bukkit`, `folia-api` for `platforms/engine`.
+- Java 25 toolchain, Gradle wrapper, the `io.github.mcengine.build-logic` convention plugin, which also shades the engine jar.
+- Server API 26.3: `spigot-api` for `bukkit`.
 - SQLite storage through `sqlite-jdbc`, loaded by the server from `plugin.yml`.
 - JUnit tests in `common` and `tools`.
 
