@@ -20,8 +20,7 @@
    ```
 
    Set up `database` in that file (see [Accounts and storage](../information/accounts-and-storage.md)),
-   set `enable: true`, and restart. A server upgrading from 0.3.0 or earlier has no `enable`
-   key in its config and keeps running as before.
+   set `enable: true`, and restart. A config without an `enable` key counts as off.
 
 4. On success the log contains:
 

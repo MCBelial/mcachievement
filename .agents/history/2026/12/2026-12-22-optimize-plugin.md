@@ -42,3 +42,4 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - MCLibs supplies `Account`, `AccountTypes` and the `accounts` statement, which was byte-identical to the one deleted here: [[0007-shared-code-from-mclibs]].
 - The three tools implement the MCLibs `AgentTool` and are registered through `AgentServices`. `PluginTool`, `ToolCaller`, `MCAgentsToolAdapter` and `MCAgentsToolRegistrar` are gone. Names and permission nodes are unchanged, and `ToolPermissionTest` locks the nodes.
 - `PlayerAccounts` and `AccountBinding` are gone: they had one implementation, and `Account.player` says the same.
+- A `config.yml` without an `enable` key counts as off. Reading it as on was a fallback for configs older than 0.3.1.

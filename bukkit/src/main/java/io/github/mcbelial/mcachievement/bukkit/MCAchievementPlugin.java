@@ -35,9 +35,8 @@ public final class MCAchievementPlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
 
-        // A fresh install ships 'enable: false' so the owner sets up storage first. A
-        // config.yml written before 0.3.1 has no such key and keeps running.
-        if (!getConfig().getBoolean("enable", true)) {
+        // A fresh install ships 'enable: false' so the owner sets up storage first.
+        if (!getConfig().getBoolean("enable", false)) {
             getLogger().warning("Plugin is set to 'enable: false' in config.yml. Shutting down MCAchievement...");
             getServer().getPluginManager().disablePlugin(this);
             return;
