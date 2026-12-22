@@ -57,11 +57,6 @@ public final class BukkitAchievementToolPort implements AchievementToolPort {
     }
 
     @Override
-    public CompletableFuture<Account> accountOf(UUID playerUuid) {
-        return this.service.accountOf(playerUuid);
-    }
-
-    @Override
     public List<Achievement> definitions() {
         return this.service.registry().all();
     }

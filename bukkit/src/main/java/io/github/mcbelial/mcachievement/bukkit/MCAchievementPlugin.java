@@ -4,15 +4,14 @@ import io.github.mcbelial.mcachievement.api.MCAchievementProvider;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
 import io.github.mcbelial.mcachievement.bukkit.bridge.BukkitAchievementToolPort;
-import io.github.mcbelial.mcachievement.bukkit.bridge.MCAgentsToolRegistrar;
 import io.github.mcbelial.mcachievement.bukkit.config.AchievementsConfig;
 import io.github.mcbelial.mcachievement.bukkit.config.StorageConfig;
-import io.github.mcbelial.mcachievement.bukkit.host.AccountBinding;
 import io.github.mcbelial.mcachievement.bukkit.listener.PlayerQuitListener;
 import io.github.mcbelial.mcachievement.common.AchievementService;
-import io.github.mcbelial.mcachievement.common.account.PlayerAccounts;
 import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
 import io.github.mcbelial.mcachievement.common.registry.CachedAchievementRegistry;
+import io.github.mcbelial.mcachievement.tools.AchievementTools;
+import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -55,10 +54,18 @@ public final class MCAchievementPlugin extends JavaPlugin {
         getServer().getServicesManager()
                 .register(MCAchievementProvider.class, this.provider, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(new PlayerQuitListener(this.provider, getLogger()), this);
-        // Optional: MCAgents is a soft dependency, bound by reflection.
-        MCAgentsToolRegistrar.register(new BukkitAchievementToolPort(this, this.provider), getLogger());
+        registerAgentTools();
         getLogger().info("MCAchievement is enabled. Third-party plugins can request "
                 + MCAchievementProvider.class.getName() + " from the services manager.");
+    }
+
+    /**
+     * Hands the AI tools to MCAgents, when it is running.
+     */
+    private void registerAgentTools() {
+        AgentServices.find(this).ifPresent(service ->
+                service.registerCategory(AchievementTools.CATEGORY, AchievementTools.CATEGORY_DESCRIPTION));
+        AgentServices.register(this, AchievementTools.create(new BukkitAchievementToolPort(this, this.provider)));
     }
 
     @Override
@@ -93,8 +100,7 @@ public final class MCAchievementPlugin extends JavaPlugin {
 
     /**
      * Assembles the service: the configured store, the cache in front of it, the
-     * definitions from {@code config.yml}, the account binding, and the provider that ties
-     * them together.
+     * definitions from {@code config.yml}, and the provider that ties them together.
      *
      * @return the assembled provider
      */
@@ -109,9 +115,7 @@ public final class MCAchievementPlugin extends JavaPlugin {
         final List<Achievement> definitions = AchievementsConfig.read(getConfig(), getLogger());
         getLogger().info(() -> "Loaded " + definitions.size() + " achievement definitions.");
 
-        final PlayerAccounts accounts = AccountBinding.bind(this);
-        final AchievementCache cache = new AchievementCache(this.store);
-        return new AchievementService(new CachedAchievementRegistry(definitions), cache, this.store,
-                Clock.systemUTC(), accounts);
+        return new AchievementService(new CachedAchievementRegistry(definitions),
+                new AchievementCache(this.store), this.store, Clock.systemUTC());
     }
 }

@@ -38,8 +38,8 @@ Module graph and scoping: [[gradle-multi-project|Gradle Multi-Project Rules]]. T
   type. It caches in RAM so a downstream module never reads the database for data already
   held, and it uses concurrent structures because Folia is multi-threaded.
   `ArchitectureBoundaryTest` enforces the storage boundary.
-* **`tools` is pure Java.** It holds the MCAgents tools and has no MCAgents compile
-  dependency.
+* **`tools` is pure Java.** It holds the AI tools, each an MCLibs `AgentTool`, and no
+  MCAgents type.
 * **`bukkit` compiles against `spigot-api`.** It is shared by SpigotMC, PaperMC and Folia,
   so it uses only the surface all three provide: no Adventure, no Paper-only types.
 * **One universal jar, one entry point.** `MCAchievementPlugin` in `bukkit` is the `main`
@@ -50,8 +50,8 @@ Module graph and scoping: [[gradle-multi-project|Gradle Multi-Project Rules]]. T
 
 ## Verifying a change
 
-Tests exist in `common` and `tools`. A change to `api`, `bukkit` or `platforms/engine` is
-verified by compilation and by the architecture boundary test. Verifying means
+Tests exist in `common`, `tools` and `platforms/engine` (`PluginDescriptorTest`). A change to
+`api` or `bukkit` is verified by compilation and by the architecture boundary test. Verifying means
 `./gradlew build` passes; for a change confined to the data layer, `./gradlew :common:test`.
 
 ## Version carriers

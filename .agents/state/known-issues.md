@@ -15,9 +15,9 @@ updated: 2026-12-22
 - **Workaround:** None.
 - **Evidence:** [[2026-10-02-repository-state-log]]
 
-## Tests only in common and tools ^limited-test-coverage
+## No tests in api and bukkit ^limited-test-coverage
 
-- **Where:** `api/`, `bukkit/`, `platforms/engine/`
+- **Where:** `api/`, `bukkit/`
 - **Symptom:** A change there is verified by compilation and `ArchitectureBoundaryTest`.
 - **Workaround:** See [Build and Test mcachievement](../skills/build-and-test/SKILL.md).
 - **Evidence:** [[repository-rules#Verifying a change]]

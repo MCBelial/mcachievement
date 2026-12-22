@@ -42,12 +42,6 @@ public interface AchievementToolPort {
     boolean hasPermission(UUID playerUuid, String permission);
 
     /**
-     * @param playerUuid the player
-     * @return the account their progress belongs to right now
-     */
-    CompletableFuture<Account> accountOf(UUID playerUuid);
-
-    /**
      * @return every loaded definition, in configuration order
      */
     List<Achievement> definitions();

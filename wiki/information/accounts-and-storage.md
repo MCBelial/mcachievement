@@ -7,11 +7,7 @@ the same pair every account-keyed plugin uses. The same UUID under two types is 
 
 A player's account is always `player` + the player's UUID. MCAchievement does not read
 MCIdentity: it keeps one character per player UUID, wearing one profession at a time, so
-the profession worn never moves a player's progress. The enable log says:
-
-```
-Achievement progress belongs to players.
-```
+the profession worn never moves a player's progress.
 
 Other plugins resolve a player's account through `MCAchievementProvider#accountOf` rather
 than deciding for themselves — see the [API surface](../reference/api-surface.md).

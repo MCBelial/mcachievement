@@ -1,52 +1,25 @@
 package io.github.mcbelial.mcachievement.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.InvocationHandler;
-import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
-import java.lang.reflect.Proxy;
-import java.util.Arrays;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Proves every tool names a permission node and that MCAgents can read it
- * through the adapter's proxy.
+ * Locks the permission node of every tool: server owners grant and deny them by name.
  */
 class ToolPermissionTest {
 
-    /** Stand-in for the part of MCAgents' AITool the node is read through. */
-    public interface SampleAITool {
-        String getName();
-
-        String getPermission();
-    }
-
-    private static PluginTool sampleTool() {
-        return (PluginTool) Proxy.newProxyInstance(PluginTool.class.getClassLoader(), new Class<?>[] {PluginTool.class},
-                (InvocationHandler) (proxy, method, args) -> {
-                    if (method.isDefault()) {
-                        return InvocationHandler.invokeDefault(proxy, method, args);
-                    }
-                    return "getName".equals(method.getName()) ? "sample_tool" : null;
-                });
-    }
-
     @Test
-    void aToolWithoutItsOwnNodeGetsThePluginPrefix() {
-        assertEquals(PluginTool.PERMISSION_PREFIX + "sample_tool", sampleTool().getPermission());
-    }
-
-    @Test
-    void theAdapterAnswersGetPermission() throws Exception {
-        Method create = Arrays.stream(MCAgentsToolAdapter.class.getMethods())
-                .filter(m -> Modifier.isStatic(m.getModifiers()))
-                .filter(m -> Arrays.equals(m.getParameterTypes(), new Class<?>[] {Class.class, PluginTool.class}))
-                .findFirst().orElseThrow();
-
-        SampleAITool aiTool = (SampleAITool) create.invoke(null, SampleAITool.class, sampleTool());
-
-        assertEquals(PluginTool.PERMISSION_PREFIX + "sample_tool", aiTool.getPermission());
+    void everyToolKeepsItsNode() {
+        assertEquals(Map.of(
+                "achievement_list", "mcbelial.mcachievement.tool.achievement_list",
+                "achievement_get_my_progress", "mcbelial.mcachievement.tool.achievement_get_my_progress",
+                "achievement_award", "mcbelial.mcachievement.agent.award"),
+                AchievementTools.create(null).stream()
+                        .collect(Collectors.toMap(AgentTool::getName, AgentTool::getPermission)));
     }
 }

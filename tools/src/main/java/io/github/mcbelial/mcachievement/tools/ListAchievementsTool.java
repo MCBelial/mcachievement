@@ -1,6 +1,8 @@
 package io.github.mcbelial.mcachievement.tools;
 
 import io.github.mcbelial.mcachievement.api.model.Achievement;
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 
 import java.util.List;
 import java.util.Map;
@@ -10,7 +12,7 @@ import java.util.concurrent.CompletableFuture;
  * {@code achievement_list} — lists the server's achievements. Read-only, open to any
  * caller; hidden achievements are counted but never named.
  */
-public final class ListAchievementsTool implements PluginTool {
+public final class ListAchievementsTool implements AgentTool {
 
     private final AchievementToolPort port;
 
@@ -40,6 +42,11 @@ public final class ListAchievementsTool implements PluginTool {
     @Override
     public List<String> getCategories() {
         return List.of(AchievementTools.CATEGORY);
+    }
+
+    @Override
+    public String getPermission() {
+        return "mcbelial.mcachievement.tool.achievement_list";
     }
 
     @Override

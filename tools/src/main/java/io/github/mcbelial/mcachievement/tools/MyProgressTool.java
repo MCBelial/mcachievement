@@ -3,6 +3,8 @@ package io.github.mcbelial.mcachievement.tools;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 
 import java.util.HashMap;
 import java.util.List;
@@ -15,7 +17,7 @@ import java.util.concurrent.CompletableFuture;
  * {@code achievement_get_my_progress} — the calling player's own unlocked achievements and
  * score. Read-only, and only ever the caller's own player account.
  */
-public final class MyProgressTool implements PluginTool {
+public final class MyProgressTool implements AgentTool {
 
     private final AchievementToolPort port;
 
@@ -49,19 +51,23 @@ public final class MyProgressTool implements PluginTool {
     }
 
     @Override
+    public String getPermission() {
+        return "mcbelial.mcachievement.tool.achievement_get_my_progress";
+    }
+
+    @Override
     public CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
         if (!this.port.isReady()) {
             return CompletableFuture.completedFuture("Error: MCAchievement is not running right now.");
         }
-        Optional<UUID> player = caller == null ? Optional.empty() : caller.playerUuid();
+        Optional<UUID> player = caller.playerUuid();
         if (player.isEmpty() || !this.port.isOnlinePlayer(player.get())) {
             return CompletableFuture.completedFuture(
                     "Error: Your achievements are only available to an in-game player.");
         }
         try {
-            return this.port.accountOf(player.get())
-                    .thenCompose(account -> this.port.progressOf(account)
-                            .thenApply(records -> describe(account, records)))
+            return this.port.progressOf(Account.player(player.get()))
+                    .thenApply(this::describe)
                     .exceptionally(failure -> "Error: Could not read your achievements right now. Try again later.");
         } catch (RuntimeException failure) {
             return CompletableFuture.completedFuture(
@@ -69,7 +75,7 @@ public final class MyProgressTool implements PluginTool {
         }
     }
 
-    private String describe(Account account, List<AchievementProgress> records) {
+    private String describe(List<AchievementProgress> records) {
         List<AchievementProgress> unlocked = records.stream().filter(AchievementProgress::isUnlocked).toList();
         if (unlocked.isEmpty()) {
             return "You have not unlocked any achievements yet.";

@@ -40,3 +40,5 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - `AchievementStore` is an interface: the checks it carried repeated the ones `AchievementProgress` makes.
 - `AchievementServiceTest` covers awards and scores, which had no test.
 - MCLibs supplies `Account`, `AccountTypes` and the `accounts` statement, which was byte-identical to the one deleted here: [[0007-shared-code-from-mclibs]].
+- The three tools implement the MCLibs `AgentTool` and are registered through `AgentServices`. `PluginTool`, `ToolCaller`, `MCAgentsToolAdapter` and `MCAgentsToolRegistrar` are gone. Names and permission nodes are unchanged, and `ToolPermissionTest` locks the nodes.
+- `PlayerAccounts` and `AccountBinding` are gone: they had one implementation, and `Account.player` says the same.
