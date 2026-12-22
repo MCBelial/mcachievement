@@ -43,3 +43,12 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - The three tools implement the MCLibs `AgentTool` and are registered through `AgentServices`. `PluginTool`, `ToolCaller`, `MCAgentsToolAdapter` and `MCAgentsToolRegistrar` are gone. Names and permission nodes are unchanged, and `ToolPermissionTest` locks the nodes.
 - `PlayerAccounts` and `AccountBinding` are gone: they had one implementation, and `Account.player` says the same.
 - A `config.yml` without an `enable` key counts as off. Reading it as on was a fallback for configs older than 0.3.1.
+
+### Task 3: fix/award-race
+
+- With `database.type: memory` no account ever loaded: the load ended inside `ConcurrentHashMap#computeIfAbsent`, whose map its own callback changed. `AchievementCache#get` publishes the future before it starts the load.
+- Two awards of one achievement at the same moment both succeeded, and the second overwrote the unlock time. `AchievementCache#update` checks, changes and hands over the save as one step per account.
+- An award that met the player leaving wrote only the new achievement and erased the stored ones. An account that left the cache is loaded again first.
+- Saves of one account reach the store in the order of the changes, so an older snapshot cannot overwrite a newer one.
+- `AchievementServiceTest` has a test for each of the first three, which failed before.
+- The `config.yml` comment no longer claims that a 0.1.0 table is migrated.

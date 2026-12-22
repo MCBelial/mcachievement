@@ -4,7 +4,6 @@ import io.github.mcbelial.mcachievement.api.MCAchievementProvider;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.api.registry.AchievementRegistry;
-import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
 import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
 import io.github.mcengine.mclibs.api.account.Account;
 
@@ -33,7 +32,6 @@ public final class AchievementService implements MCAchievementProvider {
 
     private final AchievementRegistry registry;
     private final AchievementCache cache;
-    private final AchievementStore store;
     private final Clock clock;
 
     /**
@@ -41,18 +39,15 @@ public final class AchievementService implements MCAchievementProvider {
      *
      * @param registry the loaded definitions
      * @param cache    the RAM cache
-     * @param store    the backend used for flushes
      * @param clock    supplies unlock timestamps, injected so tests are deterministic
      */
     public AchievementService(
             final AchievementRegistry registry,
             final AchievementCache cache,
-            final AchievementStore store,
             final Clock clock) {
 
         this.registry = Objects.requireNonNull(registry, "registry must not be null");
         this.cache = Objects.requireNonNull(cache, "cache must not be null");
-        this.store = Objects.requireNonNull(store, "store must not be null");
         this.clock = Objects.requireNonNull(clock, "clock must not be null");
     }
 
@@ -103,57 +98,27 @@ public final class AchievementService implements MCAchievementProvider {
             return CompletableFuture.completedFuture(Optional.empty());
         }
 
-        return this.cache.get(account)
-                .thenApply(records -> this.unlock(account, achievementId, records))
-                .thenCompose(unlocked -> {
-                    if (unlocked.isEmpty()) {
-                        return CompletableFuture.<Optional<AchievementProgress>>completedFuture(Optional.empty());
-                    }
-                    // The player already sees the unlock — the cache was updated by
-                    // unlock() above. The returned future tracks durability, which is what
-                    // a caller that must not lose the award waits on. Composed rather than
-                    // joined: waiting here would put a blocking call on whichever thread
-                    // completed the cache read.
-                    return this.cache.get(account)
-                            .thenCompose(snapshot -> this.store.saveProgress(account, snapshot))
-                            .thenApply(ignored -> unlocked);
-                });
+        final AchievementProgress unlocked =
+                AchievementProgress.locked(account, achievementId).unlockedAt(1, this.clock.instant());
+        return this.cache.update(account, records -> withUnlock(records, unlocked))
+                .thenApply(changed -> changed ? Optional.of(unlocked) : Optional.empty());
     }
 
-    /**
-     * Applies an unlock to the RAM cache, synchronously and without storage.
-     *
-     * <p>Kept separate from {@link #award} so the future chain above stays readable and
-     * so this step — the part that decides whether the award happens at all — has no
-     * asynchronous machinery around it.
-     *
-     * @param account       the account being awarded
-     * @param achievementId the achievement being unlocked
-     * @param records       the account's current snapshot, used for the duplicate check
-     * @return the new record, or empty when it was already unlocked
-     */
-    private Optional<AchievementProgress> unlock(
-            final Account account,
-            final String achievementId,
-            final List<AchievementProgress> records) {
+    /** Returns the records with the unlock in place, or the same instance when it already was. */
+    private static List<AchievementProgress> withUnlock(
+            final List<AchievementProgress> records,
+            final AchievementProgress unlocked) {
 
-        final boolean alreadyUnlocked = records.stream()
-                .anyMatch(record -> record.achievementId().equals(achievementId)
-                        && record.isUnlocked());
-
-        if (alreadyUnlocked) {
-            return Optional.empty();
+        final List<AchievementProgress> updated = new ArrayList<>();
+        for (final AchievementProgress record : records) {
+            if (!record.achievementId().equals(unlocked.achievementId())) {
+                updated.add(record);
+            } else if (record.isUnlocked()) {
+                return records;
+            }
         }
-
-        return this.cache.update(account, current -> {
-            final List<AchievementProgress> updated = new ArrayList<>(current);
-            updated.removeIf(record -> record.achievementId().equals(achievementId));
-            updated.add(AchievementProgress.locked(account, achievementId)
-                    .unlockedAt(1, this.clock.instant()));
-            return updated;
-        }).stream()
-                .filter(record -> record.achievementId().equals(achievementId))
-                .findFirst();
+        updated.add(unlocked);
+        return updated;
     }
 
     @Override
@@ -175,7 +140,7 @@ public final class AchievementService implements MCAchievementProvider {
      * @return a future completing when the write is durable
      */
     public CompletableFuture<Void> flush(final Account account) {
-        return this.cache.get(account).thenCompose(records -> this.store.saveProgress(account, records));
+        return this.cache.flush(account);
     }
 
     /**

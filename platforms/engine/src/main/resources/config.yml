@@ -15,7 +15,6 @@ enable: false
 #
 #  Progress is keyed by account_type + account_uuid, as MCEconomy keys wallets.
 #  A player's progress belongs to the player (account_type "player").
-#  A table written by MCAchievement 0.1.0 is migrated in place on first start.
 # -----------------------------------------------------------------------------
 database:
   type: sqlite

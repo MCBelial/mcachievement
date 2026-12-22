@@ -115,6 +115,6 @@ public final class MCAchievementPlugin extends JavaPlugin {
         getLogger().info(() -> "Loaded " + definitions.size() + " achievement definitions.");
 
         return new AchievementService(new CachedAchievementRegistry(definitions),
-                new AchievementCache(this.store), this.store, Clock.systemUTC());
+                new AchievementCache(this.store), Clock.systemUTC());
     }
 }

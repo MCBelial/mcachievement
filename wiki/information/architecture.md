@@ -74,7 +74,8 @@ Three classes, each solving a specific problem. The SQLite store runs every stat
 daemon thread of its own:
 
 * **`AchievementCache`** publishes the **in-flight future**, not the value. N concurrent
-  readers of a cold key produce one load, not N.
+  readers of a cold key produce one load, not N. A change is checked, applied and handed to
+  the store as one step per account, so two awards at the same moment cannot both succeed.
 * **`CachedAchievementRegistry`** holds the definitions read from `config.yml` and never changes
   after enable, so any thread may read it.
 * **`AchievementService`** is the `MCAchievementProvider` implementation. It updates the
