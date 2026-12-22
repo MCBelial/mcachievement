@@ -3,13 +3,13 @@ name: Project Status
 description: Current state of the mcachievement repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Project Status
 
 > [!abstract] Snapshot
-> mcachievement builds MCAchievement `0.5.0`, an achievement plugin with one universal jar for SpigotMC, PaperMC and Folia. Achievements are defined in `config.yml` and nothing awards them automatically yet. The agent docs were rebuilt on 2026-12-05; code and build files were not touched.
+> mcachievement builds MCAchievement `0.5.0`, an achievement plugin with one universal jar for SpigotMC, PaperMC and Folia. Achievements are defined in `config.yml` and nothing awards them automatically yet.
 
 ## Implemented Capabilities
 
@@ -23,17 +23,17 @@ updated: 2026-12-05
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | not run | 2026-12-05 |
-| Common tests | `./gradlew :common:test` | not run | 2026-12-05 |
+| Build and tests | `./gradlew build` | passed | 2026-12-22 |
+| Common tests | `./gradlew :common:test` | passed | 2026-12-22 |
 
 ## Versions and Environment
 
 - `project-version=0.5.0` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[gradle-multi-project]].
-- Server APIs 26.3: `spigot-api 26.3-R0.1-SNAPSHOT` in `bukkit/build.gradle`, `folia-api 26.3.build.5-alpha` in `platforms/foliamc/build.gradle`.
-- Runtime library in `plugin.yml`: `sqlite-jdbc 3.53.0.0`. Tests: JUnit `6.1.0`.
+- Server APIs 26.3, set by the convention plugin: `spigot-api` for `bukkit`, `folia-api` for `platforms/engine`.
+- Runtime library in `plugin.yml`: `sqlite-jdbc 3.53.0.0`. Tests: JUnit `6.1.2`, set by the convention plugin.
 - Tests exist in `common` and `tools` only.
 
 ## Last Change
 
-- [[2026-12-05-update-agent-docs|Update Agent Docs]]
+- [[2026-12-22-optimize-plugin|Optimize Plugin]]

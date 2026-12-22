@@ -1,10 +1,10 @@
 ---
 name: add-gradle-module
-description: Steps for adding a module, including a new platform module, to the MCAchievement build.
+description: Steps for adding a module to the MCAchievement build.
 metadata:
   tags: agents/skill area/gradle
   related: "gradle-multi-project build-and-test"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add a Gradle Module
@@ -19,25 +19,18 @@ Constraints this task must keep: [[gradle-multi-project|Gradle Multi-Project Rul
 ## Steps
 
 1. **Register it.** Add an `include` line to `settings.gradle`.
-2. **Give it a build file.** Add the module's `build.gradle`; a module without one
-   contributes nothing and still builds green.
-3. **Scope its dependencies.** Give it its siblings with `compileOnly` and the server API
-   with `compileOnly`, following the module scoping table.
-4. **Tests.** Add `testImplementation project(':bukkit')` if it has tests, because
-   `compileOnly` does not reach the test classpath.
-5. **Publishing.** For a module that is published, add it to `publishedModules` in the root
+2. **Scope its dependencies.** Add a `build.gradle` with its siblings, and whatever the server
+   provides, as `compileOnly`. Leave the file out when there is nothing to declare: the
+   convention plugin configures the module either way, as long as it has a `src` folder.
+3. **Bundle it.** The convention plugin bundles only `api`, `common`, `tools` and `bukkit` into
+   the engine jar. Any other module needs `implementation project(':{module}')` in a
+   `platforms/engine/build.gradle`.
+4. **Publishing.** For a module that is published, add it to `publishedModules` in the root
    `mcengineBuild {}` block, never a `maven-publish` block of its own.
-6. **For a platform module, also:**
-   1. Add it to the `implementation` list and the `['spigotmc', 'papermc', 'foliamc']`
-      `dependsOn` loop in `platforms/engine/build.gradle`.
-   2. Add its source root to `PLATFORM_SOURCE_ROOTS` in
-      `common/src/test/java/io/github/mcbelial/mcachievement/common/ArchitectureBoundaryTest.java`.
-   3. Add a `ServerPlatform` constant, a marker class check in `detectPlatform()` and a case
-      in `createScheduler()` in
-      `platforms/engine/src/main/java/io/github/mcbelial/mcachievement/engine/MCAchievementEnginePlugin.java`.
-   4. Give it its own `plugin.yml` under `src/main/resources/`.
-7. **Confirm.** Run `./gradlew projects` and check the module is listed before moving on.
-8. **Docs.** Add a row to the module table in `wiki/information/architecture.md`.
+5. **Confirm.** Run `./gradlew projects`, then `./gradlew build`, and check that the classes are
+   in the engine jar.
+6. **Docs.** Add a row to the module tables in `wiki/information/architecture.md` and
+   [[gradle-multi-project]].
 
 ## Related
 

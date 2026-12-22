@@ -1,10 +1,10 @@
 ---
 name: build-and-test
-description: Build every module, run the tests, build the universal jar and check it carries a single plugin.yml.
+description: Build every module, run the tests and check the universal jar.
 metadata:
   tags: agents/skill area/gradle
   related: "gradle-multi-project repository-rules"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Build and Test mcachievement
@@ -17,7 +17,6 @@ Compile all modules, run the tests and produce the universal `MCAchievement-{ver
 
 ## Prerequisites
 
-- The `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables, so `settings.gradle` can resolve the convention plugin. See [[gradle-multi-project]].
 - Use `./gradlew` only, never a system `gradle`. Details for humans: `wiki/guides/building.md`.
 
 ## Steps
@@ -42,13 +41,8 @@ Compile all modules, run the tests and produce the universal `MCAchievement-{ver
 ## Verification
 
 - `./gradlew build` ends with `BUILD SUCCESSFUL`.
-- The `unzip` count is `1`. A second descriptor does not fail the build and surfaces at server start.
+- The `unzip` count is `1`.
 - `./gradlew projects` lists every module you expect.
-
-## Troubleshooting
-
-> [!failure] A module builds green and does nothing
-> A module listed in `settings.gradle` without a `build.gradle` applying a plugin contributes no tasks. See [[repository-map#Silent traps]].
 
 ## Related
 

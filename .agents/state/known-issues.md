@@ -3,7 +3,7 @@ name: Known Issues
 description: Known bugs, limitations, and technical debt currently present in the repository.
 tags:
   - agents/state
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Known Issues
@@ -17,7 +17,7 @@ updated: 2026-12-05
 
 ## Tests only in common and tools ^limited-test-coverage
 
-- **Where:** `api/`, `bukkit/`, `platforms/`
+- **Where:** `api/`, `bukkit/`, `platforms/engine/`
 - **Symptom:** A change there is verified by compilation and `ArchitectureBoundaryTest`.
 - **Workaround:** See [Build and Test mcachievement](../skills/build-and-test/SKILL.md).
 - **Evidence:** [[repository-rules#Verifying a change]]

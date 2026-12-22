@@ -4,7 +4,7 @@ description: Steps for adding an MCAchievement tool that MCAgents offers under t
 metadata:
   tags: agents/skill area/tools
   related: "repository-rules async-and-threading"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add an AI Tool
@@ -35,7 +35,7 @@ Java with no MCAgents compile dependency) and
 4. **Register it.** Add the tool to `AchievementTools.create`, which
    `MCAgentsToolRegistrar` registers with MCAgents.
 5. **Declare the node.** Add the node, with its default, to the `permissions` section of
-   all four `platforms/*/src/main/resources/plugin.yml`, as a child of
+   `platforms/engine/src/main/resources/plugin.yml`, as a child of
    `mcbelial.mcachievement.tool.*` when it defaults to `true`, or of
    `mcbelial.mcachievement.*` otherwise.
 6. **Test.** Add a case to `AchievementToolsTest`. `ToolPermissionTest` already covers the

@@ -6,8 +6,8 @@
 |---|---|
 | JDK | Any JDK that can run Gradle. The **Java 25 toolchain is provisioned automatically** by the Foojay resolver — no JDK 25 install needed. |
 | Gradle | **Do not install it.** Use the committed wrapper. |
-| Network | Needed on the first build, to fetch dependencies, the toolchain and the convention plugin. |
-| `GITHUB_ACTOR`, `GITHUB_TOKEN` | Needed to resolve the [MCEngine convention plugin](https://github.com/MCEngine/gradle-plugin) from GitHub Packages, and to publish. Any GitHub token with `read:packages` works for building. |
+| Network | Needed on the first build, to fetch dependencies and the toolchain. |
+| `GITHUB_ACTOR`, `GITHUB_TOKEN` | Needed only to publish. |
 
 The wrapper is pinned to **Gradle 9.5.0**. Configuration cache, parallelism, and the build
 cache are all enabled in `gradle.properties`.
@@ -36,56 +36,23 @@ platforms/engine/build/libs/MCAchievement-<version>.jar    # built by shadowJar
 This is the jar the Release workflow attaches to a GitHub release. To try a build on a
 local test server, copy it into that server's `plugins/` directory.
 
-## Check the shaded jar before shipping it
-
-The build does **not** fail when the jar ends up with two descriptors. That surfaces at
-server start instead, so check it by hand after any change to resources or dependencies:
-
-```bash
-unzip -l platforms/engine/build/libs/MCAchievement-*.jar | grep -c plugin.yml
-```
-
-It must print `1`. The usual way to break it is a new resource whose name collides with one
-in a dependency jar.
-
-## Confirming a new module registered
-
-`platforms` is a container project with no `build.gradle`. A new module needs a
-`settings.gradle` line **and** a `build.gradle` that applies a plugin, or it contributes no
-tasks while the build stays green. Confirm with:
-
-```bash
-./gradlew projects
-```
-
 ## Publishing
 
-`:api`, `:common`, and `:bukkit` publish to GitHub Packages, configured by the convention
+`:api`, `:common`, `:bukkit` and `:tools` publish to GitHub Packages, configured by the convention
 plugin. Credentials come from the environment — `GITHUB_ACTOR` and `GITHUB_TOKEN` — and are
 never stored in the repository. A publish without them fails rather than publishing
 anonymously.
 
 The `artifactId` is qualified with the repository name (`mcachievement-api`,
-`mcachievement-common`, `mcachievement-bukkit`), so it never collides with another plugin's
+`mcachievement-common`, `mcachievement-bukkit`, `mcachievement-tools`), so it never collides with another plugin's
 `api`. Publishing runs in CI when a release pull request merges — see
 [Releasing](releasing.md).
 
-## Two silent failures worth knowing about
+## A silent failure worth knowing about
 
-Both produce a green build that is lying.
+`ArchitectureBoundaryTest` reads the *sources* of `bukkit` and `platforms`, which are not on
+its class path. Without the `inputs.files(...)` declaration in `common/build.gradle`, Gradle
+considers the test up to date after its first run and it stops catching violations.
+`--rerun-tasks` hides this too, so run the plain command when you check it.
 
-* **The architecture boundary test goes UP-TO-DATE and stops catching violations** if the
-  `inputs.files(...)` declaration is lost from `common/build.gradle`. It reads the platform
-  modules' *sources*, which are not on its compile classpath, so Gradle has no other way to
-  know they changed. Without those inputs the test passes by not running.
-  `--rerun-tasks` masks this too — run the plain command when you are checking it.
-* **A new platform module is picked up by the Gradle `fileTree` glob but not by the test**,
-  which reads an explicit `PLATFORM_SOURCE_ROOTS` array. The test goes stale and passes,
-  having read nothing. `everyPlatformModuleIsCovered` fails on exactly this, and the fix is
-  a row in that array plus a matching entry to the `inputs.files` declaration.
-
-## Where the traps live
-
-Agent-facing build constraints — module boundaries, threading rules, dependency
-scoping — are written for agents under `.agents/rules/`, and are not duplicated here.
-[Architecture](../information/architecture.md) covers what a human contributor needs.
+[Architecture](../information/architecture.md) covers how the modules fit together.

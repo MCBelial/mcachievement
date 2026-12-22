@@ -4,7 +4,7 @@ description: Steps for adding a database.type backend behind the AchievementStor
 metadata:
   tags: agents/skill area/storage
   related: "async-and-threading repository-rules"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add a Storage Backend
@@ -28,14 +28,14 @@ Rules this task must keep: [[async-and-threading|Async and Threading]]
 2. **Open it through the facade.** Add a constant to `AchievementStorage.Backend` (which
    also makes `AchievementStorage.parse` accept the name), and a case in
    `AchievementStorage.open`. Add an `open` overload when the backend needs more than a
-   file path. `bukkit` and the platform modules never name the backend class;
-   `ArchitectureBoundaryTest` fails if they do.
+   file path. `bukkit` never names the backend class;
+   `ArchitectureBoundaryTest` fails if it does.
 3. **Read its settings.** Read any new `database.<type>.*` keys in
    `bukkit/.../config/StorageConfig.open` and pass them to the facade.
-4. **Add the driver.** List a driver the server does not ship under `libraries` in all four
-   `platforms/*/src/main/resources/plugin.yml`, never shaded.
+4. **Add the driver.** List a driver the server does not ship under `libraries` in
+   `platforms/engine/src/main/resources/plugin.yml`, never shaded.
 5. **Ship the config.** Add the type to the storage comment and its block under `database`
-   in all four `platforms/*/src/main/resources/config.yml`.
+   in `platforms/engine/src/main/resources/config.yml`.
 6. **Test.** Add a test under
    `common/src/test/java/io/github/mcbelial/mcachievement/common/storage/` that opens the
    backend through `AchievementStorage`, as `SqlAchievementStoreTest` does.

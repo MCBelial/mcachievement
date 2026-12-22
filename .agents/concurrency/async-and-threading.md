@@ -1,6 +1,6 @@
 ---
 name: Async and Threading
-description: CompletableFuture everywhere, never block the game thread, and the Folia scheduler rules for mcachievement.
+description: CompletableFuture everywhere, never block the game thread, and what Folia means for mcachievement.
 tags:
   - agents/domain
   - area/concurrency
@@ -11,13 +11,12 @@ related:
 source-paths:
   - api/
   - common/
-  - bukkit/src/main/java/io/github/mcbelial/mcachievement/bukkit/scheduler/
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Async and Threading
 
-No database call blocks the game thread, and scheduler work goes through `PlatformScheduler`.
+No database call blocks the game thread. Nothing in the plugin schedules work on a server thread today.
 
 ## The strict rule
 
@@ -57,9 +56,8 @@ the scheduler that owns the data it touches.
 * **Global region scheduler** — for region-independent work such as a world-wide timer.
   Use sparingly.
 
-Shared and platform code **never** call a Bukkit or Folia scheduler directly. It goes
-through the `PlatformScheduler` abstraction in `bukkit`, with the concrete
-implementation chosen at enable time. That is what lets one jar serve every server.
+Code here **never** calls a Bukkit or Folia scheduler directly. No feature needs one yet;
+the first that does uses the `PlatformScheduler` of the MCLibs plugin instead of a copy.
 
 ## Concurrency in the data layer
 

@@ -2,8 +2,7 @@
 
 An achievement system for Minecraft servers running **SpigotMC**, **PaperMC** or **Folia**.
 
-One jar serves all three. The plugin identifies the server it is running on at enable time and
-installs the matching scheduler, so there is nothing to choose and no second download.
+One jar serves all three, so there is nothing to choose and no second download.
 
 > **Status: `0.2.0`.** Achievements are defined in `config.yml`, saved to SQLite per
 > player account, and awarded through the API or the MCAgents
@@ -12,15 +11,14 @@ installs the matching scheduler, so there is nothing to choose and no second dow
 
 ## Documentation
 
-The full documentation is in [`wiki/`](wiki/), routed from
-[`.agents/index/project-wiki-index.md`](.agents/index/project-wiki-index.md).
+The full documentation is in [`wiki/`](wiki/).
 
 | Start here | For |
 |---|---|
 | [Overview](wiki/information/overview.md) | What the project is, and its current limits. |
-| [Architecture](wiki/information/architecture.md) | The modules, scheduling, and the storage boundary. |
+| [Architecture](wiki/information/architecture.md) | The modules and the storage boundary. |
 | [Accounts and storage](wiki/information/accounts-and-storage.md) | Player accounts, SQLite, and defining achievements. |
-| [Building](wiki/guides/building.md) | Commands, the shaded jar, and two silent build failures. |
+| [Building](wiki/guides/building.md) | Commands, the shaded jar, and a silent build failure. |
 | [Running the plugin](wiki/guides/running-the-plugin.md) | Installing on a server, and troubleshooting enable. |
 | [Releasing](wiki/guides/releasing.md) | How CI publishes and releases a version. |
 | [API surface](wiki/reference/api-surface.md) | Calling achievements from your own plugin. |
@@ -55,17 +53,10 @@ The provider's full surface is in [API surface](wiki/reference/api-surface.md).
 | Coordinates | `io.github.mcbelial`, version `0.2.0` |
 | Language | Java 25 |
 | Build | Gradle 9.5.0, multi-project, wrapper committed |
-| Modules | `api`, `tools`, `common`, `bukkit`, `platforms:{spigotmc,papermc,foliamc,engine}` |
+| Modules | `api`, `tools`, `common`, `bukkit`, `platforms:engine` |
 | Targets | SpigotMC, PaperMC and Folia on Minecraft 26.3, from one shaded jar |
-| Build logic | [`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) 0.1.0 |
+| Build logic | [`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) 0.3.0 |
 
-## Contributing
+## Working with agents
 
-This repository is developed with the LXAgents instruction set, resolved over the
-`lxagents-shared-instruction` connector rather than vendored. The conventions a contributor
-or an agent needs are declared in [AGENTS.md](AGENTS.md): branching, commits, pull requests,
-task workflow, and the placement rules for every file.
-
-Agent-facing knowledge — operating context, build constraints, task state — lives under
-[`.agents/`](.agents/index/root-index.md) and is not duplicated in `wiki/`. Facts live
-once, in `wiki/`.
+Agents working in this repository start from [`AGENTS.md`](AGENTS.md).
