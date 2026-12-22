@@ -142,7 +142,7 @@ Every read is answered from memory and never touches storage. Definitions come f
 ## `AchievementStore`
 
 An interface, and **not** part of the consumer API. It is the extension point for a
-storage backend, and platform code reaches it only through
+storage backend, and server code reaches it only through
 `io.github.mcbelial.mcachievement.common.AchievementStorage`. See
 [Architecture](../information/architecture.md#the-storage-boundary).
 

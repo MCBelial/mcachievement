@@ -4,7 +4,7 @@ An achievement system for Minecraft servers running **SpigotMC**, **PaperMC** or
 
 One jar serves all three, so there is nothing to choose and no second download.
 
-> **Status: `0.2.0`.** Achievements are defined in `config.yml`, saved to SQLite per
+> **Status.** Achievements are defined in `config.yml`, saved to SQLite per
 > player account, and awarded through the API or the MCAgents
 > tools. Nothing is awarded by gameplay events yet and there are no commands. See
 > [What is not built yet](wiki/information/overview.md#what-is-not-built-yet).
@@ -52,7 +52,7 @@ The provider's full surface is in [API surface](wiki/reference/api-surface.md).
 
 | | |
 |---|---|
-| Coordinates | `io.github.mcbelial`, version `0.2.0` |
+| Group | `io.github.mcbelial` |
 | Language | Java 25 |
 | Build | Gradle 9.5.0, multi-project, wrapper committed |
 | Modules | `api`, `tools`, `common`, `bukkit`, `platforms:engine` |

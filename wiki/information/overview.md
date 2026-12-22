@@ -3,8 +3,8 @@
 `mcachievement` is an achievement system for Minecraft servers running **SpigotMC**,
 **PaperMC** or **Folia**. One jar serves all three.
 
-At `0.2.0` achievements are defined in `config.yml`, progress is saved to SQLite per
-account, and achievements are awarded through the API or the MCAgents tools. What does not
+Achievements are defined in `config.yml`, progress is saved to SQLite per
+account, and they are awarded through the API or the MCAgents tools. What does not
 exist yet is gameplay that awards them on its own, and commands — see
 [What is not built yet](#what-is-not-built-yet).
 
@@ -45,7 +45,7 @@ These are deliberate and are not bugs:
 
 | | |
 |---|---|
-| Coordinates | `io.github.mcbelial`, version `0.2.0` |
+| Group | `io.github.mcbelial` |
 | Language | Java 25 |
 | Build | Gradle 9.5.0, multi-project, wrapper committed |
 | Targets | SpigotMC, PaperMC and Folia on Minecraft 26.3, from one shaded jar |
