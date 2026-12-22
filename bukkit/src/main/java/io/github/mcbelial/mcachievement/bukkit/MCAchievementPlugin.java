@@ -10,7 +10,6 @@ import io.github.mcbelial.mcachievement.bukkit.config.StorageConfig;
 import io.github.mcbelial.mcachievement.bukkit.host.AccountBinding;
 import io.github.mcbelial.mcachievement.bukkit.listener.PlayerQuitListener;
 import io.github.mcbelial.mcachievement.common.AchievementService;
-import io.github.mcbelial.mcachievement.common.AsyncExecutor;
 import io.github.mcbelial.mcachievement.common.account.PlayerAccounts;
 import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
 import io.github.mcbelial.mcachievement.common.registry.CachedAchievementRegistry;
@@ -64,22 +63,17 @@ public final class MCAchievementPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        // Unregister first: a provider handed out after this point would outlive the
-        // executor pool its futures complete on.
+        // Unregister first: a provider handed out after this point would outlive its store.
         if (this.provider != null) {
             getServer().getServicesManager().unregister(MCAchievementProvider.class, this.provider);
             this.provider = null;
         }
         if (this.store != null) {
-            // Queued behind every pending write; not awaited, for the reason below.
+            // Queued behind every pending write, and not awaited: onDisable runs on a game
+            // thread, which must never block.
             this.store.close();
             this.store = null;
         }
-
-        // The shared pool is process-wide, so this shuts down every pending flush. Awaiting
-        // them is deliberately not attempted: onDisable is called on a game thread and
-        // blocking it is the one thing this plugin must never do.
-        AsyncExecutor.shutdown();
         getLogger().info("MCAchievement is disabled.");
     }
 

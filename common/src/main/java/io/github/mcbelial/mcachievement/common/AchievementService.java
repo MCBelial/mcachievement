@@ -20,7 +20,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 /**
- * The implementation of {@link MCAchievementProvider} that the engine hands to consumers.
+ * The implementation of {@link MCAchievementProvider} that the plugin hands to consumers.
  *
  * <p>RAM-first throughout. {@link #award} updates the cache before it touches storage, so
  * a player sees an unlock on the next read even though the write is still in flight;
@@ -70,15 +70,6 @@ public final class AchievementService implements MCAchievementProvider {
     public CompletableFuture<Account> accountOf(final UUID playerUuid) {
         Objects.requireNonNull(playerUuid, "playerUuid must not be null");
         return this.accounts.of(playerUuid);
-    }
-
-    /**
-     * Names the account type players resolve to: {@code player}.
-     *
-     * @return the account type
-     */
-    public String accountType() {
-        return this.accounts.type();
     }
 
     @Override
@@ -184,8 +175,7 @@ public final class AchievementService implements MCAchievementProvider {
     /**
      * Flushes an account's cached records to storage.
      *
-     * <p>Called at logout and on the periodic flush. Returns a future so the caller can
-     * await durability at shutdown without blocking a game thread.
+     * <p>Called at logout.
      *
      * @param account the account to flush
      * @return a future completing when the write is durable

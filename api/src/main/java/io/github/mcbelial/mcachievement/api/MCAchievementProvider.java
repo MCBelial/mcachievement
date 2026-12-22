@@ -15,7 +15,7 @@ import java.util.concurrent.CompletableFuture;
  * The entry point third-party plugins use to read and award achievements.
  *
  * <p><strong>This module contains no code that acts on its own.</strong> It is contracts
- * only — interfaces, records, an enum, and an abstract class. Nothing here loads, listens,
+ * only: interfaces, records and an enum. Nothing here loads, listens,
  * schedules, or holds mutable state, so importing it can never start anything as a side
  * effect. A consumer obtains an instance from the plugin's own service registration; this
  * file defines the shape of that instance and nothing more.
@@ -24,8 +24,7 @@ import java.util.concurrent.CompletableFuture;
  * {@link CompletableFuture}.</strong> Reads that are served entirely from the RAM cache
  * complete immediately, and a caller may use {@link CompletableFuture#join()} on those
  * without risking a stall — but the contract does not guarantee a future is already
- * complete, so a caller on a game thread must compose rather than wait. See
- * {@code .agents/rules/async-and-threading.md}.
+ * complete, so a caller on a game thread must compose rather than wait.
  *
  * <p><strong>Progress belongs to an {@link Account}</strong> — an {@code account_type}
  * plus an {@code account_uuid}, the key MCEconomy uses for wallets. A player's account is

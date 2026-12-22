@@ -6,20 +6,23 @@ import io.github.mcbelial.mcachievement.common.storage.SqlAchievementStore;
 
 import java.nio.file.Path;
 import java.sql.DriverManager;
+import java.util.Arrays;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.stream.Collectors;
 
 /**
  * The one way into the storage layer, deliberately placed outside the
  * {@code common.storage} package.
  *
  * <p>Which backend a server uses is a deployment decision, and the modules that boot the
- * plugin — the engine, and any future add-on — are platform modules. If they could name a
- * backend directly, the storage layer would stop being an internal detail: a platform
- * module could hold a connection open, choose the backend for a server it does not own, or
- * reach past {@link AchievementStore} into a backend's own types, and none of that would
- * show up as a dependency change. Selecting through this factory keeps them depending on
- * the contract alone, which is what the architecture boundary test checks for.
+ * plugin are server modules. If they could name a backend directly, the storage layer would
+ * stop being an internal detail: a server module could hold a connection open, choose the
+ * backend for a server it does not own, or reach past {@link AchievementStore} into a
+ * backend's own types, and none of that would show up as a dependency change. Selecting
+ * through this factory keeps them depending on the contract alone, which is what the
+ * architecture boundary test checks for.
  *
  * <p>Backends are added here as they are chosen, not speculatively: {@link Backend#SQLITE}
  * for a real server, {@link Backend#MEMORY} for tests and throwaway servers.
@@ -36,10 +39,8 @@ public final class AchievementStorage {
     public enum Backend {
 
         /**
-         * Progress held in RAM for the life of the server and lost on restart.
-         *
-         * <p>The default until a durable backend is chosen. Correct for a development
-         * server and for a test; not something to point a live server at.
+         * Progress held in RAM for the life of the server and lost on restart. For a
+         * development server and for tests.
          */
         MEMORY,
 
@@ -56,21 +57,6 @@ public final class AchievementStorage {
 
     /** The SQLite JDBC driver class. */
     private static final String SQLITE_DRIVER = "org.sqlite.JDBC";
-
-    /**
-     * Opens a backend that needs no file, which is {@link Backend#MEMORY}.
-     *
-     * @param backend which backend to open
-     * @return the store, ready to use
-     * @throws IllegalArgumentException if the backend needs a file
-     */
-    public static AchievementStore open(final Backend backend) {
-        Objects.requireNonNull(backend, "backend must not be null");
-        if (backend != Backend.MEMORY) {
-            throw new IllegalArgumentException(backend.name().toLowerCase() + " storage needs a database file");
-        }
-        return new InMemoryAchievementStore();
-    }
 
     /**
      * Opens a backend.
@@ -126,21 +112,12 @@ public final class AchievementStorage {
     public static Backend parse(final String name) {
         Objects.requireNonNull(name, "name must not be null");
 
-        for (final Backend candidate : Backend.values()) {
-            if (candidate.name().equalsIgnoreCase(name)) {
-                return candidate;
-            }
+        try {
+            return Backend.valueOf(name.toUpperCase(Locale.ROOT));
+        } catch (final IllegalArgumentException unknown) {
+            throw new IllegalArgumentException("unknown storage backend '" + name + "'; expected one of: "
+                    + Arrays.stream(Backend.values()).map(backend -> backend.name().toLowerCase(Locale.ROOT))
+                            .collect(Collectors.joining(", ")));
         }
-
-        final StringBuilder legal = new StringBuilder();
-        for (final Backend candidate : Backend.values()) {
-            if (legal.length() > 0) {
-                legal.append(", ");
-            }
-            legal.append(candidate.name().toLowerCase());
-        }
-
-        throw new IllegalArgumentException(
-                "unknown storage backend '" + name + "'; expected one of: " + legal);
     }
 }

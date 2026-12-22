@@ -89,13 +89,6 @@ record Achievement(
 )
 ```
 
-| Member | Notes |
-|---|---|
-| `GLOBAL_ID` | The constant `"global"`. An achievement with this id applies to every player. |
-| `isGlobal()` | Whether the id is `GLOBAL_ID`. |
-| `withPoints(int)` | Returns a copy; returns **this** when the value is unchanged. Rejects negatives. |
-| `derivedId()` | A stable `UUID` from the id — `UUID.nameUUIDFromBytes("mcachievement:" + id)`. Useful for per-achievement data in a consumer's own storage. |
-
 The compact constructor rejects a null or blank `id`, a null `category` or any of the three
 key fields, and negative `points`.
 
@@ -114,7 +107,6 @@ record AchievementProgress(
 |---|---|
 | `locked(account, id)` | Factory for tier `0` with no unlock time. |
 | `isUnlocked()` | Whether `unlockedAt` is present. |
-| `advanced(Instant)` | One tier higher. |
 | `unlockedAt(int tier, Instant)` | Sets the tier, keeping the **first** unlock time if one is already set — re-awarding does not move it. |
 
 `unlockedAt` is never null; use `Optional.empty()`.
@@ -138,19 +130,18 @@ config written against a newer build degrades to "no category" instead of failin
 ## `AchievementRegistry`
 
 ```java
-CompletableFuture<List<Achievement>> load();
 List<Achievement> all();
 Optional<Achievement> find(String achievementId);
 List<Achievement> byCategory(AchievementCategory category);
 int scoreOf(Iterable<String> unlockedAchievementIds);
 ```
 
-`all`, `find`, `byCategory`, and `scoreOf` read the already-loaded in-memory registry and do
-not touch storage. `load()` is idempotent — concurrent callers share one load.
+Every read is answered from memory and never touches storage. Definitions come from
+`config.yml` when the plugin enables, and `all()` keeps their order.
 
 ## `AchievementStore`
 
-An abstract class, and **not** part of the consumer API. It is the extension point for a
+An interface, and **not** part of the consumer API. It is the extension point for a
 storage backend, and platform code reaches it only through
 `io.github.mcbelial.mcachievement.common.AchievementStorage`. See
 [Architecture](../information/architecture.md#the-storage-boundary).

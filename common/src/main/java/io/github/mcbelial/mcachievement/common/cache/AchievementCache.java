@@ -71,40 +71,6 @@ public final class AchievementCache {
     }
 
     /**
-     * Returns an account's progress, mapping each record through a function.
-     *
-     * <p>For a caller that wants one field out of every record. Mapping is applied to the
-     * snapshot, so it cannot observe a half-updated account.
-     *
-     * @param account the account to look up
-     * @param mapper   applied to each record
-     * @param <T>      the mapped type
-     * @return a future completing with an immutable list
-     */
-    public <T> CompletableFuture<List<T>> map(
-            final Account account,
-            final Function<AchievementProgress, T> mapper) {
-
-        return get(account).thenApply(records -> records.stream().map(mapper).toList());
-    }
-
-    /**
-     * Replaces an account's cached records, RAM-first.
-     *
-     * <p>Callers update the cache before flushing so the player sees their change
-     * immediately; the storage write is a separate, asynchronous step. A failure there
-     * costs durability, not correctness of what the player was just shown.
-     *
-     * @param account the account whose records changed
-     * @param records  the new records
-     */
-    public void put(final Account account, final List<AchievementProgress> records) {
-        this.entries.put(
-                Objects.requireNonNull(account, "account must not be null"),
-                List.copyOf(records));
-    }
-
-    /**
      * Applies a change to an account's cached records, RAM-first.
      *
      * <p>Computed inside {@link ConcurrentHashMap#compute} so a concurrent write to the
@@ -149,22 +115,5 @@ public final class AchievementCache {
     public void invalidate(final Account account) {
         this.entries.remove(account);
         this.loading.remove(account);
-    }
-
-    /**
-     * Returns how many accounts are currently cached.
-     *
-     * @return the cache size
-     */
-    public int size() {
-        return this.entries.size();
-    }
-
-    /**
-     * Empties the cache, for example at shutdown.
-     */
-    public void clear() {
-        this.entries.clear();
-        this.loading.clear();
     }
 }

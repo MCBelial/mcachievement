@@ -33,3 +33,9 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - `ArchitectureBoundaryTest` finds its sources by walking `bukkit` and `platforms` instead of listing module folders, so a new module cannot be missed.
 - `io.github.mcengine.build-logic` 0.3.0 comes from the Gradle Plugin Portal and supplies what the module build files configured before. Only `common` and `tools` still have one.
 - `./gradlew build` passes, and the engine jar holds the same resources and classes as before apart from what is listed here.
+
+### Task 2: refactor/single-responsibility
+
+- Code without a caller is gone: `AsyncExecutor`, whose pool nothing used, the asynchronous load of `AchievementRegistry`, `AchievementStore#loadAll`, and unused members of `Achievement`, `AchievementProgress` and `AchievementCache`.
+- `AchievementStore` is an interface: the checks it carried repeated the ones `AchievementProgress` makes.
+- `AchievementServiceTest` covers awards and scores, which had no test.

@@ -63,16 +63,6 @@ public record AchievementProgress(
     }
 
     /**
-     * Returns a copy advanced to the next tier, marking it unlocked if it was locked.
-     *
-     * @param when the moment of completion
-     * @return the advanced progress
-     */
-    public AchievementProgress advanced(final Instant when) {
-        return this.unlockedAt(this.tier + 1, when);
-    }
-
-    /**
      * Validates this record's invariants.
      *
      * @throws NullPointerException     if a reference field is {@code null}

@@ -5,29 +5,19 @@ import io.github.mcbelial.mcachievement.api.model.AchievementCategory;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Reads the set of achievement definitions known to the server.
  *
- * <p>Definitions are loaded once and then served from memory, so the reads that matter
- * are synchronous. The one asynchronous method is {@link #load()}, which a caller issues
- * once during startup rather than per query.
+ * <p>Definitions are read from the configuration once and served from memory, so every
+ * read is synchronous.
  */
 public interface AchievementRegistry {
 
     /**
-     * Loads every definition into memory. Safe to call more than once; the second and
-     * later calls complete immediately with what is already loaded.
-     *
-     * @return a future completing when the registry is populated
-     */
-    CompletableFuture<List<Achievement>> load();
-
-    /**
      * Returns every loaded definition.
      *
-     * @return an immutable snapshot, empty before {@link #load()} completes
+     * @return an immutable snapshot, in configuration order
      */
     List<Achievement> all();
 

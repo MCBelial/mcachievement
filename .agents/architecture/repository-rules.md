@@ -28,8 +28,8 @@ Module graph and scoping: [[gradle-multi-project|Gradle Multi-Project Rules]]. T
 
 ## Module rules
 
-* **`api` holds only contracts.** Interface, record, enum and abstract class types. It
-  contains no code that runs, schedules or loads. Every operation returns a
+* **`api` holds only contracts.** Interface, record and enum types. It contains no code
+  that runs, schedules or loads. Every operation that can reach storage returns a
   `CompletableFuture`.
 * **`common` is pure Java.** It may use `api`; it may not import a Bukkit, Paper or Folia
   type. It caches in RAM so a downstream module never reads the database for data already
