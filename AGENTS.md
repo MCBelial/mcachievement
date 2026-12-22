@@ -40,6 +40,7 @@ updated: 2026-12-22
 
 ## External Integrations
 
+- MCLibs (required) provides the account key and the shared `accounts` table: [Decision 0007](.agents/decisions/0007-shared-code-from-mclibs.md).
 - MCAgents (optional) receives the `tools` module through reflection; MCMultiverse and MCRealm share the `accounts` table and are soft dependencies: [Repository Rules](.agents/architecture/repository-rules.md), [Decision 0005](.agents/decisions/0005-player-accounts-in-shared-accounts-table.md).
 - MCEngine shared workflows and the `io.github.mcengine.build-logic` Gradle plugin: [Gradle Multi-Project Rules](.agents/gradle/gradle-multi-project.md), [Release Workflows](.agents/ci/release-workflows.md).
 

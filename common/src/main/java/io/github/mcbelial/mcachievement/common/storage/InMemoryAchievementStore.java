@@ -1,8 +1,8 @@
 package io.github.mcbelial.mcachievement.common.storage;
 
-import io.github.mcbelial.mcachievement.api.model.Account;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
+import io.github.mcengine.mclibs.api.account.Account;
 
 import java.util.List;
 import java.util.Map;

@@ -1,8 +1,9 @@
 package io.github.mcbelial.mcachievement.common.storage;
 
-import io.github.mcbelial.mcachievement.api.model.Account;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
+import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.common.sql.SharedAccounts;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -168,11 +169,7 @@ public final class SqlAchievementStore implements AchievementStore {
         final String uuid = account.uuid().toString();
         if (!records.isEmpty()) {
             // The progress table references the shared accounts table.
-            try (PreparedStatement ensure = connection.prepareStatement(ProgressSchema.ENSURE_ACCOUNT)) {
-                ensure.setString(1, account.type());
-                ensure.setString(2, uuid);
-                ensure.executeUpdate();
-            }
+            SharedAccounts.SQLITE.ensure(connection, account);
         }
         try (PreparedStatement delete = connection.prepareStatement(ProgressSchema.DELETE)) {
             delete.setString(1, account.type());

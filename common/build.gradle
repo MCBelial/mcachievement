@@ -1,8 +1,10 @@
 import org.gradle.api.tasks.PathSensitivity
 
-// Pure Java. The server downloads the SQLite driver from plugin.yml's libraries.
+// Pure Java. MCLibs provides the shared code, and the server downloads the SQLite driver
+// from plugin.yml's libraries.
 dependencies {
     compileOnly project(':api')
+    compileOnly 'io.github.mcengine:plugin-libs-common:0.1.0'
 
     testImplementation 'org.xerial:sqlite-jdbc:3.53.0.0'
 }

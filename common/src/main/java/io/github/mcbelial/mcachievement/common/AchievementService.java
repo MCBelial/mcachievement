@@ -2,12 +2,12 @@ package io.github.mcbelial.mcachievement.common;
 
 import io.github.mcbelial.mcachievement.api.MCAchievementProvider;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
-import io.github.mcbelial.mcachievement.api.model.Account;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.api.registry.AchievementRegistry;
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
 import io.github.mcbelial.mcachievement.common.account.PlayerAccounts;
 import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
+import io.github.mcengine.mclibs.api.account.Account;
 
 import java.time.Clock;
 import java.util.ArrayList;

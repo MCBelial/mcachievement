@@ -7,7 +7,7 @@
 | JDK | Any JDK that can run Gradle. The **Java 25 toolchain is provisioned automatically** by the Foojay resolver — no JDK 25 install needed. |
 | Gradle | **Do not install it.** Use the committed wrapper. |
 | Network | Needed on the first build, to fetch dependencies and the toolchain. |
-| `GITHUB_ACTOR`, `GITHUB_TOKEN` | Needed only to publish. |
+| `GITHUB_ACTOR`, `GITHUB_TOKEN` | The MCLibs libraries come from GitHub Packages. Any GitHub token with `read:packages` works for building; publishing needs `write:packages`. |
 
 The wrapper is pinned to **Gradle 9.5.0**. Configuration cache, parallelism, and the build
 cache are all enabled in `gradle.properties`.

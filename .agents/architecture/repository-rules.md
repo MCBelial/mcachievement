@@ -31,6 +31,9 @@ Module graph and scoping: [[gradle-multi-project|Gradle Multi-Project Rules]]. T
 * **`api` holds only contracts.** Interface, record and enum types. It contains no code
   that runs, schedules or loads. Every operation that can reach storage returns a
   `CompletableFuture`.
+* **Shared code comes from MCLibs.** The account key, the `accounts` table, the agent contract
+  and any scheduler a feature needs. It is a hard dependency, never shaded, and never copied
+  here: [[0007-shared-code-from-mclibs]].
 * **`common` is pure Java.** It may use `api`; it may not import a Bukkit, Paper or Folia
   type. It caches in RAM so a downstream module never reads the database for data already
   held, and it uses concurrent structures because Folia is multi-threaded.

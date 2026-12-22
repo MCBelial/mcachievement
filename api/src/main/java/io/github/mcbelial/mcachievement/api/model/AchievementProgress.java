@@ -1,5 +1,7 @@
 package io.github.mcbelial.mcachievement.api.model;
 
+import io.github.mcengine.mclibs.api.account.Account;
+
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;

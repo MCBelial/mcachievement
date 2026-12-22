@@ -33,10 +33,9 @@ with MCMultiverse, MCRealm and every other plugin keyed by `account_type` + `acc
 CREATE TABLE IF NOT EXISTS accounts (account_type TEXT NOT NULL, account_uuid TEXT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (account_type, account_uuid));
 ```
 
-The statement is `common/src/main/resources/schema/accounts/sqlite.sql`, byte-identical to
-the copy in every plugin that shares the table, and `SharedAccountsChecksumTest` pins its
-SHA-256. Whichever plugin starts first creates it; `plugin.yml` soft depends on MCMultiverse
-and MCRealm so that, when installed, they start first. MCAchievement never creates
+MCLibs holds the statement, so every plugin creates the same table, and whichever starts first
+creates it. `plugin.yml` soft depends on MCMultiverse and MCRealm so that, when installed, they
+start first. MCAchievement never creates
 `account_property`, which belongs to MCMultiverse and MCRealm.
 
 The progress table:

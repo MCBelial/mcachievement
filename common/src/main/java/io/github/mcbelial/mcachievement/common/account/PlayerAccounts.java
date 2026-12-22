@@ -1,7 +1,7 @@
 package io.github.mcbelial.mcachievement.common.account;
 
-import io.github.mcbelial.mcachievement.api.model.Account;
-import io.github.mcbelial.mcachievement.api.model.AccountTypes;
+import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;

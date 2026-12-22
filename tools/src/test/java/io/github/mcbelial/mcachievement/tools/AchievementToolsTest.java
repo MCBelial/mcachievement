@@ -1,9 +1,9 @@
 package io.github.mcbelial.mcachievement.tools;
 
-import io.github.mcbelial.mcachievement.api.model.Account;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementCategory;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
+import io.github.mcengine.mclibs.api.account.Account;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;

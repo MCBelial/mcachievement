@@ -39,3 +39,4 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - Code without a caller is gone: `AsyncExecutor`, whose pool nothing used, the asynchronous load of `AchievementRegistry`, `AchievementStore#loadAll`, and unused members of `Achievement`, `AchievementProgress` and `AchievementCache`.
 - `AchievementStore` is an interface: the checks it carried repeated the ones `AchievementProgress` makes.
 - `AchievementServiceTest` covers awards and scores, which had no test.
+- MCLibs supplies `Account`, `AccountTypes` and the `accounts` statement, which was byte-identical to the one deleted here: [[0007-shared-code-from-mclibs]].

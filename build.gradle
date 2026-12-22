@@ -6,6 +6,7 @@ plugins {
 
 mcengineBuild {
     pluginName = 'MCAchievement'
+    packageRepositories = ['MCEngine/plugin-libs']
     // The AI tools are a library too, beside api, common and bukkit.
     publishedModules.add('tools')
 }
