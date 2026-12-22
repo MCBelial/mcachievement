@@ -10,7 +10,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.UnaryOperator;
 
 /**
  * The RAM cache in front of a {@link AchievementStore}.
@@ -55,40 +56,77 @@ public final class AchievementCache {
             return CompletableFuture.completedFuture(cached);
         }
 
-        // computeIfAbsent is atomic per key, so two concurrent misses for the same account
-        // share one load rather than both hitting storage. The value published is the
-        // future, never the loaded list — a partially-built list would be visible.
-        return this.loading.computeIfAbsent(
-                account,
-                id -> this.store.loadProgress(id)
-                        .thenApply(records -> List.copyOf(records))
-                        .whenComplete((records, failure) -> {
-                            this.loading.remove(id);
-                            if (failure == null) {
-                                this.entries.put(id, records);
-                            }
-                        }));
+        // Two misses for one account share one load. What is published is the future, never
+        // the loaded list, and it is published before the load starts: a store may answer at
+        // once, on this thread.
+        final CompletableFuture<List<AchievementProgress>> load = new CompletableFuture<>();
+        final CompletableFuture<List<AchievementProgress>> running = this.loading.putIfAbsent(account, load);
+        if (running != null) {
+            return running;
+        }
+        this.store.loadProgress(account).whenComplete((records, failure) -> {
+            if (failure != null) {
+                this.loading.remove(account, load);
+                load.completeExceptionally(failure);
+                return;
+            }
+            final List<AchievementProgress> loaded = List.copyOf(records);
+            // Whatever is cached by now is newer than what was read.
+            final List<AchievementProgress> newer = this.entries.putIfAbsent(account, loaded);
+            this.loading.remove(account, load);
+            load.complete(newer == null ? loaded : newer);
+        });
+        return load;
     }
 
     /**
-     * Applies a change to an account's cached records, RAM-first.
+     * Changes an account's records, in the cache first and then in the store.
      *
-     * <p>Computed inside {@link ConcurrentHashMap#compute} so a concurrent write to the
-     * same player cannot be lost — the update is applied to whatever is there at commit
-     * time, not to a copy read before it.
+     * <p>The change is decided, applied and handed to the store as one step per account, so
+     * two changes at the same moment see each other and are saved in the order they were made.
+     * A failed save costs durability, not correctness of what the player was just shown.
      *
-     * @param account the account whose records changed
-     * @param updater  applied to the current snapshot
-     * @return the new snapshot
+     * @param account the account to change
+     * @param change  gets the current snapshot; returns the new one, or the same instance to
+     *                change nothing
+     * @return a future completing with whether anything changed, once it is saved
      */
-    public List<AchievementProgress> update(
+    public CompletableFuture<Boolean> update(
             final Account account,
-            final Function<List<AchievementProgress>, List<AchievementProgress>> updater) {
+            final UnaryOperator<List<AchievementProgress>> change) {
 
-        return this.entries.compute(account, (id, current) -> {
-            final List<AchievementProgress> base = current == null ? List.of() : current;
-            return List.copyOf(updater.apply(base));
+        return get(account).thenCompose(ignored -> {
+            final AtomicReference<CompletableFuture<Boolean>> saved = new AtomicReference<>();
+            this.entries.computeIfPresent(account, (id, current) -> {
+                final List<AchievementProgress> updated = change.apply(current);
+                if (updated == current) {
+                    saved.set(CompletableFuture.completedFuture(false));
+                    return current;
+                }
+                final List<AchievementProgress> snapshot = List.copyOf(updated);
+                saved.set(this.store.saveProgress(id, snapshot).thenApply(done -> true));
+                return snapshot;
+            });
+            // Null when the account left the cache since the load: load it again, because
+            // changing an empty list would erase what is stored.
+            return saved.get() == null ? update(account, change) : saved.get();
         });
+    }
+
+    /**
+     * Saves an account's cached records again, so a save that failed gets another try.
+     *
+     * @param account the account to save
+     * @return a future completing when the write is durable, at once when nothing is cached
+     */
+    public CompletableFuture<Void> flush(final Account account) {
+        final AtomicReference<CompletableFuture<Void>> saved =
+                new AtomicReference<>(CompletableFuture.completedFuture(null));
+        this.entries.computeIfPresent(account, (id, current) -> {
+            saved.set(this.store.saveProgress(id, current));
+            return current;
+        });
+        return saved.get();
     }
 
     /**

@@ -2,6 +2,7 @@ package io.github.mcbelial.mcachievement.common;
 
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementCategory;
+import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
 import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
 import io.github.mcbelial.mcachievement.common.registry.CachedAchievementRegistry;
@@ -13,10 +14,15 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -41,7 +47,7 @@ class AchievementServiceTest {
     private static AchievementService service(final AchievementStore store) {
         return new AchievementService(
                 new CachedAchievementRegistry(List.of(achievement("explorer", 10), achievement("first_steps", 5))),
-                new AchievementCache(store), store, Clock.fixed(NOW, ZoneOffset.UTC));
+                new AchievementCache(store), Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
@@ -74,5 +80,78 @@ class AchievementServiceTest {
         service.forget(this.player);
 
         assertTrue(service.progressOf(this.player, "explorer").join().orElseThrow().isUnlocked());
+    }
+
+    @Test
+    void memoryStorageLoadsAndAwards() {
+        final AchievementService service = service(
+                AchievementStorage.open(AchievementStorage.Backend.MEMORY, this.folder.resolve("unused.db")));
+
+        assertTrue(service.progressOf(this.player).join().isEmpty());
+        assertTrue(service.award(this.player, "explorer").join().isPresent());
+        assertEquals(Set.of("explorer"), service.unlockedOf(this.player).join());
+    }
+
+    @Test
+    void onlyOneOfTwoAwardsAtTheSameTimeSucceeds() {
+        final HeldStore store = new HeldStore();
+        final AchievementService service = service(store);
+
+        final var first = service.award(this.player, "explorer");
+        final var second = service.award(this.player, "explorer");
+        store.finishLoad(List.of());
+
+        assertEquals(1, Stream.of(first, second).filter(award -> award.join().isPresent()).count());
+        assertEquals(1, store.saves.size());
+    }
+
+    @Test
+    void anAwardKeepsEarlierProgressWhenThePlayerLeavesMeanwhile() {
+        final HeldStore store = new HeldStore();
+        final AchievementService service = service(store);
+        final List<AchievementProgress> saved =
+                List.of(AchievementProgress.locked(this.player, "first_steps").unlockedAt(1, NOW));
+
+        // Registered on both sides of the award, so one runs between the load and the award
+        // whichever order the load runs its callbacks in.
+        service.progressOf(this.player).thenRun(() -> service.forget(this.player));
+        final var award = service.award(this.player, "explorer");
+        service.progressOf(this.player).thenRun(() -> service.forget(this.player));
+        store.finishLoad(saved);
+        store.finishLoad(saved);
+
+        assertTrue(award.join().isPresent());
+        assertEquals(2, store.saves.getLast().size());
+    }
+
+    /** A store whose loads end when the test says so. */
+    private static final class HeldStore implements AchievementStore {
+
+        private final Deque<CompletableFuture<List<AchievementProgress>>> loads = new ArrayDeque<>();
+        private final List<List<AchievementProgress>> saves = new ArrayList<>();
+
+        void finishLoad(final List<AchievementProgress> records) {
+            if (!this.loads.isEmpty()) {
+                this.loads.remove().complete(records);
+            }
+        }
+
+        @Override
+        public CompletableFuture<List<AchievementProgress>> loadProgress(final Account account) {
+            final CompletableFuture<List<AchievementProgress>> load = new CompletableFuture<>();
+            this.loads.add(load);
+            return load;
+        }
+
+        @Override
+        public CompletableFuture<Void> saveProgress(final Account account, final List<AchievementProgress> records) {
+            this.saves.add(records);
+            return CompletableFuture.completedFuture(null);
+        }
+
+        @Override
+        public CompletableFuture<Void> close() {
+            return CompletableFuture.completedFuture(null);
+        }
     }
 }
