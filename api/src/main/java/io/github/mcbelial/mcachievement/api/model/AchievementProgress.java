@@ -1,5 +1,7 @@
 package io.github.mcbelial.mcachievement.api.model;
 
+import io.github.mcengine.mclibs.api.account.Account;
+
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
@@ -60,16 +62,6 @@ public record AchievementProgress(
                 this.achievementId,
                 unlockedTier,
                 Optional.of(this.unlockedAt.orElse(Objects.requireNonNull(when, "when must not be null"))));
-    }
-
-    /**
-     * Returns a copy advanced to the next tier, marking it unlocked if it was locked.
-     *
-     * @param when the moment of completion
-     * @return the advanced progress
-     */
-    public AchievementProgress advanced(final Instant when) {
-        return this.unlockedAt(this.tier + 1, when);
     }
 
     /**

@@ -30,8 +30,10 @@ The full documentation is in [`wiki/`](wiki/).
 ./gradlew build
 ```
 
+Set `GITHUB_ACTOR` and `GITHUB_TOKEN` first: the MCLibs libraries come from GitHub Packages.
 The artifact is `platforms/engine/build/libs/MCAchievement-<version>.jar`. Copy it into a
-SpigotMC, PaperMC or Folia server's `plugins/` directory. Full instructions in
+SpigotMC, PaperMC or Folia server's `plugins/` directory, next to
+[MCLibs](https://github.com/MCEngine/plugin-libs) 0.1.0 or newer. Full instructions in
 [Running the plugin](wiki/guides/running-the-plugin.md).
 
 ## Using it from another plugin

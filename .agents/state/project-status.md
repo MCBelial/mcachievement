@@ -32,7 +32,8 @@ updated: 2026-12-22
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[gradle-multi-project]].
 - Server APIs 26.3, set by the convention plugin: `spigot-api` for `bukkit`, `folia-api` for `platforms/engine`.
 - Runtime library in `plugin.yml`: `sqlite-jdbc 3.53.0.0`. Tests: JUnit `6.1.2`, set by the convention plugin.
-- Tests exist in `common` and `tools` only.
+- Tests exist in `common`, `tools` and `platforms/engine`.
+- Shared code from MCLibs `0.1.0` (`compileOnly`, `depend`): see [[0007-shared-code-from-mclibs]].
 
 ## Last Change
 

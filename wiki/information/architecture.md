@@ -18,15 +18,19 @@ build file holds only the dependencies it adds; a module that adds none has no b
 | Module | Depends on | Server API | What it holds |
 |---|---|---|---|
 | `:api` | nothing | none | Contracts only: `MCAchievementProvider`, the `Achievement` / `AchievementProgress` records, the `AchievementCategory` enum, `AchievementRegistry`, `AchievementStore`. Nothing in it runs, schedules, or loads. |
-| `:common` | `api` (`compileOnly`) | none | The RAM-first async data layer: `AchievementCache`, `CachedAchievementRegistry`, `AchievementService`, `AsyncExecutor`, and the storage implementations. |
-| `:tools` | `api` (`compileOnly`) | none | The MCAgents tools and `MCAgentsToolAdapter`, which proxies MCAgents' `AITool` by reflection. See [AI tools](../reference/ai-tools.md). |
-| `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.3 | The plugin on every server: `MCAchievementPlugin`, the config readers, the quit listener and the MCAgents bridge. |
+| `:common` | `api` (`compileOnly`) | none | The RAM-first async data layer: `AchievementCache`, `CachedAchievementRegistry`, `AchievementService`, and the storage implementations. |
+| `:tools` | `api` (`compileOnly`) | none | The AI tools, each an MCLibs `AgentTool`. See [AI tools](../reference/ai-tools.md). |
+| `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.3 | The plugin on every server: `MCAchievementPlugin`, the config readers, the quit listener and what the AI tools need from the server. |
 | `:platforms:engine` | the other four, bundled | none | `plugin.yml`, `config.yml` and the released jar. No code. |
 
 `:api`, `:common`, `:bukkit` and `:tools` publish to GitHub Packages as `mcachievement-api`,
 `mcachievement-common`, `mcachievement-bukkit` and `mcachievement-tools`. `bukkit` is the one re-exposer: it
 declares `:api` and `:common` under `api` scoping, so a consumer of `bukkit` receives both
 transitively.
+
+[MCLibs](https://github.com/MCEngine/plugin-libs) is a hard dependency of the plugin: the account
+key, the shared `accounts` table and the agent contract come from it. The modules compile
+against its libraries and never bundle them.
 
 ## One entry point
 
@@ -66,18 +70,16 @@ the forbidden pattern is widened until obeying it is impossible.
 
 ## The data layer
 
-Three classes, each solving a specific problem:
+Three classes, each solving a specific problem. The SQLite store runs every statement on one
+daemon thread of its own:
 
 * **`AchievementCache`** publishes the **in-flight future**, not the value. N concurrent
   readers of a cold key produce one load, not N.
-* **`CachedAchievementRegistry`** guards its load with a compare-and-set, so the same
-  property holds across threads. Folia runs regions in parallel, which is why every shared
-  structure in `common` is concurrent.
+* **`CachedAchievementRegistry`** holds the definitions read from `config.yml` and never changes
+  after enable, so any thread may read it.
 * **`AchievementService`** is the `MCAchievementProvider` implementation. It updates the
   cache **before** it touches storage, so a player sees an unlock on the next read while the
   write is still in flight; the returned future completes when the write is durable.
-
-`AsyncExecutor` owns the one shared daemon pool.
 
 ## The universal jar
 

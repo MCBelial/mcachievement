@@ -1,7 +1,10 @@
 package io.github.mcbelial.mcachievement.tools;
 
-import io.github.mcbelial.mcachievement.api.model.Account;
-import io.github.mcbelial.mcachievement.api.model.AccountTypes;
+import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
 
 import java.util.List;
 import java.util.Map;
@@ -16,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
  * itself, or an online player holding {@link AchievementTools#AWARD_PERMISSION} (default
  * op). A player target is resolved to their player account.
  */
-public final class AwardAchievementTool implements PluginTool {
+public final class AwardAchievementTool implements AgentTool {
 
     static final String ACHIEVEMENT = "achievement_id";
     static final String PLAYER = "player";
@@ -81,29 +84,27 @@ public final class AwardAchievementTool implements PluginTool {
             return done("Error: Awarding achievements needs the " + AchievementTools.AWARD_PERMISSION
                     + " permission.");
         }
-        String id = text(arguments, ACHIEVEMENT);
+        String id = ToolArguments.text(arguments, ACHIEVEMENT);
         if (id.isEmpty()) {
             return done("Error: Give the achievement_id to award.");
         }
         if (this.port.definitions().stream().noneMatch(achievement -> achievement.id().equals(id))) {
             return done("Error: Unknown achievement '" + id + "'. Use achievement_list for the ids.");
         }
-        CompletableFuture<Account> target;
+        Account account;
         try {
-            target = target(arguments);
+            account = target(arguments);
         } catch (IllegalArgumentException invalid) {
             return done("Error: " + invalid.getMessage());
         }
-        return target.thenCompose(account -> this.port.award(account, id).thenApply(result -> result
-                        .map(record -> "Awarded '" + id + "' to " + account + ".")
-                        .orElse(account + " has already unlocked '" + id + "'.")))
+        return this.port.award(account, id)
+                .thenApply(result -> result.isPresent()
+                        ? "Awarded '" + id + "' to " + account + "."
+                        : account + " has already unlocked '" + id + "'.")
                 .exceptionally(failure -> "Error: Could not award the achievement right now. Try again later.");
     }
 
     private boolean allowed(ToolCaller caller) {
-        if (caller == null) {
-            return false;
-        }
         if (caller.isServer()) {
             return true;
         }
@@ -112,15 +113,14 @@ public final class AwardAchievementTool implements PluginTool {
                 && this.port.hasPermission(player.get(), AchievementTools.AWARD_PERMISSION);
     }
 
-    private CompletableFuture<Account> target(Map<String, Object> arguments) {
-        String name = text(arguments, PLAYER);
+    private Account target(Map<String, Object> arguments) {
+        String name = ToolArguments.text(arguments, PLAYER);
         if (!name.isEmpty()) {
-            UUID player = this.port.onlinePlayer(name)
+            return this.port.onlinePlayer(name).map(Account::player)
                     .orElseThrow(() -> new IllegalArgumentException("No player named '" + name + "' is online."));
-            return this.port.accountOf(player);
         }
-        String type = text(arguments, ACCOUNT_TYPE);
-        String uuid = text(arguments, ACCOUNT_UUID);
+        String type = ToolArguments.text(arguments, ACCOUNT_TYPE);
+        String uuid = ToolArguments.text(arguments, ACCOUNT_UUID);
         if (type.isEmpty() || uuid.isEmpty()) {
             throw new IllegalArgumentException("Give either player, or account_type and account_uuid.");
         }
@@ -128,15 +128,10 @@ public final class AwardAchievementTool implements PluginTool {
             throw new IllegalArgumentException("account_type must be lower-case snake_case, such as player.");
         }
         try {
-            return CompletableFuture.completedFuture(new Account(type, UUID.fromString(uuid)));
+            return new Account(type, UUID.fromString(uuid));
         } catch (IllegalArgumentException notAUuid) {
             throw new IllegalArgumentException("account_uuid is not a UUID.");
         }
-    }
-
-    private static String text(Map<String, Object> arguments, String key) {
-        Object value = arguments == null ? null : arguments.get(key);
-        return value == null ? "" : String.valueOf(value).trim();
     }
 
     private static CompletableFuture<String> done(String text) {

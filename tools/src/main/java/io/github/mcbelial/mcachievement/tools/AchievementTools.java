@@ -1,5 +1,7 @@
 package io.github.mcbelial.mcachievement.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+
 import java.util.List;
 
 /**
@@ -27,7 +29,7 @@ public final class AchievementTools {
      * @param port the view the tools work through
      * @return the tools, in a stable order
      */
-    public static List<PluginTool> create(AchievementToolPort port) {
+    public static List<AgentTool> create(AchievementToolPort port) {
         return List.of(new ListAchievementsTool(port), new MyProgressTool(port), new AwardAchievementTool(port));
     }
 }

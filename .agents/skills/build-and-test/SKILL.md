@@ -17,6 +17,7 @@ Compile all modules, run the tests and produce the universal `MCAchievement-{ver
 
 ## Prerequisites
 
+- The `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables (`read:packages`), for the MCLibs libraries. See [[gradle-multi-project]].
 - Use `./gradlew` only, never a system `gradle`. Details for humans: `wiki/guides/building.md`.
 
 ## Steps

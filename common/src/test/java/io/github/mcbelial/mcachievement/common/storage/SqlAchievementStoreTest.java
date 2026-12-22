@@ -1,9 +1,8 @@
 package io.github.mcbelial.mcachievement.common.storage;
 
-import io.github.mcbelial.mcachievement.api.model.Account;
-import io.github.mcbelial.mcachievement.api.model.AccountTypes;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.common.AchievementStorage;
+import io.github.mcengine.mclibs.api.account.Account;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -37,7 +36,7 @@ class SqlAchievementStoreTest {
         final var store = AchievementStorage.open(AchievementStorage.Backend.SQLITE, this.folder.resolve("test.db"));
         final UUID uuid = UUID.randomUUID();
         final Account player = Account.player(uuid);
-        final Account clan = new Account(AccountTypes.CLAN, uuid);
+        final Account clan = new Account("clan", uuid);
         final Instant when = Instant.ofEpochMilli(1_700_000_000_000L);
 
         store.open().join();

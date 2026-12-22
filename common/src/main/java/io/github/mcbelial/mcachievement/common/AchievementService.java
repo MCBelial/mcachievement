@@ -2,12 +2,11 @@ package io.github.mcbelial.mcachievement.common;
 
 import io.github.mcbelial.mcachievement.api.MCAchievementProvider;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
-import io.github.mcbelial.mcachievement.api.model.Account;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.api.registry.AchievementRegistry;
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
-import io.github.mcbelial.mcachievement.common.account.PlayerAccounts;
 import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
+import io.github.mcengine.mclibs.api.account.Account;
 
 import java.time.Clock;
 import java.util.ArrayList;
@@ -20,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 /**
- * The implementation of {@link MCAchievementProvider} that the engine hands to consumers.
+ * The implementation of {@link MCAchievementProvider} that the plugin hands to consumers.
  *
  * <p>RAM-first throughout. {@link #award} updates the cache before it touches storage, so
  * a player sees an unlock on the next read even though the write is still in flight;
@@ -36,7 +35,6 @@ public final class AchievementService implements MCAchievementProvider {
     private final AchievementCache cache;
     private final AchievementStore store;
     private final Clock clock;
-    private final PlayerAccounts accounts;
 
     /**
      * Creates a service.
@@ -45,20 +43,17 @@ public final class AchievementService implements MCAchievementProvider {
      * @param cache    the RAM cache
      * @param store    the backend used for flushes
      * @param clock    supplies unlock timestamps, injected so tests are deterministic
-     * @param accounts resolves the account a player's progress belongs to
      */
     public AchievementService(
             final AchievementRegistry registry,
             final AchievementCache cache,
             final AchievementStore store,
-            final Clock clock,
-            final PlayerAccounts accounts) {
+            final Clock clock) {
 
         this.registry = Objects.requireNonNull(registry, "registry must not be null");
         this.cache = Objects.requireNonNull(cache, "cache must not be null");
         this.store = Objects.requireNonNull(store, "store must not be null");
         this.clock = Objects.requireNonNull(clock, "clock must not be null");
-        this.accounts = Objects.requireNonNull(accounts, "accounts must not be null");
     }
 
     @Override
@@ -68,17 +63,7 @@ public final class AchievementService implements MCAchievementProvider {
 
     @Override
     public CompletableFuture<Account> accountOf(final UUID playerUuid) {
-        Objects.requireNonNull(playerUuid, "playerUuid must not be null");
-        return this.accounts.of(playerUuid);
-    }
-
-    /**
-     * Names the account type players resolve to: {@code player}.
-     *
-     * @return the account type
-     */
-    public String accountType() {
-        return this.accounts.type();
+        return CompletableFuture.completedFuture(Account.player(playerUuid));
     }
 
     @Override
@@ -184,8 +169,7 @@ public final class AchievementService implements MCAchievementProvider {
     /**
      * Flushes an account's cached records to storage.
      *
-     * <p>Called at logout and on the periodic flush. Returns a future so the caller can
-     * await durability at shutdown without blocking a game thread.
+     * <p>Called at logout.
      *
      * @param account the account to flush
      * @return a future completing when the write is durable

@@ -1,10 +1,10 @@
 package io.github.mcbelial.mcachievement.bukkit.bridge;
 
-import io.github.mcbelial.mcachievement.api.model.Account;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.common.AchievementService;
 import io.github.mcbelial.mcachievement.tools.AchievementToolPort;
+import io.github.mcengine.mclibs.api.account.Account;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
@@ -54,11 +54,6 @@ public final class BukkitAchievementToolPort implements AchievementToolPort {
     public boolean hasPermission(UUID playerUuid, String permission) {
         Player player = this.plugin.getServer().getPlayer(playerUuid);
         return player != null && player.hasPermission(permission);
-    }
-
-    @Override
-    public CompletableFuture<Account> accountOf(UUID playerUuid) {
-        return this.service.accountOf(playerUuid);
     }
 
     @Override

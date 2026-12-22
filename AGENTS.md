@@ -18,7 +18,7 @@ updated: 2026-12-22
 - Java 25 toolchain, Gradle wrapper, the `io.github.mcengine.build-logic` convention plugin, which also shades the engine jar.
 - Server API 26.3: `spigot-api` for `bukkit`.
 - SQLite storage through `sqlite-jdbc`, loaded by the server from `plugin.yml`.
-- JUnit tests in `common` and `tools`.
+- JUnit tests in `common`, `tools` and `platforms/engine`.
 
 ## Repository Map
 
@@ -27,7 +27,7 @@ updated: 2026-12-22
 | `api/` | Contracts only. |
 | `common/` | Pure-Java service, cache and storage. |
 | `tools/` | MCAgents AI tools, pure Java. |
-| `bukkit/` | The plugin on every server: entry point, config, listener, MCAgents bridge. |
+| `bukkit/` | The plugin on every server: entry point, config, listener, what the AI tools need. |
 | `platforms/engine/` | `plugin.yml`, `config.yml` and the released jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/`, `README.md` | Human documentation and release changelogs. |
@@ -40,7 +40,8 @@ updated: 2026-12-22
 
 ## External Integrations
 
-- MCAgents (optional) receives the `tools` module through reflection; MCMultiverse and MCRealm share the `accounts` table and are soft dependencies: [Repository Rules](.agents/architecture/repository-rules.md), [Decision 0005](.agents/decisions/0005-player-accounts-in-shared-accounts-table.md).
+- MCLibs (required) provides the account key, the shared `accounts` table and the agent contract: [Decision 0007](.agents/decisions/0007-shared-code-from-mclibs.md).
+- MCAgents (optional) receives the `tools` module through the MCLibs `AgentService`; MCMultiverse and MCRealm share the `accounts` table and are soft dependencies: [Repository Rules](.agents/architecture/repository-rules.md), [Decision 0005](.agents/decisions/0005-player-accounts-in-shared-accounts-table.md).
 - MCEngine shared workflows and the `io.github.mcengine.build-logic` Gradle plugin: [Gradle Multi-Project Rules](.agents/gradle/gradle-multi-project.md), [Release Workflows](.agents/ci/release-workflows.md).
 
 ## Documentation

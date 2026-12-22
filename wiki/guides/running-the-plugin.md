@@ -8,7 +8,9 @@
    platforms/engine/build/libs/MCAchievement-<version>.jar
    ```
 
-2. Drop that one file into your server's `plugins/` directory.
+2. Drop that one file into your server's `plugins/` directory, next to
+   [MCLibs](https://github.com/MCEngine/plugin-libs) 0.1.0 or newer. MCAchievement does not load
+   without it.
 
 3. Start the server once. It writes `plugins/MCAchievement/config.yml` and stays off,
    because a fresh config ships `enable: false`:
@@ -18,8 +20,7 @@
    ```
 
    Set up `database` in that file (see [Accounts and storage](../information/accounts-and-storage.md)),
-   set `enable: true`, and restart. A server upgrading from 0.3.0 or earlier has no `enable`
-   key in its config and keeps running as before.
+   set `enable: true`, and restart. A config without an `enable` key counts as off.
 
 4. On success the log contains:
 
@@ -44,6 +45,7 @@ directory, replacing the previous MCAchievement jar.
 
 | Symptom | Cause |
 |---|---|
+| `UnknownDependencyException: MCLibs` | MCLibs is not installed. |
 | `Plugin is set to 'enable: false' in config.yml.` | The flag is off, as a fresh install ships it. Set up `database`, set `enable: true`, and restart. |
 | `Could not start the achievement service; disabling.` | The service failed to assemble. The stack trace above it is the real error; the plugin disables itself rather than running half-initialised. |
 | `MCAchievement is not enabled; there is no provider` | You called `provider()` after `onDisable`, or before `onEnable` finished. Third-party plugins should ask the `ServicesManager` instead. |

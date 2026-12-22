@@ -1,8 +1,8 @@
 package io.github.mcbelial.mcachievement.tools;
 
-import io.github.mcbelial.mcachievement.api.model.Account;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
+import io.github.mcengine.mclibs.api.account.Account;
 
 import java.util.List;
 import java.util.Optional;
@@ -40,12 +40,6 @@ public interface AchievementToolPort {
      * @return {@code true} when the player holds it
      */
     boolean hasPermission(UUID playerUuid, String permission);
-
-    /**
-     * @param playerUuid the player
-     * @return the account their progress belongs to right now
-     */
-    CompletableFuture<Account> accountOf(UUID playerUuid);
 
     /**
      * @return every loaded definition, in configuration order

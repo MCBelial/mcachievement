@@ -1,9 +1,9 @@
 package io.github.mcbelial.mcachievement.common.storage;
 
-import io.github.mcbelial.mcachievement.api.model.Account;
-import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
+import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.common.sql.SharedAccounts;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -18,7 +18,6 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * A durable backend over any JDBC source, keyed by account.
@@ -41,13 +40,14 @@ import java.util.concurrent.atomic.AtomicReference;
  * One thread means writes are applied in the order they were asked for and a file database
  * such as SQLite never sees two writers at once.
  */
-public final class SqlAchievementStore extends AchievementStore {
+public final class SqlAchievementStore implements AchievementStore {
 
     private static final int BATCH_SIZE = 500;
 
     private final ConnectionSource connectionSource;
     private final ExecutorService executor;
-    private final AtomicReference<CompletableFuture<Void>> ready = new AtomicReference<>();
+    /** The table preparation, started by the first call; null until then. */
+    private CompletableFuture<Void> ready;
 
     /**
      * Supplies a connection for one operation. Implemented by the caller, which is where
@@ -88,35 +88,17 @@ public final class SqlAchievementStore extends AchievementStore {
      * @return a future completing when the table is ready
      */
     @Override
-    public CompletableFuture<Void> open() {
-        final CompletableFuture<Void> existing = this.ready.get();
-        if (existing != null) {
-            return existing;
+    public synchronized CompletableFuture<Void> open() {
+        if (this.ready == null) {
+            this.ready = CompletableFuture.runAsync(() -> {
+                try (Connection connection = this.connectionSource.open()) {
+                    ProgressSchema.prepare(connection);
+                } catch (final SQLException exception) {
+                    throw new StorageException("Failed to prepare the progress table", exception);
+                }
+            }, this.executor);
         }
-        final CompletableFuture<Void> created = new CompletableFuture<>();
-        if (!this.ready.compareAndSet(null, created)) {
-            return this.ready.get();
-        }
-        CompletableFuture.runAsync(() -> {
-            try (Connection connection = this.connectionSource.open()) {
-                ProgressSchema.prepare(connection);
-            } catch (final SQLException exception) {
-                throw new StorageException("Failed to prepare the progress table", exception);
-            }
-        }, this.executor).whenComplete((ignored, failure) -> {
-            if (failure != null) {
-                created.completeExceptionally(failure);
-            } else {
-                created.complete(null);
-            }
-        });
-        return created;
-    }
-
-    @Override
-    public CompletableFuture<List<Achievement>> loadAll() {
-        // Definitions are configuration, not player data, and are deliberately not stored.
-        return CompletableFuture.completedFuture(List.of());
+        return this.ready;
     }
 
     @Override
@@ -187,11 +169,7 @@ public final class SqlAchievementStore extends AchievementStore {
         final String uuid = account.uuid().toString();
         if (!records.isEmpty()) {
             // The progress table references the shared accounts table.
-            try (PreparedStatement ensure = connection.prepareStatement(ProgressSchema.ENSURE_ACCOUNT)) {
-                ensure.setString(1, account.type());
-                ensure.setString(2, uuid);
-                ensure.executeUpdate();
-            }
+            SharedAccounts.SQLITE.ensure(connection, account);
         }
         try (PreparedStatement delete = connection.prepareStatement(ProgressSchema.DELETE)) {
             delete.setString(1, account.type());
@@ -204,8 +182,8 @@ public final class SqlAchievementStore extends AchievementStore {
             for (final AchievementProgress record : records) {
                 insert.setString(1, account.type());
                 insert.setString(2, uuid);
-                insert.setString(3, requireId(record.achievementId()));
-                insert.setInt(4, requireTier(record.tier()));
+                insert.setString(3, record.achievementId());
+                insert.setInt(4, record.tier());
                 if (record.unlockedAt().isPresent()) {
                     insert.setLong(5, record.unlockedAt().get().toEpochMilli());
                 } else {

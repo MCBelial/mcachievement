@@ -1,9 +1,10 @@
 package io.github.mcbelial.mcachievement.tools;
 
-import io.github.mcbelial.mcachievement.api.model.Account;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementCategory;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
+import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -20,23 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The tools against an in-memory port, and the proxy against a stand-in for MCAgents'
- * {@code AITool} interface and {@code AIAccount} record.
+ * The tools against an in-memory port.
  */
 class AchievementToolsTest {
-
-    /** Same shape as {@code io.github.mcpaimon.mcagents.tools.AITool}. */
-    public interface FakeAITool {
-        String getName();
-        String getDescription();
-        String getParametersJsonSchema();
-        List<String> getCategories();
-        CompletableFuture<String> execute(Map<String, Object> arguments, FakeAccount account);
-    }
-
-    /** Same accessors as MCAgents' {@code AIAccount}. */
-    public record FakeAccount(String accountType, String accountUuid) {
-    }
 
     private static final UUID OP = UUID.randomUUID();
     private static final UUID PLAYER = UUID.randomUUID();
@@ -55,11 +42,6 @@ class AchievementToolsTest {
         }
 
         @Override public boolean hasPermission(UUID uuid, String permission) { return OP.equals(uuid); }
-
-        @Override
-        public CompletableFuture<Account> accountOf(UUID uuid) {
-            return CompletableFuture.completedFuture(Account.player(uuid));
-        }
 
         @Override
         public List<Achievement> definitions() {
@@ -86,26 +68,20 @@ class AchievementToolsTest {
         }
     }
 
-    private static FakeAITool proxy(PluginTool tool) {
-        return (FakeAITool) MCAgentsToolAdapter.createProxy(FakeAITool.class, tool);
-    }
-
     @Test
-    void theProxyRunsTheToolWithTheCallerItReadsOffTheAccount() {
+    void progressListsTheCallersOwnAchievementsAndScore() {
         StubPort port = new StubPort();
-        FakeAITool ai = proxy(new MyProgressTool(port));
-        assertEquals("achievement_get_my_progress", ai.getName());
-        assertEquals(List.of(AchievementTools.CATEGORY), ai.getCategories());
         port.unlocked.add("explorer");
 
-        String answer = ai.execute(Map.of(), new FakeAccount("player", PLAYER.toString())).join();
+        String answer = new MyProgressTool(port).execute(Map.of(), ToolCaller.player(PLAYER)).join();
+
         assertTrue(answer.startsWith("You unlocked:"), answer);
         assertTrue(answer.contains("Total score: 10."), answer);
     }
 
     @Test
     void theListNamesVisibleAchievementsAndOnlyCountsHiddenOnes() {
-        String answer = new ListAchievementsTool(new StubPort()).execute(Map.of(), null).join();
+        String answer = new ListAchievementsTool(new StubPort()).execute(Map.of(), ToolCaller.SERVER).join();
         assertTrue(answer.contains("explorer"), answer);
         assertFalse(answer.contains("secret"), answer);
         assertTrue(answer.contains("1 hidden achievement."), answer);

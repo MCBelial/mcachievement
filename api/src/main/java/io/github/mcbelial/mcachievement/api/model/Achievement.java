@@ -1,8 +1,6 @@
 package io.github.mcbelial.mcachievement.api.model;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Objects;
-import java.util.UUID;
 
 /**
  * An immutable definition of one achievement.
@@ -29,46 +27,6 @@ public record Achievement(
         int points,
         boolean hidden
 ) {
-
-    /** The identifier given to an achievement that is not tied to a single player. */
-    public static final String GLOBAL_ID = "global";
-
-    /**
-     * Creates a copy of this achievement with a different point value.
-     *
-     * @param newPoints the replacement score, never negative
-     * @return a new achievement, or this one unchanged when the score already matches
-     */
-    public Achievement withPoints(final int newPoints) {
-        if (newPoints < 0) {
-            throw new IllegalArgumentException("points must not be negative: " + newPoints);
-        }
-        return newPoints == this.points ? this : new Achievement(
-                this.id, this.category, this.nameKey, this.descriptionKey,
-                this.iconKey, newPoints, this.hidden);
-    }
-
-    /**
-     * Returns whether this achievement is tied to a specific player.
-     *
-     * @return {@code true} when it is not the global definition
-     */
-    public boolean isGlobal() {
-        return GLOBAL_ID.equals(this.id);
-    }
-
-    /**
-     * Derives a deterministic UUID from this achievement's identifier.
-     *
-     * <p>Useful as a storage key that must be stable across restarts without a database
-     * round trip. The namespace is a fixed project constant, so the result is stable for
-     * every server running this plugin.
-     *
-     * @return the derived identifier
-     */
-    public UUID derivedId() {
-        return UUID.nameUUIDFromBytes(("mcachievement:" + this.id).getBytes(StandardCharsets.UTF_8));
-    }
 
     /**
      * Validates this achievement's invariants.

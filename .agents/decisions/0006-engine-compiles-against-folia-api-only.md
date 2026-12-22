@@ -4,9 +4,10 @@ description: platforms/engine compiles against folia-api alone because the three
 tags:
   - agents/decision
 date: 2026-11-08
-status: accepted
+status: superseded
 related:
   - "[[gradle-multi-project]]"
+  - "[[0007-shared-code-from-mclibs]]"
 ---
 
 # 0006 Compile the Engine Against the Folia API Only
