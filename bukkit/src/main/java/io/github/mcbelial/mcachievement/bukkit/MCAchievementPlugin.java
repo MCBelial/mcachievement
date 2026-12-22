@@ -9,8 +9,6 @@ import io.github.mcbelial.mcachievement.bukkit.config.AchievementsConfig;
 import io.github.mcbelial.mcachievement.bukkit.config.StorageConfig;
 import io.github.mcbelial.mcachievement.bukkit.host.AccountBinding;
 import io.github.mcbelial.mcachievement.bukkit.listener.PlayerQuitListener;
-import io.github.mcbelial.mcachievement.bukkit.scheduler.PlatformScheduler;
-import io.github.mcbelial.mcachievement.bukkit.scheduler.Schedulers;
 import io.github.mcbelial.mcachievement.common.AchievementService;
 import io.github.mcbelial.mcachievement.common.AsyncExecutor;
 import io.github.mcbelial.mcachievement.common.account.PlayerAccounts;
@@ -24,32 +22,19 @@ import java.util.List;
 import java.util.logging.Level;
 
 /**
- * The plugin lifecycle every MCAchievement entry point shares.
- *
- * <p>The SpigotMC, PaperMC and Folia plugins and the universal engine differ only in the
- * {@link PlatformScheduler} they install, so that is the one thing a subclass supplies.
- * The scheduler is installed first, before anything else runs, so the rest of the plugin
- * schedules through {@link Schedulers} and never knows which one it got.
+ * MCAchievement's entry point on SpigotMC, PaperMC and Folia.
  *
  * <p>The provider is published through Bukkit's {@code ServicesManager}, which is how a
  * third-party plugin obtains it: it asks for {@link MCAchievementProvider} rather than
  * constructing anything, and so is unaffected by this class's internals.
  */
-public abstract class AbstractMCAchievementPlugin extends JavaPlugin {
+public final class MCAchievementPlugin extends JavaPlugin {
 
     private AchievementService provider;
     private AchievementStore store;
 
-    /**
-     * Builds the scheduler for the server this plugin is running on.
-     *
-     * @return the scheduler to install
-     */
-    protected abstract PlatformScheduler createScheduler();
-
     @Override
     public void onEnable() {
-        Schedulers.set(createScheduler());
         saveDefaultConfig();
 
         // A fresh install ships 'enable: false' so the owner sets up storage first. A

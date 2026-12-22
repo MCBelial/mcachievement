@@ -25,3 +25,9 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 | 4 | Release 0.6.0 | `release/0.6.0` | version, changelog, human docs |
 
 ## Progress
+
+### Task 1: build/convention-plugin
+
+- The scheduler layer is gone: `PlatformScheduler`, `PlatformTask`, `Schedulers` and the three implementations. Nothing scheduled anything. A feature that needs a scheduler uses the one in MCLibs.
+- `platforms/spigotmc`, `platforms/papermc` and `platforms/foliamc` are gone. Only the engine jar was ever released. `MCAchievementPlugin` in `bukkit` is the entry point on every server, and `platforms/engine` holds only resources.
+- `ArchitectureBoundaryTest` finds its sources by walking `bukkit` and `platforms` instead of listing module folders, so a new module cannot be missed.

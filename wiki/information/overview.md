@@ -1,9 +1,7 @@
 # Overview
 
-`mcachievement` is an achievement system for Minecraft servers running **PaperMC** or
-**Folia**. One jar serves both: the plugin identifies the server it is running on at enable
-time and installs the matching scheduler, so a server owner never has to choose or install
-a second build.
+`mcachievement` is an achievement system for Minecraft servers running **SpigotMC**,
+**PaperMC** or **Folia**. One jar serves all three.
 
 At `0.2.0` achievements are defined in `config.yml`, progress is saved to SQLite per
 account, and achievements are awarded through the API or the MCAgents tools. What does not

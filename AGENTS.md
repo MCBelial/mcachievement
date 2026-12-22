@@ -3,7 +3,7 @@ name: Agent Entry File
 description: Entry point for AI agents working in mcachievement. Summarizes the repository and links to detailed docs, skills, current state, and history.
 tags:
   - agents/entry
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Agent Entry File
@@ -27,9 +27,8 @@ updated: 2026-12-05
 | `api/` | Contracts only. |
 | `common/` | Pure-Java service, cache and storage. |
 | `tools/` | MCAgents AI tools, pure Java. |
-| `bukkit/` | Shared plugin code and the scheduler abstraction. |
-| `platforms/{spigotmc,papermc,foliamc}/` | Thin platform entry points. |
-| `platforms/engine/` | Shades everything into the released jar. |
+| `bukkit/` | The plugin on every server: entry point, config, listener, MCAgents bridge. |
+| `platforms/engine/` | `plugin.yml`, `config.yml` and the released jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/`, `README.md` | Human documentation and release changelogs. |
 
@@ -37,7 +36,7 @@ updated: 2026-12-05
 
 - Module contents, verification and version carriers: [Repository Rules](.agents/architecture/repository-rules.md).
 - Module scoping, publishing and shading: [Gradle Multi-Project Rules](.agents/gradle/gradle-multi-project.md).
-- Never block the game thread; schedule through `PlatformScheduler`: [Async and Threading](.agents/concurrency/async-and-threading.md).
+- Never block the game thread: [Async and Threading](.agents/concurrency/async-and-threading.md).
 
 ## External Integrations
 

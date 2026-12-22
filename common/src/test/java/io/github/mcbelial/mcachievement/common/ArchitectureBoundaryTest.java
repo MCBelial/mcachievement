@@ -4,13 +4,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -19,14 +16,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Guards the storage boundary.
  *
- * <p>The platform modules may reach storage only through
+ * <p>The server modules may reach storage only through
  * {@link AchievementStorage} and the {@code api.storage} contract it returns. Java cannot
  * express "public within this Gradle project", so the boundary is enforced here: this test
- * reads the platform modules' <em>sources</em> and fails the build when one of them names a
+ * reads the server modules' <em>sources</em> and fails the build when one of them names a
  * storage internal.
  *
  * <p>When it fails, the fix is to add whatever the caller needs to
- * {@link AchievementStorage} rather than to relax the rule. A platform module that can
+ * {@link AchievementStorage} rather than to relax the rule. A server module that can
  * construct a backend directly can also hold its connections open, choose the backend for a
  * server it does not own, or reach past the contract into backend-specific types — and none
  * of that would show up as a dependency change.
@@ -34,27 +31,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ArchitectureBoundaryTest {
 
     /**
-     * Source roots that must go through {@link AchievementStorage}, relative to this module.
-     *
-     * <p>One row per platform module. {@link #everyPlatformModuleIsCovered()} exists because
-     * a module missing from this list is not a smaller list — it is a module whose sources
-     * nothing here ever reads, which passes by reading nothing.
+     * Where server code lives, relative to this module: {@code bukkit}, and anything a
+     * module under {@code platforms} may hold.
      */
-    private static final String[] PLATFORM_SOURCE_ROOTS = {
-        "../bukkit/src/main/java",
-        "../platforms/spigotmc/src/main/java",
-        "../platforms/papermc/src/main/java",
-        "../platforms/foliamc/src/main/java",
-        "../platforms/engine/src/main/java"
-    };
+    private static final List<Path> SERVER_SOURCE_ROOTS = List.of(
+        Path.of("../bukkit/src/main/java"), Path.of("../platforms"));
 
     /**
-     * Where the platform modules live, relative to this module.
-     */
-    private static final Path PLATFORM_MODULE_ROOT = Path.of("../platforms");
-
-    /**
-     * Identifiers no platform source may mention: the concrete backends and the package
+     * Identifiers no server source may mention: the concrete backends and the package
      * they live in. The {@code AchievementStorage} facade is the way in and is deliberately
      * not listed.
      */
@@ -63,88 +47,32 @@ class ArchitectureBoundaryTest {
             + "|io\\.github\\.mcbelial\\.mcachievement\\.common\\.storage\\b");
 
     @Test
-    @DisplayName("Platform modules reach storage only through the AchievementStorage facade")
-    void platformModulesDoNotTouchStorageInternals() throws IOException {
+    @DisplayName("Server code reaches storage only through the AchievementStorage facade")
+    void serverCodeDoesNotTouchStorageInternals() throws IOException {
         final List<String> violations = new ArrayList<>();
 
-        for (final String root : PLATFORM_SOURCE_ROOTS) {
-            final Path sourceRoot = Path.of(root);
-            if (!Files.isDirectory(sourceRoot)) {
-                // A declared root that is not there reads nothing, which is indistinguishable
-                // from a clean pass. everyDeclaredRootExists() is what turns that into a
-                // failure, so skipping here keeps the two concerns separate.
-                continue;
-            }
-
-            try (Stream<Path> files = Files.walk(sourceRoot)) {
-                files.filter(path -> path.toString().endsWith(".java")).forEach(path -> {
-                    final List<String> lines;
-                    try {
-                        lines = Files.readAllLines(path);
-                    } catch (final IOException failure) {
-                        throw new UncheckedIOException(failure);
-                    }
-
-                    for (int index = 0; index < lines.size(); index++) {
-                        final String line = lines.get(index);
-                        // A mention inside a comment is documentation, not a dependency.
-                        if (FORBIDDEN.matcher(stripComment(line)).find()) {
-                            violations.add(path + ":" + (index + 1) + "  " + line.trim());
-                        }
-                    }
-                });
+        for (final Path source : serverSources()) {
+            final List<String> lines = Files.readAllLines(source);
+            for (int index = 0; index < lines.size(); index++) {
+                final String line = lines.get(index);
+                // A mention inside a comment is documentation, not a dependency.
+                if (FORBIDDEN.matcher(stripComment(line)).find()) {
+                    violations.add(source + ":" + (index + 1) + "  " + line.trim());
+                }
             }
         }
 
         assertTrue(violations.isEmpty(),
-            "Platform code must go through AchievementStorage instead of naming storage internals:\n"
+            "Server code must go through AchievementStorage instead of naming storage internals:\n"
                 + String.join("\n", violations));
     }
 
     @Test
-    @DisplayName("Every platform module has a row in PLATFORM_SOURCE_ROOTS")
-    void everyPlatformModuleIsCovered() throws IOException {
-        if (!Files.isDirectory(PLATFORM_MODULE_ROOT)) {
-            // The layout changed. That is a separate problem from this rule, and failing on
-            // it here would report a layout problem as a boundary problem.
-            return;
-        }
-
-        final Set<String> declared = new LinkedHashSet<>();
-        for (final String root : PLATFORM_SOURCE_ROOTS) {
-            final String module = root.replaceAll("^\\.\\./platforms/", "").split("/")[0];
-            declared.add(module);
-        }
-
-        final List<String> missing = new ArrayList<>();
-        try (Stream<Path> modules = Files.list(PLATFORM_MODULE_ROOT)) {
-            modules.filter(path -> Files.isRegularFile(path.resolve("build.gradle")))
-                .map(path -> path.getFileName().toString())
-                .filter(module -> !declared.contains(module))
-                .forEach(missing::add);
-        }
-
-        assertTrue(missing.isEmpty(),
-            "Platform modules with a build.gradle but no row in PLATFORM_SOURCE_ROOTS: "
-                + missing + ".\nThis test is not reading their sources, so a boundary violation there"
-                + " would pass unnoticed. Add a row above, and a matching entry to the inputs.files"
-                + " declaration in common/build.gradle.");
-    }
-
-    @Test
-    @DisplayName("Every declared platform source root exists")
-    void everyDeclaredRootExists() {
-        final List<String> absent = new ArrayList<>();
-
-        for (final String root : PLATFORM_SOURCE_ROOTS) {
-            if (!Files.isDirectory(Path.of(root))) {
-                absent.add(root);
-            }
-        }
-
-        assertTrue(absent.isEmpty(),
-            "Declared platform source roots that do not exist: " + absent
-                + ".\nA root that is not there reads no files, which looks exactly like a clean pass.");
+    @DisplayName("The scan reads the server code")
+    void theScanReadsTheServerCode() throws IOException {
+        // Reading no files looks exactly like a clean pass.
+        assertTrue(serverSources().stream().anyMatch(path -> path.toString().contains("bukkit")),
+            "No sources found under " + SERVER_SOURCE_ROOTS);
     }
 
     @Test
@@ -164,6 +92,16 @@ class ArchitectureBoundaryTest {
 
         assertTrue(!FORBIDDEN.matcher("AchievementStorage.open(AchievementStorage.Backend.MEMORY)").find(),
             "Using the facade matches the forbidden pattern, for the same reason.");
+    }
+
+    private static List<Path> serverSources() throws IOException {
+        final List<Path> sources = new ArrayList<>();
+        for (final Path root : SERVER_SOURCE_ROOTS) {
+            try (Stream<Path> files = Files.walk(root)) {
+                files.filter(path -> path.toString().endsWith(".java")).forEach(sources::add);
+            }
+        }
+        return sources;
     }
 
     /**

@@ -14,7 +14,7 @@ source-paths:
   - common/
   - bukkit/
   - platforms/
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Repository Map
@@ -28,7 +28,7 @@ package `io.github.mcbelial.mcachievement`. The facts about the project live onc
 | You need | Read |
 |---|---|
 | What this project is, and its current limits | `wiki/information/overview.md` |
-| The module graph, scheduling, the storage boundary | `wiki/information/architecture.md` |
+| The module graph and the storage boundary | `wiki/information/architecture.md` |
 | Build and test commands, the jar location | `wiki/guides/building.md` |
 | How a release is cut | `wiki/guides/releasing.md` |
 | Running it on a server | `wiki/guides/running-the-plugin.md` |
@@ -42,8 +42,7 @@ package `io.github.mcbelial.mcachievement`. The facts about the project live onc
 | Working on | Read first |
 |---|---|
 | Storage or the cache | `common/.../AchievementService.java`, then `common/.../cache/AchievementCache.java` |
-| Scheduling or platform support | `bukkit/.../scheduler/PlatformScheduler.java`, then the three implementations |
-| The plugin lifecycle | `bukkit/.../AbstractMCAchievementPlugin.java`, then `platforms/engine/.../MCAchievementEnginePlugin.java` |
+| The plugin lifecycle | `bukkit/.../MCAchievementPlugin.java` |
 | Anything a third-party plugin calls | `MCAchievementProvider` in `api/` |
 | The build | `settings.gradle`, then the root `build.gradle` |
 

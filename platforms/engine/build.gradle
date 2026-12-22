@@ -26,12 +26,6 @@ dependencies {
     // re-expose, bundled so the universal jar can register them.
     implementation project(':tools')
 
-    // The three platform modules are bundled so the universal jar carries every
-    // scheduler implementation and can pick the right one at runtime.
-    implementation project(':platforms:spigotmc')
-    implementation project(':platforms:papermc')
-    implementation project(':platforms:foliamc')
-
     // Compile against the Folia API only. Folia is a superset of the Paper and Spigot
     // APIs — it declares their `org.spigotmc:spigot-api` capability — so it provides
     // every Bukkit, Paper, and Folia type the bundled schedulers reference. Declaring
@@ -47,15 +41,6 @@ def ownResourcesDir = sourceSets.main.output.resourcesDir.absolutePath
 
 jar {
     enabled = false
-}
-
-// The platform modules disable their thin jar in favour of a shadowJar written to the
-// same path. Their shadowJars must exist before this module compiles against them and
-// bundles them, so wire the ordering explicitly rather than relying on Gradle's task
-// heuristics.
-['spigotmc', 'papermc', 'foliamc'].each { platform ->
-    tasks.named('compileJava') { dependsOn ":platforms:${platform}:shadowJar" }
-    tasks.named('shadowJar') { dependsOn ":platforms:${platform}:shadowJar" }
 }
 
 shadowJar {

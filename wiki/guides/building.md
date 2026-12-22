@@ -70,19 +70,12 @@ The `artifactId` is qualified with the repository name (`mcachievement-api`,
 `api`. Publishing runs in CI when a release pull request merges — see
 [Releasing](releasing.md).
 
-## Two silent failures worth knowing about
+## A silent failure worth knowing about
 
-Both produce a green build that is lying.
-
-* **The architecture boundary test goes UP-TO-DATE and stops catching violations** if the
-  `inputs.files(...)` declaration is lost from `common/build.gradle`. It reads the platform
-  modules' *sources*, which are not on its compile classpath, so Gradle has no other way to
-  know they changed. Without those inputs the test passes by not running.
-  `--rerun-tasks` masks this too — run the plain command when you are checking it.
-* **A new platform module is picked up by the Gradle `fileTree` glob but not by the test**,
-  which reads an explicit `PLATFORM_SOURCE_ROOTS` array. The test goes stale and passes,
-  having read nothing. `everyPlatformModuleIsCovered` fails on exactly this, and the fix is
-  a row in that array plus a matching entry to the `inputs.files` declaration.
+`ArchitectureBoundaryTest` reads the *sources* of `bukkit` and `platforms`, which are not on
+its class path. Without the `inputs.files(...)` declaration in `common/build.gradle`, Gradle
+considers the test up to date after its first run and it stops catching violations.
+`--rerun-tasks` hides this too, so run the plain command when you check it.
 
 ## Where the traps live
 

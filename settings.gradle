@@ -25,12 +25,9 @@ plugins {
 
 rootProject.name = 'mcachievement'
 
-// api <- common <- bukkit <- {spigotmc, papermc, foliamc} <- engine; tools beside bukkit
+// api <- common <- bukkit <- engine; tools beside bukkit
 include 'api'
 include 'tools'
 include 'common'
 include 'bukkit'
-include 'platforms:spigotmc'
-include 'platforms:papermc'
-include 'platforms:foliamc'
 include 'platforms:engine'
