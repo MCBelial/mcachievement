@@ -9,7 +9,7 @@ updated: 2026-12-22
 # Project Status
 
 > [!abstract] Snapshot
-> mcachievement builds MCAchievement `0.5.0`, an achievement plugin with one universal jar for SpigotMC, PaperMC and Folia. Achievements are defined in `config.yml` and nothing awards them automatically yet.
+> mcachievement builds MCAchievement `0.6.0`, an achievement plugin with one universal jar for SpigotMC, PaperMC and Folia. Achievements are defined in `config.yml` and nothing awards them automatically yet. It needs the MCLibs plugin.
 
 ## Implemented Capabilities
 
@@ -28,7 +28,7 @@ updated: 2026-12-22
 
 ## Versions and Environment
 
-- `project-version=0.5.0` in `gradle.properties`.
+- `project-version=0.6.0` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[gradle-multi-project]].
 - Server APIs 26.3, set by the convention plugin: `spigot-api` for `bukkit`, `folia-api` for `platforms/engine`.
 - Runtime library in `plugin.yml`: `sqlite-jdbc 3.53.0.0`. Tests: JUnit `6.1.2`, set by the convention plugin.

@@ -9,7 +9,7 @@ date: 2026-12-22
 
 # Optimize Plugin
 
-**Status:** in progress
+**Status:** done, merged through release 0.6.0
 
 ## Goal
 
@@ -52,3 +52,9 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - Saves of one account reach the store in the order of the changes, so an older snapshot cannot overwrite a newer one.
 - `AchievementServiceTest` has a test for each of the first three, which failed before.
 - The `config.yml` comment no longer claims that a 0.1.0 table is migrated.
+
+### Task 4: release/0.6.0
+
+- `project-version` is 0.6.0, with `wiki/logs/0/6/0/CHANGELOG.md`.
+- The human docs no longer name a version; they still said 0.2.0.
+- `./gradlew build` passes. Not run on a live server.

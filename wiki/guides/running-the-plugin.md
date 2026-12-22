@@ -68,7 +68,7 @@ The full surface is in [API surface](../reference/api-surface.md).
 
 ## What you can and cannot do with it yet
 
-At `0.2.0` the achievements are the ones listed under `achievements:` in
+The achievements are the ones listed under `achievements:` in
 `plugins/MCAchievement/config.yml`, and progress is saved to `mcachievement.db` beside it —
 see [Accounts and storage](../information/accounts-and-storage.md). No gameplay event awards
 anything yet: achievements are awarded by another plugin through the API, or by an AI agent
