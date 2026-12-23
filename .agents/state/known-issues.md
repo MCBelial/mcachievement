@@ -3,17 +3,10 @@ name: Known Issues
 description: Known bugs, limitations, and technical debt currently present in the repository.
 tags:
   - agents/state
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Known Issues
-
-## No LICENSE file ^no-license
-
-- **Where:** repository root
-- **Symptom:** There is no `LICENSE`. The owner has not supplied a type, holder or year, and none may be invented.
-- **Workaround:** None.
-- **Evidence:** [[2026-10-02-repository-state-log]]
 
 ## Pending writes are not awaited at shutdown ^shutdown-writes
 

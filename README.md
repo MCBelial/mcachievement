@@ -62,3 +62,11 @@ The provider's full surface is in [API surface](wiki/reference/api-surface.md).
 ## Working with agents
 
 Agents working in this repository start from [`AGENTS.md`](AGENTS.md).
+
+## License
+
+MCAchievement is open core. You may use, change and sell it under the
+[MCBelial Open Core License](LICENSE), which is the MIT License with one added condition: if
+you build on it, fork it, distribute it or sell it, say where the original comes from and
+link to <https://github.com/MCBelial/mcachievement>.
+[Read what this means](https://mcengine.github.io/license/).
