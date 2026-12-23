@@ -38,8 +38,6 @@ These are deliberate and are not bugs:
 * **No commands.** Not designed yet.
 * **SQLite and memory storage only.** MySQL, PostgreSQL and the central server are not
   offered.
-* **No `LICENSE`.** A license type, holder, and year are legal statements and are never
-  invented by an agent. The owner has to supply one.
 
 ## Facts
 
