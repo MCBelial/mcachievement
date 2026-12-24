@@ -20,6 +20,7 @@ updated: 2026-12-24
 - MCAgents soft dependency with three tools in category `achievement` (`ListAchievementsTool`, `MyProgressTool`, `AwardAchievementTool`): complete, see [[0004-permission-node-per-tool]]
 - Asynchronous data layer with a RAM cache: complete, see [[async-and-threading]]
 - Publish and Release GitHub workflows: complete, see [[release-workflows]]
+- `/mcachievement version check` and one check after every server start, through `PluginVersions` of MCLibs.
 
 ## Build and Test Health
 
