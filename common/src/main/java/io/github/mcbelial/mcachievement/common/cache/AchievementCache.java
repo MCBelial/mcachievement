@@ -33,6 +33,8 @@ public final class AchievementCache {
 
     private final Map<Account, List<AchievementProgress>> entries = new ConcurrentHashMap<>();
     private final Map<Account, CompletableFuture<List<AchievementProgress>>> loading = new ConcurrentHashMap<>();
+    /** What was handed to the store and is not confirmed yet, by account. */
+    private final Map<Account, List<AchievementProgress>> unsaved = new ConcurrentHashMap<>();
     private final AchievementStore store;
 
     /**
@@ -104,7 +106,7 @@ public final class AchievementCache {
                     return current;
                 }
                 final List<AchievementProgress> snapshot = List.copyOf(updated);
-                saved.set(this.store.saveProgress(id, snapshot).thenApply(done -> true));
+                saved.set(save(id, snapshot).thenApply(done -> true));
                 return snapshot;
             });
             // Null when the account left the cache since the load: load it again, because
@@ -114,19 +116,30 @@ public final class AchievementCache {
     }
 
     /**
-     * Saves an account's cached records again, so a save that failed gets another try.
+     * Saves an account's cached records again when their last save failed or is still running.
+     *
+     * <p>Records the store already has are not written: another server may have changed them
+     * there since, and a save replaces them all.
      *
      * @param account the account to save
-     * @return a future completing when the write is durable, at once when nothing is cached
+     * @return a future completing when the write is durable, at once when nothing is unsaved
      */
     public CompletableFuture<Void> flush(final Account account) {
         final AtomicReference<CompletableFuture<Void>> saved =
                 new AtomicReference<>(CompletableFuture.completedFuture(null));
         this.entries.computeIfPresent(account, (id, current) -> {
-            saved.set(this.store.saveProgress(id, current));
+            if (this.unsaved.containsKey(id)) {
+                saved.set(save(id, current));
+            }
             return current;
         });
         return saved.get();
+    }
+
+    private CompletableFuture<Void> save(final Account account, final List<AchievementProgress> records) {
+        this.unsaved.put(account, records);
+        return this.store.saveProgress(account, records)
+                .thenRun(() -> this.unsaved.remove(account, records));
     }
 
     /**
@@ -147,7 +160,7 @@ public final class AchievementCache {
     }
 
     /**
-     * Saves an account's records, then drops it. It stays cached when the save fails.
+     * Saves an account's unsaved records, then drops it. It stays cached when the save fails.
      *
      * @param account the account to unload
      * @return a future completing when the write is durable

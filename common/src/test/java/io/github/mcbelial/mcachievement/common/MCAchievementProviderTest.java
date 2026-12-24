@@ -129,11 +129,35 @@ class MCAchievementProviderTest {
         assertEquals(2, store.saves.getLast().size());
     }
 
+    @Test
+    void unloadWritesOnlyWhatTheStorageDoesNotHave() {
+        final HeldStore store = new HeldStore();
+        final MCAchievementProvider service = service(store);
+
+        final var award = service.award(this.player, "explorer");
+        store.finishLoad(List.of());
+        award.join();
+        service.unload(this.player).join();
+        // Another server may have saved more by now, so what is stored is not written again.
+        assertEquals(1, store.saves.size());
+
+        store.failSaves = true;
+        final var failed = service.award(this.player, "explorer");
+        store.finishLoad(List.of());
+        assertTrue(failed.isCompletedExceptionally());
+        assertTrue(service.unload(this.player).isCompletedExceptionally());
+        store.failSaves = false;
+        service.unload(this.player).join();
+        assertEquals(4, store.saves.size());
+        assertEquals("explorer", store.saves.getLast().getFirst().achievementId());
+    }
+
     /** A store whose loads end when the test says so. */
     private static final class HeldStore implements AchievementStore {
 
         private final Deque<CompletableFuture<List<AchievementProgress>>> loads = new ArrayDeque<>();
         private final List<List<AchievementProgress>> saves = new ArrayList<>();
+        private boolean failSaves;
 
         void finishLoad(final List<AchievementProgress> records) {
             if (!this.loads.isEmpty()) {
@@ -151,6 +175,9 @@ class MCAchievementProviderTest {
         @Override
         public CompletableFuture<Void> saveProgress(final Account account, final List<AchievementProgress> records) {
             this.saves.add(records);
+            if (this.failSaves) {
+                return CompletableFuture.failedFuture(new IllegalStateException("refused"));
+            }
             return CompletableFuture.completedFuture(null);
         }
 

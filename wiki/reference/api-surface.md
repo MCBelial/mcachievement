@@ -54,7 +54,7 @@ thread stalls everything in that region.
 | `award(account, id)` | **The one method that changes state.** The future completes when the write is durable — but the cache is updated *first*, so a read immediately after sees the unlock while the write is still in flight. |
 | `definition(id)` | Synchronous, reads memory only. |
 | `scoreOf(account)` | Total points across unlocked achievements. |
-| `unload(account)` | Writes the progress again, then drops it from memory. For accounts of your own that go away. |
+| `unload(account)` | Writes what the storage does not have yet, then drops the account from memory. For accounts of your own that go away. |
 
 `award` returns `Optional.empty()` when the achievement id is unknown or already unlocked.
 
