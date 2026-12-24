@@ -38,7 +38,8 @@ public interface AchievementStore {
     CompletableFuture<List<AchievementProgress>> loadProgress(Account account);
 
     /**
-     * Writes progress for one account, replacing what is stored for it.
+     * Writes progress for one account. A store that several servers share keeps the records that
+     * are not named, and keeps an unlock it already has.
      *
      * @param account  the account to write
      * @param progress the records to persist
@@ -47,7 +48,7 @@ public interface AchievementStore {
     CompletableFuture<Void> saveProgress(Account account, List<AchievementProgress> progress);
 
     /**
-     * Releases the backend's resources. Called once at shutdown, off the game thread.
+     * Releases the backend's resources. Called once at shutdown, after the pending writes.
      *
      * @return a future completing when the backend is closed
      */

@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * server of a network shares it.
  *
  * <p>A call that did not work fails its future. A failed read is never answered as an empty
- * list, because the next award would then replace everything the account has.
+ * list, because an award the account already has would then count as new.
  */
 public final class CentralAchievementStore implements AchievementStore {
 
@@ -28,17 +28,16 @@ public final class CentralAchievementStore implements AchievementStore {
     private final CentralHttpClient http;
 
     /**
-     * The last write of each account that is still on its way. A write replaces every record
-     * of its account, so the next one starts only when this one has ended: two requests at
-     * the same time could arrive in the wrong order.
+     * The last write of each account that is still on its way. The next one starts only when it
+     * has ended, so that writes end in the order they were asked for.
      */
     private final Map<Account, CompletableFuture<Void>> writes = new ConcurrentHashMap<>();
 
     /**
      * @param url            the base URL of the central server
-     * @param token          the server's {@code MCCENTRAL_SERVER_API_KEY}
+     * @param token          an issued key of the server, or its master key
      * @param timeoutSeconds how long to wait for a connection and for an answer
-     * @throws IllegalArgumentException if the URL is not an HTTP URL, the token is blank or the
+     * @throws IllegalArgumentException if the URL is not https (http is allowed to this machine), the token is blank or the
      *                                  timeout is not positive
      */
     public CentralAchievementStore(final String url, final String token, final int timeoutSeconds) {

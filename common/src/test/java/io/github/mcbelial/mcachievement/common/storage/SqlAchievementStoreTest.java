@@ -17,6 +17,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -68,6 +70,22 @@ class SqlAchievementStoreTest {
 
         assertEquals(1, accountRows(player));
         assertEquals(0, accountRows(empty), "an empty save references no account");
+    }
+
+    @Test
+    void aFailedStartIsTriedAgain() {
+        final AtomicInteger opened = new AtomicInteger();
+        final SqlAchievementStore store = new SqlAchievementStore(() -> {
+            if (opened.incrementAndGet() == 1) {
+                throw new SQLException("database is locked");
+            }
+            return DriverManager.getConnection(url());
+        });
+
+        assertThrows(CompletionException.class, () -> store.open().join());
+
+        assertTrue(store.loadProgress(Account.player(UUID.randomUUID())).join().isEmpty());
+        store.close().join();
     }
 
     @Test

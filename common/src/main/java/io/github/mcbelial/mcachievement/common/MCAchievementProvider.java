@@ -134,7 +134,7 @@ public final class MCAchievementProvider {
     /**
      * Unlocks one achievement for an account. Memory is updated first, so the next read
      * shows it; the future completes when the storage has it. When the write fails the
-     * future fails, and the unlock stays in memory until {@link #unload(Account)} writes it again.
+     * future fails, and the unlock stays in memory: call this again, or {@link #unload(Account)}, to write it again.
      *
      * @param account       the account
      * @param achievementId the achievement

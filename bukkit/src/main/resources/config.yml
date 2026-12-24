@@ -18,9 +18,12 @@ database:
 # database.type is "central". Every game server on the network points at the
 # same MCEngine/server-axum deployment, version 1.0.0 or newer.
 central_server:
-  # Base URL of the central server (no trailing slash)
+  # Base URL of the central server (no trailing slash). It must use https,
+  # except for a server on this machine.
   url: "https://server.com"
-  # Bearer token matching the central server MCCENTRAL_SERVER_API_KEY value
+  # An issued key of the central server ("mcc_..."), recommended: one per game
+  # server, scoped to what its plugins need. It signs each request and is never
+  # sent. The master key (MCCENTRAL_SERVER_API_KEY) works too.
   token: ""
   # HTTP request timeout in seconds
   timeout_seconds: 10

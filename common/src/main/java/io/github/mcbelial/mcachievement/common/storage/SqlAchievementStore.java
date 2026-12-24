@@ -46,7 +46,7 @@ public final class SqlAchievementStore implements AchievementStore {
 
     private final ConnectionSource connectionSource;
     private final ExecutorService executor;
-    /** The table preparation, started by the first call; null until then. */
+    /** The last table preparation, started by the first call; null until then. */
     private CompletableFuture<Void> ready;
 
     /**
@@ -82,14 +82,15 @@ public final class SqlAchievementStore implements AchievementStore {
     /**
      * Creates the shared accounts table and the progress table if they are absent.
      *
-     * <p>Runs once; a second call returns the same future. Every other operation waits for
-     * it, so a caller that never calls it still gets a prepared table.
+     * <p>Runs once; a second call returns the same future. After a failure, for example a
+     * locked file, the next call tries again. Every other operation waits for it, so a caller
+     * that never calls it still gets a prepared table.
      *
      * @return a future completing when the table is ready
      */
     @Override
     public synchronized CompletableFuture<Void> open() {
-        if (this.ready == null) {
+        if (this.ready == null || this.ready.isCompletedExceptionally()) {
             this.ready = CompletableFuture.runAsync(() -> {
                 try (Connection connection = this.connectionSource.open()) {
                     ProgressSchema.prepare(connection);
