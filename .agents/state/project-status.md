@@ -32,11 +32,11 @@ updated: 2026-12-24
 
 - `project-version=0.7.0` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[gradle-multi-project]].
-- Server APIs 26.3, set by the convention plugin: `spigot-api` for `bukkit`, `folia-api` for `platforms/engine`.
-- Runtime library in `plugin.yml`: `sqlite-jdbc 3.53.0.0`. Tests: JUnit `6.1.2`, set by the convention plugin.
+- Server APIs, set by the convention plugin: `spigot-api` 26.4 for `bukkit`, `folia-api` 26.3 for `platforms/engine`.
+- The SQLite driver comes from MCLibs `0.4.0`. Tests: JUnit `6.1.3`, set by the convention plugin.
 - Tests exist in `common`, `tools` and `platforms/engine`.
-- Shared code from MCLibs `0.1.0` (`compileOnly`, `depend`): see [[0007-shared-code-from-mclibs]].
+- Shared code from MCLibs `0.4.0` (`compileOnly`, `depend`): see [[0007-shared-code-from-mclibs]].
 
 ## Last Change
 
-- [[2026-12-24-central-server|Central Server Storage]]
+- [[2026-12-24-minecraft-26-4|Minecraft 26.4]]

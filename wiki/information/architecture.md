@@ -20,7 +20,7 @@ build file holds only the dependencies it adds; a module that adds none has no b
 | `:api` | nothing | none | Contracts only: the `Achievement` / `AchievementProgress` records, the `AchievementCategory` enum and `AchievementStore`. Nothing in it runs, schedules, or loads. |
 | `:common` | `api` (`compileOnly`) | none | The RAM-first async data layer: `MCAchievementProvider` (the whole API), `AchievementCache`, `CachedAchievementRegistry`, `AchievementAwards`, `UnlockedAchievements`, and the storage implementations. |
 | `:tools` | `api` (`compileOnly`) | none | The AI tools, each an MCLibs `AgentTool`. See [AI tools](../reference/ai-tools.md). |
-| `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.3 | The plugin on every server: `MCAchievementPlugin`, the config readers, the quit listener and what the AI tools need from the server. |
+| `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.4 | The plugin on every server: `MCAchievementPlugin`, the config readers, the quit listener and what the AI tools need from the server. |
 | `:platforms:engine` | the other four, bundled | none | `plugin.yml`, `config.yml` and the released jar. No code. |
 
 `:api`, `:common`, `:bukkit` and `:tools` publish to GitHub Packages as `mcachievement-api`,

@@ -50,9 +50,9 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcbelial:mcachievement-api:0.7.0'
-    compileOnly 'io.github.mcbelial:mcachievement-common:0.7.0'
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.2.0'
+    compileOnly 'io.github.mcbelial:mcachievement-api:0.8.0'
+    compileOnly 'io.github.mcbelial:mcachievement-common:0.8.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.4.0'
 }
 ```
 

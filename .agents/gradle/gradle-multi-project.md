@@ -29,7 +29,7 @@ For what each module *does*, see [[repository-rules|Repository Rules]].
 
 ## The convention plugin owns the shared logic
 
-The root `build.gradle` applies `io.github.mcengine.build-logic` 0.3.0 from the Gradle
+The root `build.gradle` applies `io.github.mcengine.build-logic` 0.4.1 from the Gradle
 Plugin Portal and sets `mcengineBuild.pluginName` and, for the MCLibs libraries,
 `packageRepositories`. The plugin supplies group and version, the
 toolchain, UTF-8, the repositories, the server APIs, JUnit, the jar names, the `plugin.yml`
@@ -71,8 +71,8 @@ expansion, publishing and the shaded engine jar.
 
 * `platforms:engine` bundles the four other modules into `MCAchievement-{version}.jar`, with
   its own `plugin.yml` and `config.yml`. No other module has a file of those names.
-* **No relocations are configured.** Every bundled module is part of this plugin, and database
-  drivers come from the `plugin.yml` `libraries` section instead.
+* **No relocations are configured.** Every bundled module is part of this plugin, and
+  the SQLite driver comes from MCLibs.
 
 ## Adding a module
 

@@ -33,7 +33,7 @@ The full documentation is in [`wiki/`](wiki/).
 Set `GITHUB_ACTOR` and `GITHUB_TOKEN` first: the MCLibs libraries come from GitHub Packages.
 The artifact is `platforms/engine/build/libs/MCAchievement-<version>.jar`. Copy it into a
 SpigotMC, PaperMC or Folia server's `plugins/` directory, next to
-[MCLibs](https://github.com/MCEngine/plugin-libs) 0.1.0 or newer. Full instructions in
+[MCLibs](https://github.com/MCEngine/plugin-libs) 0.4.0 or newer. Full instructions in
 [Running the plugin](wiki/guides/running-the-plugin.md).
 
 ## Using it from another plugin
@@ -59,9 +59,9 @@ Its functions are is in [API surface](wiki/reference/api-surface.md).
 |---|---|
 | Group | `io.github.mcbelial` |
 | Language | Java 25 |
-| Build | Gradle 9.5.0, multi-project, wrapper committed |
+| Build | Gradle 9.9.4, multi-project, wrapper committed |
 | Modules | `api`, `tools`, `common`, `bukkit`, `platforms:engine` |
-| Targets | SpigotMC, PaperMC and Folia on Minecraft 26.3, from one shaded jar |
+| Targets | SpigotMC, PaperMC and Folia on Minecraft 26.3 or 26.4, from one shaded jar |
 | Build logic | [`io.github.mcengine.build-logic`](https://github.com/MCEngine/gradle-plugin) 0.3.0 |
 
 ## Working with agents

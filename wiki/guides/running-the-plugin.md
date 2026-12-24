@@ -9,7 +9,7 @@
    ```
 
 2. Drop that one file into your server's `plugins/` directory, next to
-   [MCLibs](https://github.com/MCEngine/plugin-libs) 0.1.0 or newer. MCAchievement does not load
+   [MCLibs](https://github.com/MCEngine/plugin-libs) 0.4.0 or newer. MCAchievement does not load
    without it.
 
 3. Start the server once. It writes `plugins/MCAchievement/config.yml` and stays off,

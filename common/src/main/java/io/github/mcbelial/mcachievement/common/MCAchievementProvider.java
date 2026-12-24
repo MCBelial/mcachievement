@@ -149,7 +149,8 @@ public final class MCAchievementProvider {
 
     /**
      * Writes the progress of an account the storage does not have yet and then drops the
-     * account from memory, as MCAchievement does when a player quits. A plugin that awards accounts of its own calls it when one goes away.
+     * account from memory, as MCAchievement does when a player quits. A plugin that awards
+     * accounts of its own calls it when one goes away.
      *
      * @param account the account
      * @return a future that completes once the storage has the progress. When it fails,
