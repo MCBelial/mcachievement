@@ -29,3 +29,8 @@ The owner wants one API class per plugin and skills that each stand alone.
 - `MCAchievementProvider` is a class in `common`, see [[0008-one-api-file]].
 - Removed the `api` interface, `AchievementService`, `AchievementRegistry` and `MCAchievementPlugin.provider()`.
 - `registry()` became `definitions()`, `definition(id)` and `definitionsIn(category)`. `flush` and `forget` became `unload`.
+
+### Task 2: docs/agent-skill
+
+- Four user skills under `skills/`, their Java examples compiled against the built `api` and `common` jars.
+- Added `add-provider-function`. The other repository skills now stand alone.

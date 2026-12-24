@@ -4,14 +4,13 @@ description: Steps for adding a database.type backend behind the AchievementStor
 metadata:
   tags: agents/skill area/storage
   related: "async-and-threading repository-rules"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Add a Storage Backend
 
-Rules this task must keep: [[async-and-threading|Async and Threading]]
-(every call returns a `CompletableFuture` and never blocks) and the storage boundary in
-`wiki/information/architecture.md#the-storage-boundary`.
+Rules this task must keep: every call returns a `CompletableFuture` and never blocks a game
+thread, and server code reaches storage only through `AchievementStorage`.
 
 ## When to Use
 
@@ -38,7 +37,7 @@ Rules this task must keep: [[async-and-threading|Async and Threading]]
    in `platforms/engine/src/main/resources/config.yml`.
 6. **Test.** Add a test under
    `common/src/test/java/io/github/mcbelial/mcachievement/common/storage/` that opens the
-   backend through `AchievementStorage`, as `SqlAchievementStoreTest` does.
+   backend through `AchievementStorage`, as `SqlAchievementStoreTest` does. Run `./gradlew build`. `GITHUB_ACTOR` and `GITHUB_TOKEN` (`read:packages`) must be in the environment, because the MCLibs libraries come from GitHub Packages.
 7. **Docs.** Add a row to the `Storage` table in
    `wiki/information/accounts-and-storage.md`.
 

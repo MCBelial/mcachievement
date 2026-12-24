@@ -29,6 +29,7 @@ updated: 2026-12-22
 | `tools/` | MCAgents AI tools, pure Java. |
 | `bukkit/` | The plugin on every server: entry point, config, listener, what the AI tools need. |
 | `platforms/engine/` | `plugin.yml`, `config.yml` and the released jar. |
+| `skills/` | Skills for developers of other plugins, published on the website. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/`, `README.md` | Human documentation and release changelogs. |
 
@@ -55,12 +56,22 @@ updated: 2026-12-22
 
 ## Skills
 
+For changing this repository:
+
+- [Add a Provider Function](.agents/skills/add-provider-function/SKILL.md): new function of the API
 - [Build and Test mcachievement](.agents/skills/build-and-test/SKILL.md): after any code or build change
 - [Add a Gradle Module](.agents/skills/add-gradle-module/SKILL.md): new module in the build
 - [Add a Storage Backend](.agents/skills/add-storage-backend/SKILL.md): new storage backend
 - [Add an AI Tool](.agents/skills/add-ai-tool/SKILL.md): new MCAgents tool
 - [Release a Version](.agents/skills/release-a-version/SKILL.md): cut a `release/{version}` branch
 - [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
+
+For using the plugin from another one (published, public contract only):
+
+- [mcachievement-list-achievements](skills/mcachievement-list-achievements/SKILL.md): read the definitions
+- [mcachievement-read-progress](skills/mcachievement-read-progress/SKILL.md): unlocked and score
+- [mcachievement-award-achievement](skills/mcachievement-award-achievement/SKILL.md): unlock one
+- [mcachievement-unload-account](skills/mcachievement-unload-account/SKILL.md): free an account of your own
 
 ## State and History
 

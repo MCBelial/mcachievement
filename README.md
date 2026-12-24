@@ -49,6 +49,10 @@ final RegisteredServiceProvider<MCAchievementProvider> registration =
 That class is `io.github.mcbelial.mcachievement.common.MCAchievementProvider`, the whole API.
 Its functions are is in [API surface](wiki/reference/api-surface.md).
 
+## Skills
+
+[`skills/`](skills/) holds one skill per job for developers of other plugins: list achievements, read progress, award and unload. An AI agent can follow each with that file alone.
+
 ## Facts
 
 | | |

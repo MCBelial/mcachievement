@@ -4,7 +4,7 @@ description: Build every module, run the tests and check the universal jar.
 metadata:
   tags: agents/skill area/gradle
   related: "gradle-multi-project repository-rules"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Build and Test mcachievement
@@ -17,7 +17,7 @@ Compile all modules, run the tests and produce the universal `MCAchievement-{ver
 
 ## Prerequisites
 
-- The `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables (`read:packages`), for the MCLibs libraries. See [[gradle-multi-project]].
+- The `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables (`read:packages`), for the MCLibs libraries.
 - Use `./gradlew` only, never a system `gradle`. Details for humans: `wiki/guides/building.md`.
 
 ## Steps
