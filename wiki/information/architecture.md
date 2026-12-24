@@ -20,7 +20,7 @@ build file holds only the dependencies it adds; a module that adds none has no b
 | `:api` | nothing | none | Contracts only: the `Achievement` / `AchievementProgress` records, the `AchievementCategory` enum and `AchievementStore`. Nothing in it runs, schedules, or loads. |
 | `:common` | `api` (`compileOnly`) | none | The RAM-first async data layer: `MCAchievementProvider` (the whole API), `AchievementCache`, `CachedAchievementRegistry`, `AchievementAwards`, `UnlockedAchievements`, and the storage implementations. |
 | `:tools` | `api` (`compileOnly`) | none | The AI tools, each an MCLibs `AgentTool`. See [AI tools](../reference/ai-tools.md). |
-| `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.4 | The plugin on every server: `MCAchievementPlugin`, the config readers, the quit listener and what the AI tools need from the server. |
+| `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.4 | The plugin on every server: `MCAchievementLifecycle`, the config readers, the quit listener and what the AI tools need from the server. |
 | `:platforms:engine` | the other four, bundled | none | `plugin.yml`, `config.yml` and the released jar. No code. |
 
 `:api`, `:common`, `:bukkit` and `:tools` publish to GitHub Packages as `mcachievement-api`,
@@ -34,7 +34,7 @@ against its libraries and never bundle them.
 
 ## One entry point
 
-`MCAchievementPlugin` in `bukkit` is the plugin class on SpigotMC, PaperMC and Folia. It uses
+`MCAchievementLifecycle` in `bukkit` is what the plugin class starts on SpigotMC, PaperMC and Folia. It uses
 only the API all three servers share, so nothing has to detect the server. It schedules
 nothing on a server thread: every database call runs on the store's own thread, and the
 result comes back as a future.

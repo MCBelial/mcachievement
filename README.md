@@ -33,7 +33,7 @@ The full documentation is in [`wiki/`](wiki/).
 Set `GITHUB_ACTOR` and `GITHUB_TOKEN` first: the MCLibs libraries come from GitHub Packages.
 The artifact is `platforms/engine/build/libs/MCAchievement-<version>.jar`. Copy it into a
 SpigotMC, PaperMC or Folia server's `plugins/` directory, next to
-[MCLibs](https://github.com/MCEngine/plugin-libs) 0.4.0 or newer. Full instructions in
+[MCLibs](https://github.com/MCEngine/plugin-libs) 0.5.0 or newer. Full instructions in
 [Running the plugin](wiki/guides/running-the-plugin.md).
 
 ## Using it from another plugin

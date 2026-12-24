@@ -36,6 +36,7 @@ updated: 2026-12-24
 ## Key Boundaries
 
 - `MCAchievementProvider` is the whole API and only delegates: [Decision 0008](.agents/decisions/0008-one-api-file.md).
+- `MCAchievementPlugin` holds only what the server calls and hands it to `MCAchievementLifecycle`. Put API in `MCAchievementProvider`, never in the plugin class.
 - Module contents, verification and version carriers: [Repository Rules](.agents/architecture/repository-rules.md).
 - Module scoping, publishing and shading: [Gradle Multi-Project Rules](.agents/gradle/gradle-multi-project.md).
 - Never block the game thread: [Async and Threading](.agents/concurrency/async-and-threading.md).

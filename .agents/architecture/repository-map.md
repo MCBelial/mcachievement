@@ -41,7 +41,7 @@ The facts about the project live once in
 | Working on | Read first |
 |---|---|
 | Storage or the cache | `common/.../AchievementAwards.java`, then `common/.../cache/AchievementCache.java` |
-| The plugin lifecycle | `bukkit/.../MCAchievementPlugin.java` |
+| The plugin lifecycle | `bukkit/.../MCAchievementLifecycle.java` |
 | Anything a third-party plugin calls | `MCAchievementProvider` in `common/`, the one API file |
 | The build | `settings.gradle`, then the root `build.gradle` |
 
