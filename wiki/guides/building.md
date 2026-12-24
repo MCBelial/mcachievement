@@ -21,7 +21,7 @@ Run these from the repository root.
 | `./gradlew build` | Compiles every module and runs the tests. The one to run before pushing. |
 | `./gradlew test` | Tests only, across all modules. |
 | `./gradlew :common:test` | The data-layer tests, including `ArchitectureBoundaryTest`. |
-| `./gradlew :platforms:engine:shadowJar` | Builds the universal jar. |
+| `./gradlew :bukkit:shadowJar` | Builds the universal jar. |
 | `./gradlew projects` | Lists the modules the build actually registered. |
 | `./gradlew clean` | Deletes the **root** `build/` only — not each module's. |
 
@@ -30,7 +30,7 @@ Never invoke a system-installed `gradle`.
 ## Where the jar ends up
 
 ```
-platforms/engine/build/libs/MCAchievement-<version>.jar    # built by shadowJar
+build/libs/MCAchievement-<version>.jar    # built by shadowJar
 ```
 
 This is the jar the Release workflow attaches to a GitHub release. To try a build on a

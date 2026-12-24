@@ -11,10 +11,8 @@ dependencies {
 }
 
 test {
-    // ArchitectureBoundaryTest reads the sources of bukkit and platforms, which are on no
-    // class path of this module. Without this the test stays UP-TO-DATE when they change.
-    inputs.files(
-        fileTree("${rootDir}/bukkit/src/main/java") { include '**/*.java' },
-        fileTree("${rootDir}/platforms") { include '*/src/**/*.java' }
-    ).withPropertyName('serverSources').withPathSensitivity(PathSensitivity.RELATIVE)
+    // ArchitectureBoundaryTest reads the sources of bukkit, which are on no class path
+    // of this module. Without this the test stays UP-TO-DATE when they change.
+    inputs.files(fileTree("${rootDir}/bukkit/src/main/java") { include '**/*.java' })
+        .withPropertyName('serverSources').withPathSensitivity(PathSensitivity.RELATIVE)
 }

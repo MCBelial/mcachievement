@@ -7,7 +7,7 @@ lives in one place for every plugin in the family.
 | Workflow | Runs when | What it does |
 |---|---|---|
 | `.github/workflows/publish.yml` | A pull request from a `release/{version}` branch merges into `master` | Checks that `{version}` is the merged `project-version`, builds and tests, publishes `mcachievement-api`, `-common`, `-bukkit` and `-tools` to GitHub Packages, then tags `v{version}`. |
-| `.github/workflows/release.yml` | Publish finishes successfully | Builds `MCAchievement-{version}.jar` from `platforms/engine` and attaches it to a GitHub release for the tag, with `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` as the notes. |
+| `.github/workflows/release.yml` | Publish finishes successfully | Builds `MCAchievement-{version}.jar` from `build/libs/` and attaches it to a GitHub release for the tag, with `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` as the notes. |
 
 An ordinary merge into `master` publishes nothing. A tag that already exists stops Publish
 before it builds, so a version is never published twice.

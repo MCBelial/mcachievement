@@ -31,11 +31,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ArchitectureBoundaryTest {
 
     /**
-     * Where server code lives, relative to this module: {@code bukkit}, and anything a
-     * module under {@code platforms} may hold.
+     * Where server code lives, relative to this module.
      */
-    private static final List<Path> SERVER_SOURCE_ROOTS = List.of(
-        Path.of("../bukkit/src/main/java"), Path.of("../platforms"));
+    private static final List<Path> SERVER_SOURCE_ROOTS = List.of(Path.of("../bukkit/src/main/java"));
 
     /**
      * Identifiers no server source may mention: the concrete backends and the packages

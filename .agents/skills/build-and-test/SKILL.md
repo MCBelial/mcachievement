@@ -32,11 +32,11 @@ Compile all modules, run the tests and produce the universal `MCAchievement-{ver
    ```
 3. Build the universal jar when resources or dependencies changed.
    ```bash
-   ./gradlew :platforms:engine:shadowJar
+   ./gradlew :bukkit:shadowJar
    ```
 4. Count the descriptors in the jar. It must print `1`.
    ```bash
-   unzip -l platforms/engine/build/libs/MCAchievement-*.jar | grep -c plugin.yml
+   unzip -l build/libs/MCAchievement-*.jar | grep -c plugin.yml
    ```
 
 ## Verification

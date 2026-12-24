@@ -23,12 +23,12 @@ block, and keep what the server provides `compileOnly`.
    provides, as `compileOnly`. Leave the file out when there is nothing to declare: the
    convention plugin configures the module either way, as long as it has a `src` folder.
 3. **Bundle it.** The convention plugin bundles only `api`, `common`, `tools` and `bukkit` into
-   the engine jar. Any other module needs `implementation project(':{module}')` in a
-   `platforms/engine/build.gradle`.
+   the server jar. Any other module needs `bundledModules project(':{module}')` in
+   `bukkit/build.gradle`, which keeps it out of the published `bukkit` library.
 4. **Publishing.** For a module that is published, add it to `publishedModules` in the root
    `mcengineBuild {}` block, never a `maven-publish` block of its own.
 5. **Confirm.** Run `./gradlew projects`, then `./gradlew build` (needs `GITHUB_ACTOR` and `GITHUB_TOKEN`), and check that the classes are
-   in the engine jar.
+   in the server jar.
 6. **Docs.** Add a row to the module tables in `wiki/information/architecture.md` and
    `.agents/gradle/gradle-multi-project.md`.
 

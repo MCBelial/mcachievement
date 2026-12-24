@@ -13,7 +13,6 @@ source-paths:
   - api/
   - common/
   - bukkit/
-  - platforms/
 updated: 2026-12-24
 ---
 
