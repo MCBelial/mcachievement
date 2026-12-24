@@ -47,5 +47,5 @@ These are deliberate and are not bugs:
 | Language | Java 25 |
 | Build | Gradle 9.9.4, multi-project, wrapper committed |
 | Targets | SpigotMC, PaperMC and Folia on Minecraft 26.3 or 26.4, from one shaded jar |
-| Engine artifact | `MCAchievement-<version>.jar` |
+| Server jar | `MCAchievement-<version>.jar` |
 | Repository | <https://github.com/MCBelial/mcachievement> |

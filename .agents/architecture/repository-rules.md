@@ -13,7 +13,6 @@ source-paths:
   - common/
   - tools/
   - bukkit/
-  - platforms/
   - gradle.properties
 updated: 2026-12-24
 ---
@@ -45,15 +44,15 @@ Module graph and scoping: [[gradle-multi-project|Gradle Multi-Project Rules]]. T
 * **`bukkit` compiles against `spigot-api`.** It is shared by SpigotMC, PaperMC and Folia,
   so it uses only the surface all three provide: no Adventure, no Paper-only types.
 * **One universal jar, one entry point.** `MCAchievementPlugin` in `bukkit` is the `main`
-  on every server. `platforms/engine` holds `plugin.yml` and `config.yml` and shades the
-  jar; it has no code.
-* **The family layout.** `api`, `common`, `tools`, `bukkit` and `platforms/engine`:
+  on every server. The module also holds `plugin.yml` and `config.yml` and builds the
+  server jar.
+* **The family layout.** `api`, `common`, `tools` and `bukkit`:
   [[0001-adopt-the-family-module-layout]].
 
 ## Verifying a change
 
-Tests exist in `common`, `tools` and `platforms/engine` (`PluginDescriptorTest`). A change to
-`api` or `bukkit` is verified by compilation and by the architecture boundary test. Verifying means
+Tests exist in `common`, `tools` and `bukkit` (`PluginDescriptorTest`). A change to
+`api` is verified by compilation and by the architecture boundary test. Verifying means
 `./gradlew build` passes; for a change confined to the data layer, `./gradlew :common:test`.
 
 ## Version carriers
@@ -63,7 +62,7 @@ Never edit one of these on your own initiative.
 | Carrier | Where |
 |---|---|
 | `project-version` | `gradle.properties` |
-| Plugin manifest version | `platforms/engine/src/main/resources/plugin.yml`, interpolated from `project-version` |
+| Plugin manifest version | `bukkit/src/main/resources/plugin.yml`, interpolated from `project-version` |
 | Gradle wrapper and plugin versions | `gradle/`, `build.gradle`, `settings.gradle` |
 | Git tags and release drafts | GitHub releases |
 
@@ -71,6 +70,6 @@ A `wiki/logs/{Major}/{Minor}/{Patch}/` directory is also a version claim.
 
 ## Blast radius
 
-* **Server code or resources.** Touches `bukkit` or `platforms/engine`, and therefore every
+* **Server code or resources.** Touches `bukkit`, and therefore every
   server. Call this out explicitly in the pull request.
 * **Pure API addition.** Confined to `common` (and `api` for a new model), with no server impact.

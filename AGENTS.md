@@ -11,14 +11,14 @@ updated: 2026-12-24
 > [!info] Audience
 > This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
-`mcachievement` builds MCAchievement, an achievement plugin for SpigotMC, PaperMC and Folia, shipped as one shaded engine jar. Achievements are defined in `config.yml`, progress is stored per account in SQLite or on the MCEngine central server, and MCAgents agents can list and award achievements through AI tools.
+`mcachievement` builds MCAchievement, an achievement plugin for SpigotMC, PaperMC and Folia, shipped as one shaded server jar. Achievements are defined in `config.yml`, progress is stored per account in SQLite or on the MCEngine central server, and MCAgents agents can list and award achievements through AI tools.
 
 ## Tech Stack
 
-- Java 25 toolchain, Gradle wrapper, the `io.github.mcengine.build-logic` convention plugin, which also shades the engine jar.
+- Java 25 toolchain, Gradle wrapper, the `io.github.mcengine.build-logic` convention plugin, which also shades the server jar.
 - Server API 26.4: `spigot-api` for `bukkit`.
 - Storage: SQLite through `sqlite-jdbc`, provided by MCLibs, or the central server through the MCLibs `CentralHttpClient`.
-- JUnit tests in `common`, `tools` and `platforms/engine`.
+- JUnit tests in `common`, `tools` and `bukkit`.
 
 ## Repository Map
 
@@ -27,8 +27,7 @@ updated: 2026-12-24
 | `api/` | Contracts only. |
 | `common/` | `MCAchievementProvider` (the one API file), awards, cache and storage. |
 | `tools/` | MCAgents AI tools, pure Java. |
-| `bukkit/` | The plugin on every server: entry point, config, listener, what the AI tools need. |
-| `platforms/engine/` | `plugin.yml`, `config.yml` and the released jar. |
+| `bukkit/` | The plugin on every server: entry point, config, listener, what the AI tools need. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
 | `skills/` | Skills for developers of other plugins, published on the website. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/`, `README.md` | Human documentation and release changelogs. |

@@ -1,11 +1,11 @@
 # Architecture
 
-Five Gradle modules in one direction, the layout every plugin in the family uses. Nothing
+Four Gradle modules in one direction, the layout every plugin in the family uses. Nothing
 depends upwards.
 
 ```
-api  <-  common  <-  bukkit  <-  platforms:engine
-api  <-  tools   <-  bukkit (compileOnly), engine (bundled)
+api  <-  common  <-  bukkit
+api  <-  tools   <-  bukkit (compileOnly, bundled in the server jar)
 ```
 
 The shared build logic comes from the
@@ -20,8 +20,7 @@ build file holds only the dependencies it adds; a module that adds none has no b
 | `:api` | nothing | none | Contracts only: the `Achievement` / `AchievementProgress` records, the `AchievementCategory` enum and `AchievementStore`. Nothing in it runs, schedules, or loads. |
 | `:common` | `api` (`compileOnly`) | none | The RAM-first async data layer: `MCAchievementProvider` (the whole API), `AchievementCache`, `CachedAchievementRegistry`, `AchievementAwards`, `UnlockedAchievements`, and the storage implementations. |
 | `:tools` | `api` (`compileOnly`) | none | The AI tools, each an MCLibs `AgentTool`. See [AI tools](../reference/ai-tools.md). |
-| `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.4 | The plugin on every server: `MCAchievementLifecycle`, the config readers, the quit listener and what the AI tools need from the server. |
-| `:platforms:engine` | the other four, bundled | none | `plugin.yml`, `config.yml` and the released jar. No code. |
+| `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.4 | The plugin on every server: `MCAchievementLifecycle`, the config readers, the quit listener and what the AI tools need from the server. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
 
 `:api`, `:common`, `:bukkit` and `:tools` publish to GitHub Packages as `mcachievement-api`,
 `mcachievement-common`, `mcachievement-bukkit` and `mcachievement-tools`. `bukkit` is the one re-exposer: it
@@ -87,5 +86,5 @@ per account:
 
 ## The universal jar
 
-`platforms:engine` produces `MCAchievement-<version>.jar` with the Shadow plugin, the only jar
+`bukkit` produces `MCAchievement-<version>.jar` with the Shadow plugin, the only jar
 that is released. The same file runs on every server.

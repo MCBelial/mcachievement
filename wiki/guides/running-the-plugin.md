@@ -5,7 +5,7 @@
 1. Build it — see [Building](building.md). The artifact is:
 
    ```
-   platforms/engine/build/libs/MCAchievement-<version>.jar
+   build/libs/MCAchievement-<version>.jar
    ```
 
 2. Drop that one file into your server's `plugins/` directory, next to
@@ -45,7 +45,7 @@ repeat it. The command needs `mcbelial.mcachievement.command.version`, which ope
 ## Local development against a test server
 
 Build with `./gradlew build` and copy
-`platforms/engine/build/libs/MCAchievement-<version>.jar` into the test server's `plugins/`
+`build/libs/MCAchievement-<version>.jar` into the test server's `plugins/`
 directory, replacing the previous MCAchievement jar.
 
 ## If the plugin does not enable

@@ -33,7 +33,7 @@ call ever blocks a thread.
 4. **Register it.** Add the tool to `AchievementTools.create`, which
    `MCAchievementLifecycle` registers with MCAgents.
 5. **Declare the node.** Add the node, with its default, to the `permissions` section of
-   `platforms/engine/src/main/resources/plugin.yml`, as a child of
+   `bukkit/src/main/resources/plugin.yml`, as a child of
    `mcbelial.mcachievement.tool.*` when it defaults to `true`, or of
    `mcbelial.mcachievement.*` otherwise.
 6. **Test.** Add a case to `AchievementToolsTest`. Add its node to

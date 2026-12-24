@@ -17,3 +17,4 @@ updated: 2026-12-24
 - 0007 accepted: [[0007-shared-code-from-mclibs|Shared Code from MCLibs]]
 - 0008 accepted: [[0008-one-api-file|One API File]]
 - 0009 accepted: [[0009-central-server-storage|Central Server Storage]]
+- 0010 accepted: [[0010-server-jar-in-bukkit|Server Jar in bukkit]]

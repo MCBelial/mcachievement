@@ -36,7 +36,7 @@ thread, and server code reaches storage only through `AchievementStorage`.
    `common/build.gradle`, at the version MCLibs lists. Never add a `libraries` block here and
    never shade a driver.
 5. **Ship the config.** Add the type to the storage comment and its block under `database`
-   in `platforms/engine/src/main/resources/config.yml`.
+   in `bukkit/src/main/resources/config.yml`.
 6. **Test.** Add a test under
    `common/src/test/java/io/github/mcbelial/mcachievement/common/storage/` that opens the
    backend through `AchievementStorage`, as `SqlAchievementStoreTest` does. Run `./gradlew build`. `GITHUB_ACTOR` and `GITHUB_TOKEN` (`read:packages`) must be in the environment, because the MCLibs libraries come from GitHub Packages.
