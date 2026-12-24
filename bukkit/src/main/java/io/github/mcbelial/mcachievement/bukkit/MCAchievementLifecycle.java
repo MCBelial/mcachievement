@@ -46,13 +46,6 @@ final class MCAchievementLifecycle {
     void start() {
         plugin.saveDefaultConfig();
 
-        // A fresh install ships 'enable: false' so the owner sets up storage first.
-        if (!plugin.getConfig().getBoolean("enable", false)) {
-            plugin.getLogger().warning("Plugin is set to 'enable: false' in config.yml. Shutting down MCAchievement...");
-            plugin.getServer().getPluginManager().disablePlugin(plugin);
-            return;
-        }
-
         try {
             this.provider = startProvider();
         } catch (final RuntimeException failure) {

@@ -12,15 +12,9 @@
    [MCLibs](https://github.com/MCEngine/plugin-libs) 0.5.0 or newer. MCAchievement does not load
    without it.
 
-3. Start the server once. It writes `plugins/MCAchievement/config.yml` and stays off,
-   because a fresh config ships `enable: false`:
-
-   ```
-   Plugin is set to 'enable: false' in config.yml. Shutting down MCAchievement...
-   ```
-
-   Set up `database` in that file (see [Accounts and storage](../information/accounts-and-storage.md)),
-   set `enable: true`, and restart. A config without an `enable` key counts as off.
+3. Start the server. MCAchievement writes `plugins/MCAchievement/config.yml` and keeps its data in a
+   SQLite file next to it. To use another storage, set `database` in that file (see
+   [Accounts and storage](../information/accounts-and-storage.md)) and restart.
 
 4. On success the log contains:
 
@@ -53,7 +47,6 @@ directory, replacing the previous MCAchievement jar.
 | Symptom | Cause |
 |---|---|
 | `UnknownDependencyException: MCLibs` | MCLibs is not installed. |
-| `Plugin is set to 'enable: false' in config.yml.` | The flag is off, as a fresh install ships it. Set up `database`, set `enable: true`, and restart. |
 | `Could not start the achievement service; disabling.` | The service failed to assemble. The stack trace above it is the real error; the plugin disables itself rather than running half-initialised. |
 
 ## Using it from another plugin

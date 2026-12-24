@@ -4,7 +4,8 @@ description: The config.yml ships enable false so storage is chosen before the p
 tags:
   - agents/decision
 date: 2026-11-13
-status: accepted
+status: superseded
+superseded-by: "[[0011-runs-by-default]]"
 related:
   - "[[2026-11-13-disabled-default]]"
 ---

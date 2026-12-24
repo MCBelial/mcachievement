@@ -1,13 +1,4 @@
 # -----------------------------------------------------------------------------
-#  Enable
-# -----------------------------------------------------------------------------
-#  Off until you turn it on. Set up database below first, then set this to
-#  true and restart. While false the plugin stays installed but switched off:
-#  it opens no database and registers nothing.
-# -----------------------------------------------------------------------------
-enable: false
-
-# -----------------------------------------------------------------------------
 #  Storage
 # -----------------------------------------------------------------------------
 #  type: sqlite (default, a file in the plugin folder), central (the MCEngine

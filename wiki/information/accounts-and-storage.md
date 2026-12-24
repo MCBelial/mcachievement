@@ -14,8 +14,8 @@ than deciding for themselves — see the [API surface](../reference/api-surface.
 
 ## Storage
 
-`database.type` in `config.yml` picks the backend. A fresh `config.yml` ships `enable: false`,
-so nothing is opened until this is set and `enable` is turned on:
+`database.type` in `config.yml` picks the backend. A fresh install uses SQLite, so nothing has to
+be set up first:
 
 | Type | What it is |
 |---|---|
