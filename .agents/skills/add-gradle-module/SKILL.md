@@ -4,13 +4,13 @@ description: Steps for adding a module to the MCAchievement build.
 metadata:
   tags: agents/skill area/gradle
   related: "gradle-multi-project build-and-test"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Add a Gradle Module
 
-Constraints this task must keep: [[gradle-multi-project|Gradle Multi-Project Rules]]
-(module scoping, publishing and shading).
+Constraints this task must keep: never add a root `subprojects {}` block or a `maven-publish`
+block, and keep what the server provides `compileOnly`.
 
 ## When to Use
 
@@ -27,10 +27,10 @@ Constraints this task must keep: [[gradle-multi-project|Gradle Multi-Project Rul
    `platforms/engine/build.gradle`.
 4. **Publishing.** For a module that is published, add it to `publishedModules` in the root
    `mcengineBuild {}` block, never a `maven-publish` block of its own.
-5. **Confirm.** Run `./gradlew projects`, then `./gradlew build`, and check that the classes are
+5. **Confirm.** Run `./gradlew projects`, then `./gradlew build` (needs `GITHUB_ACTOR` and `GITHUB_TOKEN`), and check that the classes are
    in the engine jar.
 6. **Docs.** Add a row to the module tables in `wiki/information/architecture.md` and
-   [[gradle-multi-project]].
+   `.agents/gradle/gradle-multi-project.md`.
 
 ## Related
 

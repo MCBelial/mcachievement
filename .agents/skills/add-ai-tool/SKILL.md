@@ -4,14 +4,13 @@ description: Steps for adding an MCAchievement tool that MCAgents offers under t
 metadata:
   tags: agents/skill area/tools
   related: "repository-rules async-and-threading"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Add an AI Tool
 
-Rules this task must keep: [[repository-rules|Repository Rules]] (`tools` is pure
-Java, with no server type) and
-[[async-and-threading|Async and Threading]].
+Rules this task must keep: `tools` is pure Java with no server type and no MCAgents type, and no
+call ever blocks a thread.
 
 ## When to Use
 
@@ -27,7 +26,7 @@ Java, with no server type) and
    If the tool needs something the port does not offer, add the method to
    `AchievementToolPort`, implement it in `bukkit/.../bridge/BukkitAchievementToolPort`,
    and add it to the `StubPort` in `AchievementToolsTest`. Compose the port's futures;
-   never join them.
+   never join them. The port calls `MCAchievementProvider`, never the cache or the store.
 3. **Pick the node.** Return `mcbelial.mcachievement.tool.<name>` from `getPermission()` for a
    tool any player may use. A tool that changes progress returns a node such as `AchievementTools.AWARD_PERMISSION`
    and checks it in `execute`, as `AwardAchievementTool` does.
@@ -40,6 +39,7 @@ Java, with no server type) and
 6. **Test.** Add a case to `AchievementToolsTest`. Add its node to
    `ToolPermissionTest` and `PluginDescriptorTest`.
 7. **Docs.** Add the tool to both tables in `wiki/reference/ai-tools.md`.
+8. **Verify** with `./gradlew build`. `GITHUB_ACTOR` and `GITHUB_TOKEN` (`read:packages`) must be in the environment, because the MCLibs libraries come from GitHub Packages.
 
 ## Related
 

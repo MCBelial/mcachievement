@@ -4,7 +4,7 @@ description: Cut a mcachievement release through a release/{version} branch, the
 metadata:
   tags: agents/skill area/release
   related: "release-workflows gradle-multi-project build-and-test"
-  updated: "2026-12-14"
+  updated: "2026-12-24"
 ---
 
 # Release a Version
@@ -17,7 +17,7 @@ Publish a new `MCAchievement` version by merging a `release/{version}` pull requ
 
 ## Prerequisites
 
-- `project-version` in `gradle.properties` is still the previous version. Change it only with the owner's approval; see [[repository-rules]].
+- `project-version` in `gradle.properties` is still the previous version. Change it only with the owner's approval. It is the only version carrier.
 - No tag `v{version}` exists yet. The shared Publish workflow stops when it does.
 
 ## Steps
@@ -25,8 +25,8 @@ Publish a new `MCAchievement` version by merging a `release/{version}` pull requ
 1. Branch from `master` as `release/{version}`, using the new `{Major}.{Minor}.{Patch}`.
 2. Set `project-version={version}` in `gradle.properties`.
 3. Add `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md`, following the layout of the existing logs such as `wiki/logs/0/5/0/CHANGELOG.md`. The Release workflow uses it as the release notes.
-4. Build and test, see [Build and Test mcachievement](../build-and-test/SKILL.md).
-5. Open a pull request into `master` and merge it. Publish then publishes `api`, `common`, `bukkit` and `tools` and tags `v{version}`, and Release attaches the jar. See [[release-workflows]].
+4. Run `./gradlew build`. `GITHUB_ACTOR` and `GITHUB_TOKEN` (`read:packages`) must be in the environment, because the MCLibs libraries come from GitHub Packages. Also set the version in the `compileOnly` lines of `skills/*/SKILL.md`.
+5. Open a pull request into `master` and merge it. Publish then publishes `api`, `common`, `bukkit` and `tools` and tags `v{version}`, and Release attaches the jar. An ordinary merge publishes nothing.
 
 ## Verification
 

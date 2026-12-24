@@ -13,6 +13,7 @@ updated: 2026-12-24
 
 ## Implemented Capabilities
 
+- Skills for plugin developers under `skills/`: complete
 - One API file, `MCAchievementProvider`, registered with `ServicesManager`: complete, see [[0008-one-api-file]]
 - Per-account progress in SQLite (default) or memory, keyed by `(account_type, account_uuid, achievement_id)`: complete, see [[0005-player-accounts-in-shared-accounts-table]]
 - Achievements defined under `achievements` in `config.yml`; `enable` ships `false`: complete, see [[0003-ship-disabled-by-default]]
