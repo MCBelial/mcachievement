@@ -51,8 +51,8 @@ public final class AchievementStorage {
          * {@code (account_type, account_uuid, achievement_id)} and referencing the shared
          * {@code accounts} table. The default.
          *
-         * <p>The driver is {@code org.xerial:sqlite-jdbc}, which the server downloads
-         * through the plugin.yml {@code libraries} section.
+         * <p>The driver is {@code org.xerial:sqlite-jdbc}, which MCLibs
+         * provides.
          */
         SQLITE,
 
@@ -111,7 +111,7 @@ public final class AchievementStorage {
             Class.forName(SQLITE_DRIVER, true, AchievementStorage.class.getClassLoader());
         } catch (final ClassNotFoundException missing) {
             throw new IllegalArgumentException("SQLite storage needs " + SQLITE_DRIVER
-                    + "; it is listed under libraries in plugin.yml", missing);
+                    + "; MCLibs 0.4.0 or newer provides it", missing);
         }
         final String url = "jdbc:sqlite:" + file.toAbsolutePath();
         // SQLite checks the progress table's foreign key only on connections that ask.

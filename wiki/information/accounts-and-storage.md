@@ -19,7 +19,7 @@ so nothing is opened until this is set and `enable` is turned on:
 
 | Type | What it is |
 |---|---|
-| `sqlite` | The default. A file in the plugin folder, `mcachievement.db` unless `database.sqlite.file` says otherwise. The driver, `org.xerial:sqlite-jdbc`, is downloaded by the server through the plugin.yml `libraries` section. |
+| `sqlite` | The default. A file in the plugin folder, `mcachievement.db` unless `database.sqlite.file` says otherwise. The driver, `org.xerial:sqlite-jdbc`, comes with MCLibs. |
 | `central` | The MCEngine central server, shared by every server of the network. See [Central server](#central-server). |
 | `memory` | Progress in RAM, lost on restart. For tests and throwaway servers. |
 

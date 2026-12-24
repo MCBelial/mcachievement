@@ -16,8 +16,8 @@ updated: 2026-12-24
 ## Tech Stack
 
 - Java 25 toolchain, Gradle wrapper, the `io.github.mcengine.build-logic` convention plugin, which also shades the engine jar.
-- Server API 26.3: `spigot-api` for `bukkit`.
-- Storage: SQLite through `sqlite-jdbc`, loaded by the server from `plugin.yml`, or the central server through the MCLibs `CentralHttpClient`.
+- Server API 26.4: `spigot-api` for `bukkit`.
+- Storage: SQLite through `sqlite-jdbc`, provided by MCLibs, or the central server through the MCLibs `CentralHttpClient`.
 - JUnit tests in `common`, `tools` and `platforms/engine`.
 
 ## Repository Map

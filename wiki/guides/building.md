@@ -9,7 +9,7 @@
 | Network | Needed on the first build, to fetch dependencies and the toolchain. |
 | `GITHUB_ACTOR`, `GITHUB_TOKEN` | The MCLibs libraries come from GitHub Packages. Any GitHub token with `read:packages` works for building; publishing needs `write:packages`. |
 
-The wrapper is pinned to **Gradle 9.5.0**. Configuration cache, parallelism, and the build
+The wrapper is pinned to **Gradle 9.9.4**. Configuration cache, parallelism, and the build
 cache are all enabled in `gradle.properties`.
 
 ## Commands
