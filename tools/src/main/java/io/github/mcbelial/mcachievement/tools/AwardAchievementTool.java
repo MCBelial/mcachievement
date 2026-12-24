@@ -76,6 +76,11 @@ public final class AwardAchievementTool implements AgentTool {
     }
 
     @Override
+    public boolean needsConfirmation() {
+        return true;
+    }
+
+    @Override
     public CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
         if (!this.port.isReady()) {
             return done("Error: MCAchievement is not running right now.");
