@@ -19,7 +19,7 @@ Not for defining achievements: the owner lists them under `achievements` in `plu
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- MCLibs and MCAchievement on the server. MCAchievement is off until `enable: true` is set in `plugins/MCAchievement/config.yml`.
+- MCLibs and MCAchievement on the server.
 - `plugin.yml` of your plugin:
 
 ```yaml
