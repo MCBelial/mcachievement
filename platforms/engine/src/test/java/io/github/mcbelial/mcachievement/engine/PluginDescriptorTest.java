@@ -44,6 +44,13 @@ class PluginDescriptorTest {
         assertDefault("mcbelial.mcachievement.agent.award", "op");
     }
 
+    @Test
+    void theVersionCheckHasItsCommandAndNode() {
+        final String node = "mcbelial.mcachievement.command.version";
+        assertEquals(node, this.descriptor.getString("commands.mcachievement.permission"));
+        assertDefault(node, "op");
+    }
+
     private void assertDefault(final String node, final String expected) {
         assertEquals(expected, this.descriptor.getString("permissions." + node + ".default"), node);
     }

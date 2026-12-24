@@ -13,6 +13,7 @@ import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
 import io.github.mcbelial.mcachievement.common.registry.CachedAchievementRegistry;
 import io.github.mcbelial.mcachievement.tools.AchievementTools;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -64,6 +65,7 @@ final class MCAchievementLifecycle {
                 .register(MCAchievementProvider.class, this.provider, plugin, ServicePriority.Normal);
         plugin.getServer().getPluginManager().registerEvents(new PlayerQuitListener(this.provider, plugin.getLogger()), plugin);
         registerAgentTools();
+        PluginVersions.enable(plugin, "mcachievement", "mcbelial.mcachievement.command.version");
         plugin.getLogger().info("MCAchievement is enabled. Third-party plugins can request "
                 + MCAchievementProvider.class.getName() + " from the services manager.");
     }

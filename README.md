@@ -6,7 +6,7 @@ One jar serves all three, so there is nothing to choose and no second download.
 
 > **Status.** Achievements are defined in `config.yml`, saved per player account
 > to SQLite or the MCEngine central server, and awarded through the API or the MCAgents
-> tools. Nothing is awarded by gameplay events yet and there are no commands. See
+> tools. Nothing is awarded by gameplay events yet, and the only command is the version check. See
 > [What is not built yet](wiki/information/overview.md#what-is-not-built-yet).
 
 ## Documentation

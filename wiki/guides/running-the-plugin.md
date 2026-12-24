@@ -35,6 +35,13 @@ There is nothing to choose and no second download: the same plugin class runs on
 PaperMC and Folia. `folia-supported: true` is declared in `plugin.yml`, because Folia refuses
 to load a plugin without it.
 
+## Version check
+
+`/mcachievement version check` compares the running version with the newest `v{version}` tag of
+[MCBelial/mcachievement](https://github.com/MCBelial/mcachievement) and tells you the result. The plugin does the same
+once after every server start, and writes the result to the server log. A `/reload` does not
+repeat it. The command needs `mcbelial.mcachievement.command.version`, which operators have by default.
+
 ## Local development against a test server
 
 Build with `./gradlew build` and copy
