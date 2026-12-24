@@ -14,6 +14,9 @@ the MCLibs `AgentService`. Without it the enable log says so once and nothing el
 Every tool fails closed: a caller that cannot be identified, or is not allowed, gets an
 answer beginning `Error:` and nothing changes.
 
+MCAgents runs `achievement_award` only after the caller confirmed the call, because the AI also
+reads text that players wrote.
+
 ## Known limit
 
 MCAgents has no way to unregister a tool. After reloading MCAchievement on its own, the old

@@ -4,7 +4,7 @@ description: Steps for adding an MCAchievement tool that MCAgents offers under t
 metadata:
   tags: agents/skill area/tools
   related: "repository-rules async-and-threading"
-  updated: "2026-12-24"
+  updated: "2026-12-25"
 ---
 
 # Add an AI Tool
@@ -29,7 +29,7 @@ call ever blocks a thread.
    never join them. The port calls `MCAchievementProvider`, never the cache or the store.
 3. **Pick the node.** Return `mcbelial.mcachievement.tool.<name>` from `getPermission()` for a
    tool any player may use. A tool that changes progress returns a node such as `AchievementTools.AWARD_PERMISSION`
-   and checks it in `execute`, as `AwardAchievementTool` does.
+   and checks it in `execute`, and returns `true` from `needsConfirmation()`, as `AwardAchievementTool` does.
 4. **Register it.** Add the tool to `AchievementTools.create`, which
    `MCAchievementLifecycle` registers with MCAgents.
 5. **Declare the node.** Add the node, with its default, to the `permissions` section of
