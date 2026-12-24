@@ -46,7 +46,8 @@ final RegisteredServiceProvider<MCAchievementProvider> registration =
         getServer().getServicesManager().getRegistration(MCAchievementProvider.class);
 ```
 
-The provider's full surface is in [API surface](wiki/reference/api-surface.md).
+That class is `io.github.mcbelial.mcachievement.common.MCAchievementProvider`, the whole API.
+Its functions are is in [API surface](wiki/reference/api-surface.md).
 
 ## Facts
 

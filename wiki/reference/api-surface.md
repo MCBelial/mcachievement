@@ -1,8 +1,8 @@
 # API surface
 
-Everything here lives in the `:api` module, coordinates `io.github.mcbelial:mcachievement-api`.
-The module holds contracts only — nothing in it runs, schedules, or loads, so depending on
-it can never start something as a side effect.
+The API is one class, `io.github.mcbelial.mcachievement.common.MCAchievementProvider`, in
+`io.github.mcbelial:mcachievement-common`. The models it returns are in
+`io.github.mcbelial:mcachievement-api`.
 
 ## Obtaining the provider
 
@@ -28,14 +28,16 @@ the ordering is handled for you.
 ## `MCAchievementProvider`
 
 ```java
-AchievementRegistry registry();
+List<Achievement> definitions();
+Optional<Achievement> definition(String achievementId);
+List<Achievement> definitionsIn(AchievementCategory category);
 CompletableFuture<Account> accountOf(UUID playerUuid);
 CompletableFuture<List<AchievementProgress>> progressOf(Account account);
 CompletableFuture<Optional<AchievementProgress>> progressOf(Account account, String achievementId);
 CompletableFuture<Set<String>> unlockedOf(Account account);
-CompletableFuture<Optional<AchievementProgress>> award(Account account, String achievementId);
-Optional<Achievement> definition(String achievementId);
 CompletableFuture<Integer> scoreOf(Account account);
+CompletableFuture<Optional<AchievementProgress>> award(Account account, String achievementId);
+CompletableFuture<Void> unload(Account account);
 ```
 
 **Every method that can touch storage returns a `CompletableFuture`, never a blocking
@@ -44,15 +46,17 @@ thread stalls everything in that region.
 
 | Method | Notes |
 |---|---|
+| `definitions()`, `definitionsIn(category)` | Read from memory, in configuration order. |
 | `accountOf(playerUuid)` | The account a player's progress belongs to: the player. Never completes exceptionally. |
 | `progressOf(account)` | All progress rows for an account. |
 | `progressOf(account, id)` | Empty when that account has no row for that achievement. |
 | `unlockedOf(account)` | The set of unlocked achievement ids. |
 | `award(account, id)` | **The one method that changes state.** The future completes when the write is durable — but the cache is updated *first*, so a read immediately after sees the unlock while the write is still in flight. |
-| `definition(id)` | Synchronous, and reads only the in-memory registry — never storage. |
+| `definition(id)` | Synchronous, reads memory only. |
 | `scoreOf(account)` | Total points across unlocked achievements. |
+| `unload(account)` | Writes the progress again, then drops it from memory. For accounts of your own that go away. |
 
-`award` returns `Optional.empty()` when the achievement id is not in the registry.
+`award` returns `Optional.empty()` when the achievement id is unknown or already unlocked.
 
 Award a player through their account:
 
@@ -126,18 +130,6 @@ enum AchievementCategory {
 `getCode()` returns the stable lowercase string — the form to persist and to put in a
 config. `fromCode(code)` returns **`null`** for an unknown code rather than throwing, so a
 config written against a newer build degrades to "no category" instead of failing to load.
-
-## `AchievementRegistry`
-
-```java
-List<Achievement> all();
-Optional<Achievement> find(String achievementId);
-List<Achievement> byCategory(AchievementCategory category);
-int scoreOf(Iterable<String> unlockedAchievementIds);
-```
-
-Every read is answered from memory and never touches storage. Definitions come from
-`config.yml` when the plugin enables, and `all()` keeps their order.
 
 ## `AchievementStore`
 

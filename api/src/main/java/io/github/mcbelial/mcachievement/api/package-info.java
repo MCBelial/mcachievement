@@ -1,4 +1,5 @@
 /**
- * The published contract other plugins use to reach MCAchievement.
+ * The models and the storage contract of MCAchievement. The API itself is
+ * {@code common.MCAchievementProvider}.
  */
 package io.github.mcbelial.mcachievement.api;

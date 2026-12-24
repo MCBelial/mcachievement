@@ -14,7 +14,7 @@ source-paths:
   - common/
   - bukkit/
   - platforms/
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Repository Map
@@ -40,9 +40,9 @@ The facts about the project live once in
 
 | Working on | Read first |
 |---|---|
-| Storage or the cache | `common/.../AchievementService.java`, then `common/.../cache/AchievementCache.java` |
+| Storage or the cache | `common/.../AchievementAwards.java`, then `common/.../cache/AchievementCache.java` |
 | The plugin lifecycle | `bukkit/.../MCAchievementPlugin.java` |
-| Anything a third-party plugin calls | `MCAchievementProvider` in `api/` |
+| Anything a third-party plugin calls | `MCAchievementProvider` in `common/`, the one API file |
 | The build | `settings.gradle`, then the root `build.gradle` |
 
 ## Generated paths, leave these alone

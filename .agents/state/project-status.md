@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcachievement repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Project Status
@@ -13,6 +13,7 @@ updated: 2026-12-23
 
 ## Implemented Capabilities
 
+- One API file, `MCAchievementProvider`, registered with `ServicesManager`: complete, see [[0008-one-api-file]]
 - Per-account progress in SQLite (default) or memory, keyed by `(account_type, account_uuid, achievement_id)`: complete, see [[0005-player-accounts-in-shared-accounts-table]]
 - Achievements defined under `achievements` in `config.yml`; `enable` ships `false`: complete, see [[0003-ship-disabled-by-default]]
 - MCAgents soft dependency with three tools in category `achievement` (`ListAchievementsTool`, `MyProgressTool`, `AwardAchievementTool`): complete, see [[0004-permission-node-per-tool]]
@@ -23,7 +24,7 @@ updated: 2026-12-23
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | passed | 2026-12-23 |
+| Build and tests | `./gradlew build` | passed | 2026-12-24 |
 | Common tests | `./gradlew :common:test` | passed | 2026-12-23 |
 
 ## Versions and Environment
@@ -37,4 +38,4 @@ updated: 2026-12-23
 
 ## Last Change
 
-- [[2026-12-23-package-info|Package Descriptions]]
+- [[2026-12-24-provider-api|One API File and Skills]]

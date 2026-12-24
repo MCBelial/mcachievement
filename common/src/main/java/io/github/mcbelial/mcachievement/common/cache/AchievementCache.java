@@ -140,9 +140,20 @@ public final class AchievementCache {
             final Account account,
             final String achievementId) {
 
+        Objects.requireNonNull(achievementId, "achievementId must not be null");
         return get(account).thenApply(records -> records.stream()
                 .filter(record -> record.achievementId().equals(achievementId))
                 .findFirst());
+    }
+
+    /**
+     * Saves an account's records, then drops it. It stays cached when the save fails.
+     *
+     * @param account the account to unload
+     * @return a future completing when the write is durable
+     */
+    public CompletableFuture<Void> unload(final Account account) {
+        return flush(account).thenRun(() -> invalidate(account));
     }
 
     /**

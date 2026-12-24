@@ -25,7 +25,7 @@ updated: 2026-12-22
 | Path | Purpose |
 |------|---------|
 | `api/` | Contracts only. |
-| `common/` | Pure-Java service, cache and storage. |
+| `common/` | `MCAchievementProvider` (the one API file), awards, cache and storage. |
 | `tools/` | MCAgents AI tools, pure Java. |
 | `bukkit/` | The plugin on every server: entry point, config, listener, what the AI tools need. |
 | `platforms/engine/` | `plugin.yml`, `config.yml` and the released jar. |
@@ -34,6 +34,7 @@ updated: 2026-12-22
 
 ## Key Boundaries
 
+- `MCAchievementProvider` is the whole API and only delegates: [Decision 0008](.agents/decisions/0008-one-api-file.md).
 - Module contents, verification and version carriers: [Repository Rules](.agents/architecture/repository-rules.md).
 - Module scoping, publishing and shading: [Gradle Multi-Project Rules](.agents/gradle/gradle-multi-project.md).
 - Never block the game thread: [Async and Threading](.agents/concurrency/async-and-threading.md).
