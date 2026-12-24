@@ -94,6 +94,18 @@ class ArchitectureBoundaryTest {
             "Using the facade matches the forbidden pattern, for the same reason.");
     }
 
+    @Test
+    @DisplayName("The provider is an API file and does no work of its own")
+    void theProviderOnlyDelegates() throws IOException {
+        final String code = Files.readString(Path.of(
+                "src/main/java/io/github/mcbelial/mcachievement/common/MCAchievementProvider.java"))
+            .replaceAll("(?s)/\\*.*?\\*/|//[^\n]*", "");
+        final Pattern work = Pattern.compile(
+            "for \\(|while \\(|\\.stream\\(\\)|synchronized|new Thread|static [^(;=]*\\binstance\\b");
+
+        assertTrue(!work.matcher(code).find(), "Move the work to its own class and call it from the provider");
+    }
+
     private static List<Path> serverSources() throws IOException {
         final List<Path> sources = new ArrayList<>();
         for (final Path root : SERVER_SOURCE_ROOTS) {

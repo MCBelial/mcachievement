@@ -17,8 +17,8 @@ build file holds only the dependencies it adds; a module that adds none has no b
 
 | Module | Depends on | Server API | What it holds |
 |---|---|---|---|
-| `:api` | nothing | none | Contracts only: `MCAchievementProvider`, the `Achievement` / `AchievementProgress` records, the `AchievementCategory` enum, `AchievementRegistry`, `AchievementStore`. Nothing in it runs, schedules, or loads. |
-| `:common` | `api` (`compileOnly`) | none | The RAM-first async data layer: `AchievementCache`, `CachedAchievementRegistry`, `AchievementService`, and the storage implementations. |
+| `:api` | nothing | none | Contracts only: the `Achievement` / `AchievementProgress` records, the `AchievementCategory` enum and `AchievementStore`. Nothing in it runs, schedules, or loads. |
+| `:common` | `api` (`compileOnly`) | none | The RAM-first async data layer: `MCAchievementProvider` (the whole API), `AchievementCache`, `CachedAchievementRegistry`, `AchievementAwards`, `UnlockedAchievements`, and the storage implementations. |
 | `:tools` | `api` (`compileOnly`) | none | The AI tools, each an MCLibs `AgentTool`. See [AI tools](../reference/ai-tools.md). |
 | `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.3 | The plugin on every server: `MCAchievementPlugin`, the config readers, the quit listener and what the AI tools need from the server. |
 | `:platforms:engine` | the other four, bundled | none | `plugin.yml`, `config.yml` and the released jar. No code. |
@@ -70,7 +70,8 @@ the forbidden pattern is widened until obeying it is impossible.
 
 ## The data layer
 
-Three classes, each solving a specific problem. The SQLite store runs every statement on one
+`MCAchievementProvider` only delegates to the classes below. It is registered with Bukkit's
+`ServicesManager`, and the quit listener and AI tools call it too. The SQLite store runs every statement on one
 daemon thread of its own:
 
 * **`AchievementCache`** publishes the **in-flight future**, not the value. N concurrent
@@ -78,9 +79,8 @@ daemon thread of its own:
   the store as one step per account, so two awards at the same moment cannot both succeed.
 * **`CachedAchievementRegistry`** holds the definitions read from `config.yml` and never changes
   after enable, so any thread may read it.
-* **`AchievementService`** is the `MCAchievementProvider` implementation. It updates the
-  cache **before** it touches storage, so a player sees an unlock on the next read while the
-  write is still in flight; the returned future completes when the write is durable.
+* **`AchievementAwards`** unlocks in the cache first and then in the store.
+* **`UnlockedAchievements`** answers what an account unlocked and its score.
 
 ## The universal jar
 

@@ -26,7 +26,7 @@
 
    ```
    MCAchievement is enabled. Third-party plugins can request
-   io.github.mcbelial.mcachievement.api.MCAchievementProvider from the services manager.
+   io.github.mcbelial.mcachievement.common.MCAchievementProvider from the services manager.
    ```
 
 ## One jar, every server
@@ -48,7 +48,6 @@ directory, replacing the previous MCAchievement jar.
 | `UnknownDependencyException: MCLibs` | MCLibs is not installed. |
 | `Plugin is set to 'enable: false' in config.yml.` | The flag is off, as a fresh install ships it. Set up `database`, set `enable: true`, and restart. |
 | `Could not start the achievement service; disabling.` | The service failed to assemble. The stack trace above it is the real error; the plugin disables itself rather than running half-initialised. |
-| `MCAchievement is not enabled; there is no provider` | You called `provider()` after `onDisable`, or before `onEnable` finished. Third-party plugins should ask the `ServicesManager` instead. |
 
 ## Using it from another plugin
 

@@ -15,7 +15,7 @@ source-paths:
   - bukkit/
   - platforms/
   - gradle.properties
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Repository Rules
@@ -34,6 +34,8 @@ Module graph and scoping: [[gradle-multi-project|Gradle Multi-Project Rules]]. T
 * **Shared code comes from MCLibs.** The account key, the `accounts` table, the agent contract
   and any scheduler a feature needs. It is a hard dependency, never shaded, and never copied
   here: [[0007-shared-code-from-mclibs]].
+* **One API file.** `common/.../MCAchievementProvider` declares and documents the whole API and only
+  delegates. The listener, AI tools and other plugins call it: [[0008-one-api-file]].
 * **`common` is pure Java.** It may use `api`; it may not import a Bukkit, Paper or Folia
   type. It caches in RAM so a downstream module never reads the database for data already
   held, and it uses concurrent structures because Folia is multi-threaded.
@@ -71,4 +73,4 @@ A `wiki/logs/{Major}/{Minor}/{Patch}/` directory is also a version claim.
 
 * **Server code or resources.** Touches `bukkit` or `platforms/engine`, and therefore every
   server. Call this out explicitly in the pull request.
-* **Pure API addition.** Confined to `api` and `common`, with no server impact.
+* **Pure API addition.** Confined to `common` (and `api` for a new model), with no server impact.

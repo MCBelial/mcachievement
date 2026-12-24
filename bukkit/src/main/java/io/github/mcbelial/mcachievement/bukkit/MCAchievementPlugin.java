@@ -1,13 +1,14 @@
 package io.github.mcbelial.mcachievement.bukkit;
 
-import io.github.mcbelial.mcachievement.api.MCAchievementProvider;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
 import io.github.mcbelial.mcachievement.bukkit.bridge.BukkitAchievementToolPort;
 import io.github.mcbelial.mcachievement.bukkit.config.AchievementsConfig;
 import io.github.mcbelial.mcachievement.bukkit.config.StorageConfig;
 import io.github.mcbelial.mcachievement.bukkit.listener.PlayerQuitListener;
-import io.github.mcbelial.mcachievement.common.AchievementService;
+import io.github.mcbelial.mcachievement.common.AchievementAwards;
+import io.github.mcbelial.mcachievement.common.MCAchievementProvider;
+import io.github.mcbelial.mcachievement.common.UnlockedAchievements;
 import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
 import io.github.mcbelial.mcachievement.common.registry.CachedAchievementRegistry;
 import io.github.mcbelial.mcachievement.tools.AchievementTools;
@@ -28,7 +29,7 @@ import java.util.logging.Level;
  */
 public final class MCAchievementPlugin extends JavaPlugin {
 
-    private AchievementService provider;
+    private MCAchievementProvider provider;
     private AchievementStore store;
 
     @Override
@@ -70,10 +71,8 @@ public final class MCAchievementPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         // Unregister first: a provider handed out after this point would outlive its store.
-        if (this.provider != null) {
-            getServer().getServicesManager().unregister(MCAchievementProvider.class, this.provider);
-            this.provider = null;
-        }
+        getServer().getServicesManager().unregisterAll(this);
+        this.provider = null;
         if (this.store != null) {
             // Queued behind every pending write, and not awaited: onDisable runs on a game
             // thread, which must never block.
@@ -84,26 +83,12 @@ public final class MCAchievementPlugin extends JavaPlugin {
     }
 
     /**
-     * Returns the running service, for a caller that already has a reference to this
-     * plugin. Third-party plugins should ask the {@code ServicesManager} instead.
-     *
-     * @return the provider
-     * @throws IllegalStateException if the service did not start
-     */
-    public AchievementService provider() {
-        if (this.provider == null) {
-            throw new IllegalStateException("MCAchievement is not enabled; there is no provider");
-        }
-        return this.provider;
-    }
-
-    /**
      * Assembles the service: the configured store, the cache in front of it, the
      * definitions from {@code config.yml}, and the provider that ties them together.
      *
      * @return the assembled provider
      */
-    private AchievementService startProvider() {
+    private MCAchievementProvider startProvider() {
         this.store = StorageConfig.open(getConfig(), getDataFolder());
         this.store.open().exceptionally(failure -> {
             getLogger().log(Level.SEVERE, "Could not prepare achievement storage; progress will not be saved.",
@@ -114,7 +99,9 @@ public final class MCAchievementPlugin extends JavaPlugin {
         final List<Achievement> definitions = AchievementsConfig.read(getConfig(), getLogger());
         getLogger().info(() -> "Loaded " + definitions.size() + " achievement definitions.");
 
-        return new AchievementService(new CachedAchievementRegistry(definitions),
-                new AchievementCache(this.store), Clock.systemUTC());
+        final CachedAchievementRegistry registry = new CachedAchievementRegistry(definitions);
+        final AchievementCache cache = new AchievementCache(this.store);
+        return new MCAchievementProvider(registry, cache, new UnlockedAchievements(registry, cache),
+                new AchievementAwards(registry, cache, Clock.systemUTC()));
     }
 }

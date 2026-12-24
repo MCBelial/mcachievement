@@ -27,7 +27,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class AchievementServiceTest {
+class MCAchievementProviderTest {
 
     private static final Instant NOW = Instant.ofEpochMilli(1_700_000_000_000L);
 
@@ -44,15 +44,20 @@ class AchievementServiceTest {
         return new Achievement(id, AchievementCategory.SPECIAL, id, "", "minecraft:paper", points, false);
     }
 
-    private static AchievementService service(final AchievementStore store) {
-        return new AchievementService(
-                new CachedAchievementRegistry(List.of(achievement("explorer", 10), achievement("first_steps", 5))),
-                new AchievementCache(store), Clock.fixed(NOW, ZoneOffset.UTC));
+    private static MCAchievementProvider service(final AchievementStore store) {
+        return service(new AchievementCache(store));
+    }
+
+    private static MCAchievementProvider service(final AchievementCache cache) {
+        final CachedAchievementRegistry registry =
+                new CachedAchievementRegistry(List.of(achievement("explorer", 10), achievement("first_steps", 5)));
+        return new MCAchievementProvider(registry, cache, new UnlockedAchievements(registry, cache),
+                new AchievementAwards(registry, cache, Clock.fixed(NOW, ZoneOffset.UTC)));
     }
 
     @Test
     void anAwardIsSavedAndScored() {
-        final AchievementService service = service(sqlite());
+        final MCAchievementProvider service = service(sqlite());
 
         assertEquals(Optional.of(NOW), service.award(this.player, "explorer").join().orElseThrow().unlockedAt());
         service.award(this.player, "first_steps").join();
@@ -64,7 +69,7 @@ class AchievementServiceTest {
 
     @Test
     void anUnknownOrRepeatedAwardChangesNothing() {
-        final AchievementService service = service(sqlite());
+        final MCAchievementProvider service = service(sqlite());
 
         assertTrue(service.award(this.player, "nope").join().isEmpty());
         assertTrue(service.award(this.player, "explorer").join().isPresent());
@@ -73,18 +78,17 @@ class AchievementServiceTest {
 
     @Test
     void aForgottenAccountIsLoadedAgain() {
-        final AchievementService service = service(sqlite());
+        final MCAchievementProvider service = service(sqlite());
         service.award(this.player, "explorer").join();
 
-        service.flush(this.player).join();
-        service.forget(this.player);
+        service.unload(this.player).join();
 
         assertTrue(service.progressOf(this.player, "explorer").join().orElseThrow().isUnlocked());
     }
 
     @Test
     void memoryStorageLoadsAndAwards() {
-        final AchievementService service = service(
+        final MCAchievementProvider service = service(
                 AchievementStorage.open(AchievementStorage.Backend.MEMORY, this.folder.resolve("unused.db")));
 
         assertTrue(service.progressOf(this.player).join().isEmpty());
@@ -95,7 +99,7 @@ class AchievementServiceTest {
     @Test
     void onlyOneOfTwoAwardsAtTheSameTimeSucceeds() {
         final HeldStore store = new HeldStore();
-        final AchievementService service = service(store);
+        final MCAchievementProvider service = service(store);
 
         final var first = service.award(this.player, "explorer");
         final var second = service.award(this.player, "explorer");
@@ -108,15 +112,16 @@ class AchievementServiceTest {
     @Test
     void anAwardKeepsEarlierProgressWhenThePlayerLeavesMeanwhile() {
         final HeldStore store = new HeldStore();
-        final AchievementService service = service(store);
+        final AchievementCache cache = new AchievementCache(store);
+        final MCAchievementProvider service = service(cache);
         final List<AchievementProgress> saved =
                 List.of(AchievementProgress.locked(this.player, "first_steps").unlockedAt(1, NOW));
 
         // Registered on both sides of the award, so one runs between the load and the award
         // whichever order the load runs its callbacks in.
-        service.progressOf(this.player).thenRun(() -> service.forget(this.player));
+        service.progressOf(this.player).thenRun(() -> cache.invalidate(this.player));
         final var award = service.award(this.player, "explorer");
-        service.progressOf(this.player).thenRun(() -> service.forget(this.player));
+        service.progressOf(this.player).thenRun(() -> cache.invalidate(this.player));
         store.finishLoad(saved);
         store.finishLoad(saved);
 
