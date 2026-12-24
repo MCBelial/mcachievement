@@ -44,7 +44,8 @@ result comes back as a future.
 Server code reaches storage **only** through `AchievementStorage`:
 
 ```java
-final AchievementStore store = AchievementStorage.open(AchievementStorage.Backend.SQLITE, file);
+final AchievementStore local = AchievementStorage.open(AchievementStorage.Backend.SQLITE, file);
+final AchievementStore shared = AchievementStorage.openCentral(url, token, timeoutSeconds);
 ```
 
 `AchievementStorage` lives deliberately *outside* the `common.storage` package. It is a
@@ -55,7 +56,8 @@ break itself.
 Java cannot express "public within this Gradle project", so the boundary is enforced by a
 test. `ArchitectureBoundaryTest` reads the **sources** of `bukkit` and `platforms` and fails the
 build when one of them names `InMemoryAchievementStore`, `SqlAchievementStore`,
-`StorageException`, or anything in the `common.storage` package. The failure names a file
+`CentralAchievementStore`, `StorageException`, or anything in the `common.storage` and
+`common.central` packages. The failure names a file
 path and a line number.
 
 When it fails, the fix is to add whatever the caller needs to `AchievementStorage` — never
@@ -72,7 +74,8 @@ the forbidden pattern is widened until obeying it is impossible.
 
 `MCAchievementProvider` only delegates to the classes below. It is registered with Bukkit's
 `ServicesManager`, and the quit listener and AI tools call it too. The SQLite store runs every statement on one
-daemon thread of its own:
+daemon thread of its own. The central store sends asynchronous HTTP requests, one write at a time
+per account:
 
 * **`AchievementCache`** publishes the **in-flight future**, not the value. N concurrent
   readers of a cold key produce one load, not N. A change is checked, applied and handed to

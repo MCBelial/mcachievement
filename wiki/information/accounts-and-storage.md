@@ -20,9 +20,10 @@ so nothing is opened until this is set and `enable` is turned on:
 | Type | What it is |
 |---|---|
 | `sqlite` | The default. A file in the plugin folder, `mcachievement.db` unless `database.sqlite.file` says otherwise. The driver, `org.xerial:sqlite-jdbc`, is downloaded by the server through the plugin.yml `libraries` section. |
+| `central` | The MCEngine central server, shared by every server of the network. See [Central server](#central-server). |
 | `memory` | Progress in RAM, lost on restart. For tests and throwaway servers. |
 
-Every account with progress is registered in `accounts`, the table MCAchievement shares
+With SQLite, every account with progress is registered in `accounts`, the table MCAchievement shares
 with MCMultiverse, MCRealm and every other plugin keyed by `account_type` + `account_uuid`:
 
 ```sql
@@ -53,6 +54,42 @@ transaction, before the rows are written. Every connection turns SQLite's `forei
 on, so a row can never name an unregistered account. Every statement is prepared with bound
 values, and all SQL runs on one background thread, so the game thread never waits on the
 file and SQLite never sees two writers.
+
+## Central server
+
+Set `database.type: central` to keep the progress of a whole network in one place. It needs
+[`MCEngine/server-axum`](https://github.com/MCEngine/server-axum) 1.0.0 or newer. An older
+central server does not know MCAchievement and answers every request with 404.
+
+```yaml
+database:
+  type: central
+
+central_server:
+  url: "https://server.com"   # base URL, no trailing slash
+  token: ""                   # the server's MCCENTRAL_SERVER_API_KEY
+  timeout_seconds: 10
+```
+
+MCAchievement does not start while `url` is not an HTTP address or `token` is empty. Use
+`https`, because the token is sent with every request.
+
+| Request | Meaning |
+|---|---|
+| `GET /health` | Asked once at start. When it fails, the console says so and MCAchievement keeps running. |
+| `GET /api/mcachievement/accounts/{type}/{uuid}/progress` | Reads an account, when it is first needed. |
+| `PUT /api/mcachievement/accounts/{type}/{uuid}/progress` | Replaces every record of an account, on each award. |
+
+Both use `{"progress":[{"achievementId":"first_steps","tier":1,"unlockedAt":1735000000000}]}`,
+where `unlockedAt` is epoch milliseconds, or null while locked.
+
+When the server cannot be reached, an award fails and says so. An account that was already in
+memory keeps the unlock, and the next award or the player's quit writes it. An account that
+could not be read is not changed, so a failure never replaces stored progress with less.
+
+Progress is read again when a player joins another server. Two servers that award the same
+account at the same moment can overwrite each other, so a plugin with accounts of its own, such
+as clans, should award them on one server, and call `unload` when it is done.
 
 ## Achievement definitions
 

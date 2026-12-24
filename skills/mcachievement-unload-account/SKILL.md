@@ -1,6 +1,6 @@
 ---
 name: mcachievement-unload-account
-description: Lets another plugin write the MCAchievement progress of an account again and drop it from memory. Use it when an account of your own, such as a disbanded clan, goes away or after awarding offline players.
+description: Lets another plugin drop the MCAchievement progress of an account from memory, writing first what is not stored yet. Use it when an account of your own, such as a disbanded clan, goes away or after awarding offline players.
 metadata:
   tags: agents/skill plugin/mcachievement
   updated: "2026-12-24"
@@ -98,7 +98,7 @@ new ClanAchievements().unload(clanId)
         .whenComplete((done, failure) -> { /* on failure the account stays in memory: try again */ });
 ```
 
-3. The function is `CompletableFuture<Void> unload(Account account)` of `io.github.mcbelial.mcachievement.common.MCAchievementProvider`. It does not accept `null`.
+3. The function is `CompletableFuture<Void> unload(Account account)` of `io.github.mcbelial.mcachievement.common.MCAchievementProvider`. It writes the progress only when the storage does not have it yet, for example after a failed award. It does not accept `null`.
 
 4. An account is `io.github.mcengine.mclibs.api.account.Account(String type, UUID uuid)`. `Account.player(uuid)` is a player. A plugin of your own uses its own lower-case snake_case type of at most 50 characters, such as `new Account("clan", clanId)`. The same UUID under two types is two accounts.
 

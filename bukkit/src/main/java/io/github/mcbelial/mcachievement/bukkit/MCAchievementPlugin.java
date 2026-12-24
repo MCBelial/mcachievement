@@ -91,7 +91,7 @@ public final class MCAchievementPlugin extends JavaPlugin {
     private MCAchievementProvider startProvider() {
         this.store = StorageConfig.open(getConfig(), getDataFolder());
         this.store.open().exceptionally(failure -> {
-            getLogger().log(Level.SEVERE, "Could not prepare achievement storage; progress will not be saved.",
+            getLogger().log(Level.SEVERE, "Achievement storage is not ready; progress is not saved until it answers.",
                     failure);
             return null;
         });

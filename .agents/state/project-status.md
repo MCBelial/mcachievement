@@ -15,7 +15,7 @@ updated: 2026-12-24
 
 - Skills for plugin developers under `skills/`: complete
 - One API file, `MCAchievementProvider`, registered with `ServicesManager`: complete, see [[0008-one-api-file]]
-- Per-account progress in SQLite (default) or memory, keyed by `(account_type, account_uuid, achievement_id)`: complete, see [[0005-player-accounts-in-shared-accounts-table]]
+- Per-account progress in SQLite (default), on the central server (`MCEngine/server-axum` 1.0.0 or newer) or in memory, keyed by `(account_type, account_uuid, achievement_id)`: complete, see [[0005-player-accounts-in-shared-accounts-table]] and [[0009-central-server-storage]]
 - Achievements defined under `achievements` in `config.yml`; `enable` ships `false`: complete, see [[0003-ship-disabled-by-default]]
 - MCAgents soft dependency with three tools in category `achievement` (`ListAchievementsTool`, `MyProgressTool`, `AwardAchievementTool`): complete, see [[0004-permission-node-per-tool]]
 - Asynchronous data layer with a RAM cache: complete, see [[async-and-threading]]
@@ -26,7 +26,7 @@ updated: 2026-12-24
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
 | Build and tests | `./gradlew build` | passed | 2026-12-24 |
-| Common tests | `./gradlew :common:test` | passed | 2026-12-23 |
+| Common tests | `./gradlew :common:test` | passed | 2026-12-24 |
 
 ## Versions and Environment
 
@@ -39,4 +39,4 @@ updated: 2026-12-24
 
 ## Last Change
 
-- [[2026-12-24-provider-api|One API File and Skills]]
+- [[2026-12-24-central-server|Central Server Storage]]

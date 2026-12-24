@@ -14,7 +14,7 @@ thread, and server code reaches storage only through `AchievementStorage`.
 
 ## When to Use
 
-- A new storage backend is added next to SQLite and memory.
+- A new storage backend is added next to SQLite, the central server and memory.
 
 ## Steps
 
@@ -26,10 +26,10 @@ thread, and server code reaches storage only through `AchievementStorage`.
    `wiki/information/accounts-and-storage.md`.
 2. **Open it through the facade.** Add a constant to `AchievementStorage.Backend` (which
    also makes `AchievementStorage.parse` accept the name), and a case in
-   `AchievementStorage.open`. Add an `open` overload when the backend needs more than a
+   `AchievementStorage.open`. Add a factory method, as `openCentral`, when the backend needs more than a
    file path. `bukkit` never names the backend class;
    `ArchitectureBoundaryTest` fails if it does.
-3. **Read its settings.** Read any new `database.<type>.*` keys in
+3. **Read its settings.** Read any new `database.<type>.*` or `central_server.*` keys in
    `bukkit/.../config/StorageConfig.open` and pass them to the facade.
 4. **Add the driver.** List a driver the server does not ship under `libraries` in
    `platforms/engine/src/main/resources/plugin.yml`, never shaded.

@@ -11,7 +11,7 @@ related:
 source-paths:
   - api/
   - common/
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Async and Threading
@@ -29,7 +29,8 @@ No database call blocks the game thread. Nothing in the plugin schedules work on
 
 ## Where the work runs
 
-* Persistence runs on a daemon `ExecutorService` and hands back a `CompletableFuture`.
+* SQLite runs on a daemon `ExecutorService`, the central server on the threads of the JDK HTTP client. Both hand back a `CompletableFuture`.
+* A save replaces every record of an account, so saves of one account never overlap and a failed read fails its future. See [[0009-central-server-storage]].
 * `common` answers from its RAM cache when the data is present, and loads through to
   storage asynchronously when it is not — so a downstream module never reads the database
   for data that is already held.
