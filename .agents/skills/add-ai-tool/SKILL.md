@@ -31,7 +31,7 @@ call ever blocks a thread.
    tool any player may use. A tool that changes progress returns a node such as `AchievementTools.AWARD_PERMISSION`
    and checks it in `execute`, as `AwardAchievementTool` does.
 4. **Register it.** Add the tool to `AchievementTools.create`, which
-   `MCAchievementPlugin` registers with MCAgents.
+   `MCAchievementLifecycle` registers with MCAgents.
 5. **Declare the node.** Add the node, with its default, to the `permissions` section of
    `platforms/engine/src/main/resources/plugin.yml`, as a child of
    `mcbelial.mcachievement.tool.*` when it defaults to `true`, or of
