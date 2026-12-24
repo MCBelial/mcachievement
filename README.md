@@ -4,8 +4,8 @@ An achievement system for Minecraft servers running **SpigotMC**, **PaperMC** or
 
 One jar serves all three, so there is nothing to choose and no second download.
 
-> **Status.** Achievements are defined in `config.yml`, saved to SQLite per
-> player account, and awarded through the API or the MCAgents
+> **Status.** Achievements are defined in `config.yml`, saved per player account
+> to SQLite or the MCEngine central server, and awarded through the API or the MCAgents
 > tools. Nothing is awarded by gameplay events yet and there are no commands. See
 > [What is not built yet](wiki/information/overview.md#what-is-not-built-yet).
 
@@ -17,7 +17,7 @@ The full documentation is in [`wiki/`](wiki/).
 |---|---|
 | [Overview](wiki/information/overview.md) | What the project is, and its current limits. |
 | [Architecture](wiki/information/architecture.md) | The modules and the storage boundary. |
-| [Accounts and storage](wiki/information/accounts-and-storage.md) | Player accounts, SQLite, and defining achievements. |
+| [Accounts and storage](wiki/information/accounts-and-storage.md) | Player accounts, SQLite, the central server, and defining achievements. |
 | [Building](wiki/guides/building.md) | Commands, the shaded jar, and a silent build failure. |
 | [Running the plugin](wiki/guides/running-the-plugin.md) | Installing on a server, and troubleshooting enable. |
 | [Releasing](wiki/guides/releasing.md) | How CI publishes and releases a version. |

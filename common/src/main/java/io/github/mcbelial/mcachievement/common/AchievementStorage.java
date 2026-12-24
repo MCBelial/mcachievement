@@ -1,6 +1,7 @@
 package io.github.mcbelial.mcachievement.common;
 
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
+import io.github.mcbelial.mcachievement.common.central.CentralAchievementStore;
 import io.github.mcbelial.mcachievement.common.storage.InMemoryAchievementStore;
 import io.github.mcbelial.mcachievement.common.storage.SqlAchievementStore;
 
@@ -25,7 +26,8 @@ import java.util.stream.Collectors;
  * architecture boundary test checks for.
  *
  * <p>Backends are added here as they are chosen, not speculatively: {@link Backend#SQLITE}
- * for a real server, {@link Backend#MEMORY} for tests and throwaway servers.
+ * for one server, {@link Backend#CENTRAL} for a network, {@link Backend#MEMORY} for tests and
+ * throwaway servers.
  */
 public final class AchievementStorage {
 
@@ -52,14 +54,20 @@ public final class AchievementStorage {
          * <p>The driver is {@code org.xerial:sqlite-jdbc}, which the server downloads
          * through the plugin.yml {@code libraries} section.
          */
-        SQLITE
+        SQLITE,
+
+        /**
+         * Progress on the MCEngine central server, shared by every server of a network.
+         * Opened with {@link AchievementStorage#openCentral(String, String, int)}.
+         */
+        CENTRAL
     }
 
     /** The SQLite JDBC driver class. */
     private static final String SQLITE_DRIVER = "org.sqlite.JDBC";
 
     /**
-     * Opens a backend.
+     * Opens a backend that lives on this machine.
      *
      * <p>Opening does no I/O. The shared accounts table and the progress table are created by
      * {@link AchievementStore#open()}, which the caller starts once at enable; every
@@ -78,7 +86,21 @@ public final class AchievementStorage {
         return switch (backend) {
             case MEMORY -> new InMemoryAchievementStore();
             case SQLITE -> openSqlite(Objects.requireNonNull(sqliteFile, "sqliteFile must not be null"));
+            case CENTRAL -> throw new IllegalArgumentException("central storage is opened with openCentral");
         };
+    }
+
+    /**
+     * Opens {@link Backend#CENTRAL}. Opening does no I/O.
+     *
+     * @param url            the base URL of the central server
+     * @param token          the server's {@code MCCENTRAL_SERVER_API_KEY}
+     * @param timeoutSeconds how long to wait for an answer, 1 or more
+     * @return the store
+     * @throws IllegalArgumentException if a value cannot be used
+     */
+    public static AchievementStore openCentral(final String url, final String token, final int timeoutSeconds) {
+        return new CentralAchievementStore(url, token, timeoutSeconds);
     }
 
     private static AchievementStore openSqlite(final Path file) {

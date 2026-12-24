@@ -38,13 +38,13 @@ class ArchitectureBoundaryTest {
         Path.of("../bukkit/src/main/java"), Path.of("../platforms"));
 
     /**
-     * Identifiers no server source may mention: the concrete backends and the package
+     * Identifiers no server source may mention: the concrete backends and the packages
      * they live in. The {@code AchievementStorage} facade is the way in and is deliberately
      * not listed.
      */
     private static final Pattern FORBIDDEN = Pattern.compile(
-        "\\b(InMemoryAchievementStore|SqlAchievementStore|StorageException)\\b"
-            + "|io\\.github\\.mcbelial\\.mcachievement\\.common\\.storage\\b");
+        "\\b(InMemoryAchievementStore|SqlAchievementStore|CentralAchievementStore|StorageException)\\b"
+            + "|io\\.github\\.mcbelial\\.mcachievement\\.common\\.(storage|central)\\b");
 
     @Test
     @DisplayName("Server code reaches storage only through the AchievementStorage facade")

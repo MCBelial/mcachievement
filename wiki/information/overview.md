@@ -3,8 +3,8 @@
 `mcachievement` is an achievement system for Minecraft servers running **SpigotMC**,
 **PaperMC** or **Folia**. One jar serves all three.
 
-Achievements are defined in `config.yml`, progress is saved to SQLite per
-account, and they are awarded through the API or the MCAgents tools. What does not
+Achievements are defined in `config.yml`, progress is saved per account
+to SQLite or the MCEngine central server, and they are awarded through the API or the MCAgents tools. What does not
 exist yet is gameplay that awards them on its own, and commands — see
 [What is not built yet](#what-is-not-built-yet).
 
@@ -22,7 +22,7 @@ exist yet is gameplay that awards them on its own, and commands — see
 * Registers an `MCAchievementProvider` through Bukkit's `ServicesManager` at enable time, so
   other plugins can obtain it rather than constructing it.
 * Loads achievement definitions from `config.yml` once into a registry, and account
-  progress through a RAM cache that loads through to SQLite asynchronously.
+  progress through a RAM cache that loads through to the storage asynchronously.
 * Keys progress by account, the player account for players, as described in
   [Accounts and storage](accounts-and-storage.md).
 * Gives MCAgents' AI agents three achievement tools when MCAgents is installed — see
@@ -36,8 +36,8 @@ These are deliberate and are not bugs:
 * **Nothing is awarded by gameplay events.** Achievements are defined in `config.yml` and
   awarded through the API; no listener awards one on its own yet.
 * **No commands.** Not designed yet.
-* **SQLite and memory storage only.** MySQL, PostgreSQL and the central server are not
-  offered.
+* **No storage of its own in MySQL or PostgreSQL.** To share progress between servers, use
+  the central server, which can keep its data in either.
 
 ## Facts
 

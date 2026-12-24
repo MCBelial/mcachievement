@@ -3,7 +3,7 @@ name: Agent Entry File
 description: Entry point for AI agents working in mcachievement. Summarizes the repository and links to detailed docs, skills, current state, and history.
 tags:
   - agents/entry
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Agent Entry File
@@ -11,13 +11,13 @@ updated: 2026-12-22
 > [!info] Audience
 > This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
-`mcachievement` builds MCAchievement, an achievement plugin for SpigotMC, PaperMC and Folia, shipped as one shaded engine jar. Achievements are defined in `config.yml`, progress is stored per account in SQLite, and MCAgents agents can list and award achievements through AI tools.
+`mcachievement` builds MCAchievement, an achievement plugin for SpigotMC, PaperMC and Folia, shipped as one shaded engine jar. Achievements are defined in `config.yml`, progress is stored per account in SQLite or on the MCEngine central server, and MCAgents agents can list and award achievements through AI tools.
 
 ## Tech Stack
 
 - Java 25 toolchain, Gradle wrapper, the `io.github.mcengine.build-logic` convention plugin, which also shades the engine jar.
 - Server API 26.3: `spigot-api` for `bukkit`.
-- SQLite storage through `sqlite-jdbc`, loaded by the server from `plugin.yml`.
+- Storage: SQLite through `sqlite-jdbc`, loaded by the server from `plugin.yml`, or the central server through the MCLibs `CentralHttpClient`.
 - JUnit tests in `common`, `tools` and `platforms/engine`.
 
 ## Repository Map
@@ -44,6 +44,7 @@ updated: 2026-12-22
 
 - MCLibs (required) provides the account key, the shared `accounts` table and the agent contract: [Decision 0007](.agents/decisions/0007-shared-code-from-mclibs.md).
 - MCAgents (optional) receives the `tools` module through the MCLibs `AgentService`; MCMultiverse and MCRealm share the `accounts` table and are soft dependencies: [Repository Rules](.agents/architecture/repository-rules.md), [Decision 0005](.agents/decisions/0005-player-accounts-in-shared-accounts-table.md).
+- The central server (`MCEngine/server-axum`, 1.0.0 or newer) as an alternative store, under `/api/mcachievement`: [Decision 0009](.agents/decisions/0009-central-server-storage.md).
 - MCEngine shared workflows and the `io.github.mcengine.build-logic` Gradle plugin: [Gradle Multi-Project Rules](.agents/gradle/gradle-multi-project.md), [Release Workflows](.agents/ci/release-workflows.md).
 
 ## Documentation

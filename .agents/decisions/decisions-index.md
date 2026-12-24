@@ -16,3 +16,4 @@ updated: 2026-12-24
 - 0006 superseded: [[0006-engine-compiles-against-folia-api-only|Compile the Engine Against the Folia API Only]]
 - 0007 accepted: [[0007-shared-code-from-mclibs|Shared Code from MCLibs]]
 - 0008 accepted: [[0008-one-api-file|One API File]]
+- 0009 accepted: [[0009-central-server-storage|Central Server Storage]]
