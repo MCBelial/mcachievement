@@ -31,7 +31,7 @@ updated: 2026-12-24
 
 ## Versions and Environment
 
-- `project-version=0.9.1` in `gradle.properties`.
+- `project-version=0.10.0` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[gradle-multi-project]].
 - Server APIs, set by the convention plugin: `spigot-api` 26.4 for `bukkit`.
 - The SQLite driver comes from MCLibs `0.5.0`. Tests: JUnit `6.1.3`, set by the convention plugin.
