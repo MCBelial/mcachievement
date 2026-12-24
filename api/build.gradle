@@ -1,4 +1,4 @@
 dependencies {
     // Account, the key of everything in this API. The MCLibs plugin provides it.
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.4.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
 }
