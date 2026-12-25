@@ -5,7 +5,7 @@ import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
 import io.github.mcbelial.mcachievement.bukkit.bridge.BukkitAchievementToolPort;
 import io.github.mcbelial.mcachievement.bukkit.config.AchievementsConfig;
 import io.github.mcbelial.mcachievement.bukkit.config.StorageConfig;
-import io.github.mcbelial.mcachievement.bukkit.listener.PlayerQuitListener;
+import io.github.mcbelial.mcachievement.bukkit.listener.PlayerAccountListener;
 import io.github.mcbelial.mcachievement.common.AchievementAwards;
 import io.github.mcbelial.mcachievement.common.MCAchievementProvider;
 import io.github.mcbelial.mcachievement.common.UnlockedAchievements;
@@ -19,6 +19,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 /**
@@ -29,6 +31,8 @@ import java.util.logging.Level;
  * constructing anything, and so is unaffected by this class's internals.
  */
 final class MCAchievementLifecycle {
+
+    private static final int CLOSE_SECONDS = 10;
 
     private final JavaPlugin plugin;
 
@@ -56,7 +60,7 @@ final class MCAchievementLifecycle {
 
         plugin.getServer().getServicesManager()
                 .register(MCAchievementProvider.class, this.provider, plugin, ServicePriority.Normal);
-        plugin.getServer().getPluginManager().registerEvents(new PlayerQuitListener(this.provider, plugin.getLogger()), plugin);
+        plugin.getServer().getPluginManager().registerEvents(new PlayerAccountListener(this.provider, plugin.getLogger()), plugin);
         registerAgentTools();
         PluginVersions.enable(plugin, "mcachievement", "mcbelial.mcachievement.command.version");
         plugin.getLogger().info("MCAchievement is enabled. Third-party plugins can request "
@@ -78,12 +82,19 @@ final class MCAchievementLifecycle {
         plugin.getServer().getServicesManager().unregisterAll(plugin);
         this.provider = null;
         if (this.store != null) {
-            // Queued behind every pending write, and not awaited: stop runs on a game
-            // thread, which must never block.
-            this.store.close();
+            closeStore();
             this.store = null;
         }
         plugin.getLogger().info("MCAchievement is disabled.");
+    }
+
+    /** Waits for the pending writes: a stopping server has no game thread left to protect. */
+    private void closeStore() {
+        try {
+            this.store.close().orTimeout(CLOSE_SECONDS, TimeUnit.SECONDS).join();
+        } catch (final CompletionException failure) {
+            plugin.getLogger().log(Level.WARNING, "The last achievement progress may not be saved.", failure.getCause());
+        }
     }
 
     /**

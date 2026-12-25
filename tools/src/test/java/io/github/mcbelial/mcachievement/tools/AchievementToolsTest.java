@@ -4,6 +4,7 @@ import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementCategory;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.api.agent.AgentTool;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import org.junit.jupiter.api.Test;
 
@@ -92,6 +93,12 @@ class AchievementToolsTest {
         String answer = new MyProgressTool(new StubPort())
                 .execute(Map.of(), new ToolCaller("server", UUID.randomUUID().toString())).join();
         assertTrue(answer.startsWith("Error:"), answer);
+    }
+
+    @Test
+    void onlyAwardingNeedsAConfirmation() {
+        assertEquals(List.of("achievement_award"), AchievementTools.create(new StubPort()).stream()
+                .filter(AgentTool::needsConfirmation).map(AgentTool::getName).toList());
     }
 
     @Test

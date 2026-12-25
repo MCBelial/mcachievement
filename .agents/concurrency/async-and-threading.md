@@ -11,7 +11,7 @@ related:
 source-paths:
   - api/
   - common/
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Async and Threading
@@ -30,7 +30,8 @@ No database call blocks the game thread. Nothing in the plugin schedules work on
 ## Where the work runs
 
 * SQLite runs on a daemon `ExecutorService`, the central server on the threads of the JDK HTTP client. Both hand back a `CompletableFuture`.
-* A save replaces every record of an account, so saves of one account never overlap and a failed read fails its future. See [[0009-central-server-storage]].
+* Saves of one account never overlap, and a failed read fails its future. The central server merges a save into what it has. See [[0009-central-server-storage]].
+* `MCAchievementLifecycle#stop` is the one place that waits: up to 10 seconds for the last writes, because a stopping server has no game thread left to protect.
 * `common` answers from its RAM cache when the data is present, and loads through to
   storage asynchronously when it is not — so a downstream module never reads the database
   for data that is already held.

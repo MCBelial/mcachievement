@@ -119,9 +119,11 @@ class MCAchievementProviderTest {
 
         // Registered on both sides of the award, so one runs between the load and the award
         // whichever order the load runs its callbacks in.
-        service.progressOf(this.player).thenRun(() -> cache.invalidate(this.player));
+        service.progressOf(this.player).thenRun(() -> cache.unload(this.player));
         final var award = service.award(this.player, "explorer");
-        service.progressOf(this.player).thenRun(() -> cache.invalidate(this.player));
+        service.progressOf(this.player).thenRun(() -> cache.unload(this.player));
+        // The account can be dropped during the second load too, which then is read once more.
+        store.finishLoad(saved);
         store.finishLoad(saved);
         store.finishLoad(saved);
 
@@ -150,6 +152,37 @@ class MCAchievementProviderTest {
         service.unload(this.player).join();
         assertEquals(4, store.saves.size());
         assertEquals("explorer", store.saves.getLast().getFirst().achievementId());
+    }
+
+    @Test
+    void anAwardMadeAgainAfterAFailedSaveAnswersOnce() {
+        final HeldStore store = new HeldStore();
+        final MCAchievementProvider service = service(store);
+        final var saved = service.award(this.player, "first_steps");
+        store.finishLoad(List.of());
+        saved.join();
+
+        store.failSaves = true;
+        assertTrue(service.award(this.player, "explorer").isCompletedExceptionally());
+        assertTrue(service.award(this.player, "first_steps").join().isEmpty(), "this one is stored");
+        store.failSaves = false;
+
+        assertTrue(service.award(this.player, "explorer").join().isPresent());
+        assertTrue(service.award(this.player, "explorer").join().isEmpty());
+    }
+
+    @Test
+    void aLoadTheAccountWasDroppedDuringIsNotKept() {
+        final HeldStore store = new HeldStore();
+        final MCAchievementProvider service = service(store);
+        service.progressOf(this.player);
+        service.unload(this.player).join();
+        store.finishLoad(List.of());
+
+        final var progress = service.progressOf(this.player);
+        store.finishLoad(List.of(AchievementProgress.locked(this.player, "explorer").unlockedAt(1, NOW)));
+
+        assertEquals(1, progress.join().size());
     }
 
     /** A store whose loads end when the test says so. */

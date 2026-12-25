@@ -94,7 +94,7 @@ public final class AchievementStorage {
      * Opens {@link Backend#CENTRAL}. Opening does no I/O.
      *
      * @param url            the base URL of the central server
-     * @param token          the server's {@code MCCENTRAL_SERVER_API_KEY}
+     * @param token          an issued key of the server, or its master key
      * @param timeoutSeconds how long to wait for an answer, 1 or more
      * @return the store
      * @throws IllegalArgumentException if a value cannot be used
@@ -111,7 +111,7 @@ public final class AchievementStorage {
             Class.forName(SQLITE_DRIVER, true, AchievementStorage.class.getClassLoader());
         } catch (final ClassNotFoundException missing) {
             throw new IllegalArgumentException("SQLite storage needs " + SQLITE_DRIVER
-                    + "; MCLibs 0.4.0 or newer provides it", missing);
+                    + "; MCLibs 0.7.0 or newer provides it", missing);
         }
         final String url = "jdbc:sqlite:" + file.toAbsolutePath();
         // SQLite checks the progress table's foreign key only on connections that ask.

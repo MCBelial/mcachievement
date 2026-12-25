@@ -52,7 +52,7 @@ repositories {
 dependencies {
     compileOnly 'io.github.mcbelial:mcachievement-api:0.10.0'
     compileOnly 'io.github.mcbelial:mcachievement-common:0.10.0'
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.7.0'
 }
 ```
 
@@ -126,7 +126,7 @@ No argument may be `null`.
 
 5. `io.github.mcbelial.mcachievement.api.model.AchievementProgress(Account account, String achievementId, int tier, Optional<Instant> unlockedAt)`. `isUnlocked()` is `true` when `unlockedAt` is present.
 
-6. A read keeps the account in memory. MCAchievement drops players when they quit. After you read many offline or own accounts, call `CompletableFuture<Void> unload(Account account)` for each.
+6. A read keeps the account in memory. MCAchievement drops players when they join and when they quit. After you read many offline or own accounts, call `CompletableFuture<Void> unload(Account account)` for each.
 
 ## Threads
 

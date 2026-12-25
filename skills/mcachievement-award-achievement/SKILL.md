@@ -51,7 +51,7 @@ repositories {
 dependencies {
     compileOnly 'io.github.mcbelial:mcachievement-api:0.10.0'
     compileOnly 'io.github.mcbelial:mcachievement-common:0.10.0'
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.7.0'
 }
 ```
 
@@ -104,7 +104,7 @@ new AchievementAwarder().award(player.getUniqueId(), "monster_hunter")
 
 4. An account is `io.github.mcengine.mclibs.api.account.Account(String type, UUID uuid)`. `Account.player(uuid)` is a player. A plugin of your own uses its own lower-case snake_case type of at most 50 characters, such as `new Account("clan", clanId)`. The same UUID under two types is two accounts. `CompletableFuture<Account> accountOf(UUID playerUuid)` answers the account of a player.
 
-5. The next read shows the unlock at once. The future completes when it is stored. A failed future means the storage could not be read or written. When the write failed, the unlock stays in memory, a second `award` answers empty, and `CompletableFuture<Void> unload(Account account)` writes it again.
+5. The next read shows the unlock at once. The future completes when it is stored. A failed future means the storage could not be read or written. When the write failed, the unlock stays in memory, and a second `award` writes it again and answers the record. `CompletableFuture<Void> unload(Account account)` writes it again too.
 
 6. After you award an offline or own account, call `unload(account)` so it does not stay in memory. MCAchievement does that for players who quit.
 

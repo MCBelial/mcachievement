@@ -4,7 +4,7 @@ description: Add one public function to MCAchievementProvider, the API file of M
 metadata:
   tags: agents/skill area/api
   related: "repository-rules"
-  updated: "2026-12-24"
+  updated: "2026-12-25"
 ---
 
 # Add a Provider Function
@@ -46,7 +46,7 @@ Main sources are under `common/src/main/java/io/github/mcbelial/mcachievement/co
    ```
 
 3. **Document it there only.** The Javadoc says what it does, each parameter, what the future holds and when it fails. The class comment already covers threads and `null`. The class that does the work checks for `null`.
-4. **Use it.** `MCAchievementLifecycle` passes the provider to `listener/PlayerQuitListener` and `bridge/BukkitAchievementToolPort` by constructor.
+4. **Use it.** `MCAchievementLifecycle` passes the provider to `listener/PlayerAccountListener` and `bridge/BukkitAchievementToolPort` by constructor.
 5. **Test** the class that does the work, under `common/src/test/java/`. `ArchitectureBoundaryTest` reads the source of the provider and fails on loops, streams, locks and static instances.
 6. **Update the user skill** in the same commit. `skills/mcachievement-*/SKILL.md` hold one job each for developers of other plugins (list, read progress, award, unload). Add the exact signature to the skill of that job, or add `skills/mcachievement-{verb}-{noun}/SKILL.md` in the same shape. The website publishes these files, so write only what a caller needs, and compile each Java example.
 7. **Update the docs**: `wiki/reference/api-surface.md`. A changed or removed function breaks other plugins: say so in the history entry.

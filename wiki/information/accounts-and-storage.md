@@ -66,30 +66,38 @@ database:
   type: central
 
 central_server:
-  url: "https://server.com"   # base URL, no trailing slash
-  token: ""                   # the server's MCCENTRAL_SERVER_API_KEY
+  url: "https://server.com"   # base URL, no trailing slash; https, except for this machine
+  token: ""                   # an issued key of the server, or its master key
   timeout_seconds: 10
 ```
 
-MCAchievement does not start while `url` is not an HTTP address or `token` is empty. Use
-`https`, because the token is sent with every request.
+MCAchievement does not start while `url` does not begin with `https://` (plain `http` is
+allowed only to a server on this machine) or `token` is empty. An issued key (`mcc_...`) is
+recommended: one per game server, scoped to what its plugins need. It signs each request and
+is never sent itself. The master key (`MCCENTRAL_SERVER_API_KEY`) works too.
 
 | Request | Meaning |
 |---|---|
 | `GET /health` | Asked once at start. When it fails, the console says so and MCAchievement keeps running. |
 | `GET /api/mcachievement/accounts/{type}/{uuid}/progress` | Reads an account, when it is first needed. |
-| `PUT /api/mcachievement/accounts/{type}/{uuid}/progress` | Replaces every record of an account, on each award. |
+| `PUT /api/mcachievement/accounts/{type}/{uuid}/progress` | Sends the records of an account, on each award. The server keeps every unlock it already has, so servers cannot delete each other's. |
 
 Both use `{"progress":[{"achievementId":"first_steps","tier":1,"unlockedAt":1735000000000}]}`,
 where `unlockedAt` is epoch milliseconds, or null while locked.
 
 When the server cannot be reached, an award fails and says so. An account that was already in
-memory keeps the unlock, and the next award or the player's quit writes it. An account that
+memory keeps the unlock, and the same award made again, the next award or the player's quit
+writes it. An account that
 could not be read is not changed, so a failure never replaces stored progress with less.
 
-Progress is read again when a player joins another server. Two servers that award the same
-account at the same moment can overwrite each other, so a plugin with accounts of its own, such
-as clans, should award them on one server, and call `unload` when it is done.
+Progress is read again each time a player joins. An account that is no player, such as a clan,
+stays in memory until its plugin calls `unload`, so an award made on another server does not show
+before that.
+
+## When the server stops
+
+MCAchievement waits up to 10 seconds for the last writes. When SQLite cannot be opened, for
+example because a backup holds the file, the next read or award tries again.
 
 ## Achievement definitions
 

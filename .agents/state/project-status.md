@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcachievement repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Project Status
@@ -26,18 +26,18 @@ updated: 2026-12-24
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | passed | 2026-12-24 |
-| Common tests | `./gradlew :common:test` | passed | 2026-12-24 |
+| Build and tests | `./gradlew build` | passed | 2026-12-25 |
+| Common tests | `./gradlew :common:test` | passed | 2026-12-25 |
 
 ## Versions and Environment
 
 - `project-version=0.10.0` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[gradle-multi-project]].
 - Server APIs, set by the convention plugin: `spigot-api` 26.4 for `bukkit`.
-- The SQLite driver comes from MCLibs `0.5.0`. Tests: JUnit `6.1.3`, set by the convention plugin.
+- The SQLite driver comes from MCLibs `0.7.0`. Tests: JUnit `6.1.3`, set by the convention plugin.
 - Tests exist in `common`, `tools` and `bukkit`.
-- Shared code from MCLibs `0.5.0` (`compileOnly`, `depend`): see [[0007-shared-code-from-mclibs]].
+- Shared code from MCLibs `0.7.0` (`compileOnly`, `depend`): see [[0007-shared-code-from-mclibs]].
 
 ## Last Change
 
-- [[2026-12-24-run-by-default|Run by Default]]
+- [[2026-12-25-security-audit|Security Audit]]

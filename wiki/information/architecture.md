@@ -20,7 +20,7 @@ build file holds only the dependencies it adds; a module that adds none has no b
 | `:api` | nothing | none | Contracts only: the `Achievement` / `AchievementProgress` records, the `AchievementCategory` enum and `AchievementStore`. Nothing in it runs, schedules, or loads. |
 | `:common` | `api` (`compileOnly`) | none | The RAM-first async data layer: `MCAchievementProvider` (the whole API), `AchievementCache`, `CachedAchievementRegistry`, `AchievementAwards`, `UnlockedAchievements`, and the storage implementations. |
 | `:tools` | `api` (`compileOnly`) | none | The AI tools, each an MCLibs `AgentTool`. See [AI tools](../reference/ai-tools.md). |
-| `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.4 | The plugin on every server: `MCAchievementLifecycle`, the config readers, the quit listener and what the AI tools need from the server. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
+| `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.4 | The plugin on every server: `MCAchievementLifecycle`, the config readers, the join and quit listener and what the AI tools need from the server. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
 
 `:api`, `:common`, `:bukkit` and `:tools` publish to GitHub Packages as `mcachievement-api`,
 `mcachievement-common`, `mcachievement-bukkit` and `mcachievement-tools`. `bukkit` is the one re-exposer: it
@@ -72,7 +72,7 @@ the forbidden pattern is widened until obeying it is impossible.
 ## The data layer
 
 `MCAchievementProvider` only delegates to the classes below. It is registered with Bukkit's
-`ServicesManager`, and the quit listener and AI tools call it too. The SQLite store runs every statement on one
+`ServicesManager`, and the join and quit listener and AI tools call it too. The SQLite store runs every statement on one
 daemon thread of its own. The central store sends asynchronous HTTP requests, one write at a time
 per account:
 
