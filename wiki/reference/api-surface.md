@@ -72,7 +72,7 @@ io.github.mcengine.mclibs.api.account.Account(String type, UUID uuid)
 ```
 
 The `account_type` + `account_uuid` pair every account-keyed plugin uses. It comes from
-MCLibs, so compile against `io.github.mcengine:plugin-libs-api` as well. Any lower-case
+MCLibs, so compile against `io.github.mcengine:mclibs-api` as well. Any lower-case
 snake_case type of up to 50 characters is accepted, such as `clan` for a plugin's own owners.
 `Account.player(uuid)` builds a player account. The same UUID under two types is two accounts. See
 [Accounts and storage](../information/accounts-and-storage.md).
