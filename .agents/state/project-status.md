@@ -9,7 +9,7 @@ updated: 2026-12-25
 # Project Status
 
 > [!abstract] Snapshot
-> mcachievement builds MCAchievement `0.10.0`, an achievement plugin with one universal jar for SpigotMC, PaperMC and Folia. Achievements are defined in `config.yml` and nothing awards them automatically yet. It needs the MCLibs plugin.
+> mcachievement builds MCAchievement `0.11.0`, an achievement plugin with one universal jar for SpigotMC, PaperMC and Folia. Achievements are defined in `config.yml` and nothing awards them automatically yet. It needs the MCLibs plugin.
 
 ## Implemented Capabilities
 
