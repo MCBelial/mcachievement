@@ -111,7 +111,7 @@ public final class AchievementStorage {
             Class.forName(SQLITE_DRIVER, true, AchievementStorage.class.getClassLoader());
         } catch (final ClassNotFoundException missing) {
             throw new IllegalArgumentException("SQLite storage needs " + SQLITE_DRIVER
-                    + "; MCLibs 0.7.0 or newer provides it", missing);
+                    + "; MCLibs 0.8.0 or newer provides it", missing);
         }
         final String url = "jdbc:sqlite:" + file.toAbsolutePath();
         // SQLite checks the progress table's foreign key only on connections that ask.

@@ -32,7 +32,7 @@ thread, and server code reaches storage only through `AchievementStorage`.
 3. **Read its settings.** Read any new `database.<type>.*` or `central_server.*` keys in
    `bukkit/.../config/StorageConfig.open` and pass them to the facade.
 4. **Add the driver.** A driver that MCLibs does not list yet goes into the `plugin.yml` of MCLibs
-   (`MCEngine/plugin-libs`) first, and MCLibs is released. Then add it as `compileOnly` in
+   (`MCEngine/mclibs`) first, and MCLibs is released. Then add it as `compileOnly` in
    `common/build.gradle`, at the version MCLibs lists. Never add a `libraries` block here and
    never shade a driver.
 5. **Ship the config.** Add the type to the storage comment and its block under `database`

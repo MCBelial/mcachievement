@@ -27,7 +27,7 @@ build file holds only the dependencies it adds; a module that adds none has no b
 declares `:api` and `:common` under `api` scoping, so a consumer of `bukkit` receives both
 transitively.
 
-[MCLibs](https://github.com/MCEngine/plugin-libs) is a hard dependency of the plugin: the account
+[MCLibs](https://github.com/MCEngine/mclibs) is a hard dependency of the plugin: the account
 key, the shared `accounts` table and the agent contract come from it. The modules compile
 against its libraries and never bundle them.
 

@@ -29,7 +29,7 @@ For what each module *does*, see [[repository-rules|Repository Rules]].
 
 ## The convention plugin owns the shared logic
 
-The root `build.gradle` applies `io.github.mcengine.build-logic` 0.5.0 from the Gradle
+The root `build.gradle` applies `io.github.mcengine.build-logic` 0.5.1 from the Gradle
 Plugin Portal and sets `mcengineBuild.pluginName` and, for the MCLibs libraries,
 `packageRepositories`. The plugin supplies group and version, the
 toolchain, UTF-8, the repositories, the server APIs, JUnit, the jar names, the `plugin.yml`
@@ -51,7 +51,7 @@ expansion, publishing and the shaded server jar.
 
 * **What the running server provides is ALWAYS `compileOnly`** and never bundled. The
   convention plugin puts a module's `compileOnly` dependencies on its test class path too.
-* **The MCLibs libraries (`plugin-libs-*`) are `compileOnly`** in the modules that use them:
+* **The MCLibs libraries (`mclibs-*`) are `compileOnly`** in the modules that use them:
   the MCLibs plugin provides them, see [[0007-shared-code-from-mclibs]].
 * Do not promote a `compileOnly` to `api` or `implementation` without a reason that survives
   review: `common` and `tools` must not drag `api` into the server jar twice.
