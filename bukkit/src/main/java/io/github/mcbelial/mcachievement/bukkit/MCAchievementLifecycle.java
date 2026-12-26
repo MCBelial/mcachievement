@@ -12,7 +12,9 @@ import io.github.mcbelial.mcachievement.common.UnlockedAchievements;
 import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
 import io.github.mcbelial.mcachievement.common.registry.CachedAchievementRegistry;
 import io.github.mcbelial.mcachievement.tools.AchievementTools;
+import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -48,7 +50,7 @@ final class MCAchievementLifecycle {
 
     /** Starts the plugin. */
     void start() {
-        plugin.saveDefaultConfig();
+        PluginSettings.load(plugin);
 
         try {
             this.provider = startProvider();
@@ -63,6 +65,7 @@ final class MCAchievementLifecycle {
         plugin.getServer().getPluginManager().registerEvents(new PlayerAccountListener(this.provider, plugin.getLogger()), plugin);
         registerAgentTools();
         PluginVersions.enable(plugin, "mcachievement", "mcbelial.mcachievement.command.version");
+        AgentCommands.enable(plugin, "mcachievement", "mcbelial.mcachievement.command");
         plugin.getLogger().info("MCAchievement is enabled. Third-party plugins can request "
                 + MCAchievementProvider.class.getName() + " from the services manager.");
     }
@@ -99,7 +102,7 @@ final class MCAchievementLifecycle {
 
     /**
      * Assembles the service: the configured store, the cache in front of it, the
-     * definitions from {@code config.yml}, and the provider that ties them together.
+     * definitions from the settings, and the provider that ties them together.
      *
      * @return the assembled provider
      */

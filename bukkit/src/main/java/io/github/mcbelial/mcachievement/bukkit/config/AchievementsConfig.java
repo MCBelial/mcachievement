@@ -11,7 +11,7 @@ import java.util.logging.Logger;
 
 /**
  * Reads the achievement definitions a server owner lists under {@code achievements:} in
- * {@code config.yml}.
+ * the settings.
  *
  * <p>Each key is an achievement id. A malformed entry is skipped with one warning naming
  * it, so a typo in one achievement never stops the plugin from enabling with the rest.

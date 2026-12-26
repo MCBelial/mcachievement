@@ -7,7 +7,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import java.io.File;
 
 /**
- * Opens the backend {@code database:} in {@code config.yml} names.
+ * Opens the backend {@code database:} in the settings name.
  *
  * <pre>
  * database:

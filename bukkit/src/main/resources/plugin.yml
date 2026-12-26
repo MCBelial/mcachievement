@@ -26,8 +26,8 @@ softdepend:
 commands:
   mcachievement:
     description: Check for a newer version of MCAchievement.
-    usage: /mcachievement version check
-    permission: mcbelial.mcachievement.command.version
+    usage: /mcachievement <ask|chat|version check>
+    permission: mcbelial.mcachievement.command.version;mcbelial.mcachievement.command.ask;mcbelial.mcachievement.command.chat
 
 permissions:
   mcbelial.mcachievement.tool.*:
@@ -49,9 +49,21 @@ permissions:
       mcbelial.mcachievement.tool.*: true
       mcbelial.mcachievement.agent.award: true
       mcbelial.mcachievement.command.version: true
+      mcbelial.mcachievement.command.ask: true
+      mcbelial.mcachievement.command.chat: true
+      mcbelial.mcachievement.command.settings: true
   mcbelial.mcachievement.agent.award:
     description: Let an AI agent acting for you award achievements through the achievement_award tool.
     default: op
   mcbelial.mcachievement.command.version:
     description: Check for a newer version with /mcachievement version check
+    default: op
+  mcbelial.mcachievement.command.ask:
+    description: Ask the AI about MCAchievement with /mcachievement ask. Needs MCAgentsChat.
+    default: true
+  mcbelial.mcachievement.command.chat:
+    description: Talk to the AI about MCAchievement with /mcachievement chat. Needs MCAgentsChat.
+    default: true
+  mcbelial.mcachievement.command.settings:
+    description: Let the AI read and change the settings of MCAchievement for you.
     default: op

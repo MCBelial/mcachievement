@@ -45,7 +45,7 @@ public final class MCAchievementProvider {
     /**
      * MCAchievement builds the only provider. Other plugins load it from the {@code ServicesManager}.
      *
-     * @param definitions the achievements of {@code config.yml}
+     * @param definitions the achievements of the settings
      * @param cache       progress in memory, in front of the storage
      * @param unlocked    what an account has unlocked
      * @param awards      awards achievements
