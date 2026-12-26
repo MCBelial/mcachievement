@@ -13,7 +13,7 @@ source-paths:
   - gradle.properties
   - common/build.gradle
   - tools/build.gradle
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Gradle Multi-Project Rules
@@ -69,7 +69,7 @@ expansion, publishing and the shaded server jar.
 ## Shading
 
 * `bukkit` bundles the other modules into `MCAchievement-{version}.jar`, with its own
-  `plugin.yml` and `config.yml`. No other module has a file of those names.
+  `plugin.yml` and `settings.yml`. No other module has a file of those names.
 * **No relocations are configured.** Every bundled module is part of this plugin, and
   the SQLite driver comes from MCLibs.
 

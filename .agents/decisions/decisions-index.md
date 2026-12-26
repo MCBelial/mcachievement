@@ -3,7 +3,7 @@ name: Decisions Index
 description: Numbered index of the significant technical decisions recorded for this repository.
 tags:
   - agents/decision
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Decisions Index
@@ -19,3 +19,4 @@ updated: 2026-12-24
 - 0009 accepted: [[0009-central-server-storage|Central Server Storage]]
 - 0010 accepted: [[0010-server-jar-in-bukkit|Server Jar in bukkit]]
 - 0011 accepted: [[0011-runs-by-default|Runs by Default]]
+- 0012 accepted: [[0012-settings-from-mclibs|Settings From MCLibs]]

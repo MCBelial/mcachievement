@@ -20,7 +20,7 @@ build file holds only the dependencies it adds; a module that adds none has no b
 | `:api` | nothing | none | Contracts only: the `Achievement` / `AchievementProgress` records, the `AchievementCategory` enum and `AchievementStore`. Nothing in it runs, schedules, or loads. |
 | `:common` | `api` (`compileOnly`) | none | The RAM-first async data layer: `MCAchievementProvider` (the whole API), `AchievementCache`, `CachedAchievementRegistry`, `AchievementAwards`, `UnlockedAchievements`, and the storage implementations. |
 | `:tools` | `api` (`compileOnly`) | none | The AI tools, each an MCLibs `AgentTool`. See [AI tools](../reference/ai-tools.md). |
-| `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.4 | The plugin on every server: `MCAchievementLifecycle`, the config readers, the join and quit listener and what the AI tools need from the server. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
+| `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.4 | The plugin on every server: `MCAchievementLifecycle`, the config readers, the join and quit listener and what the AI tools need from the server. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 
 `:api`, `:common`, `:bukkit` and `:tools` publish to GitHub Packages as `mcachievement-api`,
 `mcachievement-common`, `mcachievement-bukkit` and `mcachievement-tools`. `bukkit` is the one re-exposer: it
@@ -79,7 +79,7 @@ per account:
 * **`AchievementCache`** publishes the **in-flight future**, not the value. N concurrent
   readers of a cold key produce one load, not N. A change is checked, applied and handed to
   the store as one step per account, so two awards at the same moment cannot both succeed.
-* **`CachedAchievementRegistry`** holds the definitions read from `config.yml` and never changes
+* **`CachedAchievementRegistry`** holds the definitions read from the settings and never changes
   after enable, so any thread may read it.
 * **`AchievementAwards`** unlocks in the cache first and then in the store.
 * **`UnlockedAchievements`** answers what an account unlocked and its score.

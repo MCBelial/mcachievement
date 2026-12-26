@@ -4,7 +4,7 @@ description: Steps for adding a database.type backend behind the AchievementStor
 metadata:
   tags: agents/skill area/storage
   related: "async-and-threading repository-rules"
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Add a Storage Backend
@@ -36,7 +36,7 @@ thread, and server code reaches storage only through `AchievementStorage`.
    `common/build.gradle`, at the version MCLibs lists. Never add a `libraries` block here and
    never shade a driver.
 5. **Ship the config.** Add the type to the storage comment and its block under `database`
-   in `bukkit/src/main/resources/config.yml`.
+   in `bukkit/src/main/resources/settings.yml`.
 6. **Test.** Add a test under
    `common/src/test/java/io/github/mcbelial/mcachievement/common/storage/` that opens the
    backend through `AchievementStorage`, as `SqlAchievementStoreTest` does. Run `./gradlew build`. `GITHUB_ACTOR` and `GITHUB_TOKEN` (`read:packages`) must be in the environment, because the MCLibs libraries come from GitHub Packages.

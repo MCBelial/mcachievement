@@ -14,7 +14,7 @@ source-paths:
   - tools/
   - bukkit/
   - gradle.properties
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Repository Rules
@@ -44,7 +44,7 @@ Module graph and scoping: [[gradle-multi-project|Gradle Multi-Project Rules]]. T
 * **`bukkit` compiles against `spigot-api`.** It is shared by SpigotMC, PaperMC and Folia,
   so it uses only the surface all three provide: no Adventure, no Paper-only types.
 * **One universal jar, one entry point.** `MCAchievementPlugin` in `bukkit` is the `main`
-  on every server. The module also holds `plugin.yml` and `config.yml` and builds the
+  on every server. The module also holds `plugin.yml` and `settings.yml` and builds the
   server jar.
 * **The family layout.** `api`, `common`, `tools` and `bukkit`:
   [[0001-adopt-the-family-module-layout]].
