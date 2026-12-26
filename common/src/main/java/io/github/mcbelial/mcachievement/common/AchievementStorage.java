@@ -113,6 +113,8 @@ public final class AchievementStorage {
             throw new IllegalArgumentException("SQLite storage needs " + SQLITE_DRIVER
                     + "; MCLibs 0.8.0 or newer provides it", missing);
         }
+        // SQLite creates the file, but not the folder it is in.
+        file.toAbsolutePath().getParent().toFile().mkdirs();
         final String url = "jdbc:sqlite:" + file.toAbsolutePath();
         // SQLite checks the progress table's foreign key only on connections that ask.
         final Properties properties = new Properties();
