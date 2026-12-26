@@ -34,6 +34,15 @@ class SqlAchievementStoreTest {
     }
 
     @Test
+    void createsTheFolderOfTheFile() {
+        final Path file = this.folder.resolve("plugins/MCAchievement/mcachievement.db");
+        final var store = AchievementStorage.open(AchievementStorage.Backend.SQLITE, file);
+        store.open().join();
+        store.close().join();
+        assertTrue(file.toFile().isFile());
+    }
+
+    @Test
     void savesAndLoadsByAccount() {
         final var store = AchievementStorage.open(AchievementStorage.Backend.SQLITE, this.folder.resolve("test.db"));
         final UUID uuid = UUID.randomUUID();
