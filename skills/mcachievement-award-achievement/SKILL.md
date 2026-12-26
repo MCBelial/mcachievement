@@ -3,7 +3,7 @@ name: mcachievement-award-achievement
 description: Lets another plugin unlock an achievement of MCAchievement for a player or other account. Use it when an event in your plugin, such as a boss kill or a finished quest, earns an achievement.
 metadata:
   tags: agents/skill plugin/mcachievement
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Award an Achievement of MCAchievement
@@ -14,7 +14,7 @@ MCAchievement unlocks nothing by itself from game events. Your plugin decides wh
 
 - Something in your plugin earns an achievement the server owner defined.
 
-Not for defining achievements: the owner lists them under `achievements` in `plugins/MCAchievement/config.yml`. There is no way to take one back.
+Not for defining achievements: the owner lists them under `achievements` in the settings of MCAchievement. There is no way to take one back.
 
 ## Prerequisites
 
@@ -51,7 +51,7 @@ repositories {
 dependencies {
     compileOnly 'io.github.mcbelial:mcachievement-api:0.11.1'
     compileOnly 'io.github.mcbelial:mcachievement-common:0.11.1'
-    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
 }
 ```
 

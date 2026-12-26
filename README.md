@@ -4,9 +4,9 @@ An achievement system for Minecraft servers running **SpigotMC**, **PaperMC** or
 
 One jar serves all three, so there is nothing to choose and no second download.
 
-> **Status.** Achievements are defined in `config.yml`, saved per player account
+> **Status.** Achievements are defined in the settings, saved per player account
 > to SQLite or the MCEngine central server, and awarded through the API or the MCAgents
-> tools. Nothing is awarded by gameplay events yet, and the only command is the version check. See
+> tools. Nothing is awarded by gameplay events yet, and the only commands are `ask`, `chat` and the version check. See
 > [What is not built yet](wiki/information/overview.md#what-is-not-built-yet).
 
 ## Documentation
@@ -33,8 +33,14 @@ The full documentation is in [`wiki/`](wiki/).
 Set `GITHUB_ACTOR` and `GITHUB_TOKEN` first: the MCLibs libraries come from GitHub Packages.
 The artifact is `build/libs/MCAchievement-<version>.jar`. Copy it into a
 SpigotMC, PaperMC or Folia server's `plugins/` directory, next to
-[MCLibs](https://github.com/MCEngine/mclibs) 0.8.0 or newer. Full instructions in
+[MCLibs](https://github.com/MCEngine/mclibs) 0.9.0 or newer. Full instructions in
 [Running the plugin](wiki/guides/running-the-plugin.md).
+
+## Ask the AI
+
+`/mcachievement ask <text>` asks the AI one question, and `/mcachievement chat` starts a conversation. The AI gets only the tools of MCAchievement that you
+may use, so an answer costs few tokens. Operators can change settings this way too. It needs MCAgents and MCAgentsChat. See
+[Ask the AI](wiki/guides/running-the-plugin.md#ask-the-ai) and [the settings](wiki/information/accounts-and-storage.md).
 
 ## Using it from another plugin
 
@@ -47,7 +53,7 @@ final RegisteredServiceProvider<MCAchievementProvider> registration =
 ```
 
 That class is `io.github.mcbelial.mcachievement.common.MCAchievementProvider`, the whole API.
-Its functions are is in [API surface](wiki/reference/api-surface.md).
+Its functions are in [API surface](wiki/reference/api-surface.md).
 
 ## Skills
 

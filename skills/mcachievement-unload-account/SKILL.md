@@ -3,7 +3,7 @@ name: mcachievement-unload-account
 description: Lets another plugin drop the MCAchievement progress of an account from memory, writing first what is not stored yet. Use it when an account of your own, such as a disbanded clan, goes away or after awarding offline players.
 metadata:
   tags: agents/skill plugin/mcachievement
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Unload an Account of MCAchievement
@@ -52,7 +52,7 @@ repositories {
 dependencies {
     compileOnly 'io.github.mcbelial:mcachievement-api:0.11.1'
     compileOnly 'io.github.mcbelial:mcachievement-common:0.11.1'
-    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
 }
 ```
 

@@ -2,7 +2,7 @@
 
 When [MCAgents](https://github.com/MCPaimon/mcagents) is installed, MCAchievement registers
 three tools with it at enable, filed under the MCAgents category `achievement`. MCAgents is a
-**soft dependency**: it needs 7.0.0 or newer, which offers its agents to other plugins through
+**soft dependency**: it needs 9.0.0 or newer, which offers its agents to other plugins through
 the MCLibs `AgentService`. Without it the enable log says so once and nothing else changes.
 
 | Tool | Who may call it | What it does |

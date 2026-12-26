@@ -3,7 +3,7 @@ name: mcachievement-read-progress
 description: Lets another plugin read which achievements of MCAchievement a player or other account unlocked, when, and its score. Use it for leaderboards, rank gates and profile menus.
 metadata:
   tags: agents/skill plugin/mcachievement
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Read Achievement Progress of MCAchievement
@@ -52,7 +52,7 @@ repositories {
 dependencies {
     compileOnly 'io.github.mcbelial:mcachievement-api:0.11.1'
     compileOnly 'io.github.mcbelial:mcachievement-common:0.11.1'
-    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
 }
 ```
 

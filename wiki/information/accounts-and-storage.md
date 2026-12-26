@@ -12,9 +12,28 @@ the profession worn never moves a player's progress.
 Other plugins resolve a player's account through `MCAchievementProvider#accountOf` rather
 than deciding for themselves — see the [API surface](../reference/api-surface.md).
 
+## Settings
+
+MCAchievement has no `config.yml`. MCLibs keeps the settings of every plugin in one database, and all servers that
+share this database have the same settings. Without any setup, MCAchievement runs on the defaults below.
+
+There are two ways to change a setting:
+
+* **Ask the AI:** `/mcachievement chat` or `/mcachievement ask <text>`, such as "give the explorer achievement 20 points". This needs MCAgents and
+  MCAgentsChat, and the node `mcbelial.mcachievement.command.settings`, which operators have. The AI never gets a password, token or key:
+  you type it in the chat when you are asked, and it goes straight into the database, encrypted.
+* **By hand:** write only the keys you want to change into a new `plugins/MCAchievement/config.yml` and restart. The plugin
+  moves them into the database and renames the file to `config.yml.moved`. An old `config.yml` moves the same way.
+
+A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
+explains how servers share settings, the key file, and settings of one server only.
+
+When MCLibs uses a shared database that MCAchievement supports, MCAchievement keeps its data there too. Set `database.type` only when MCAchievement should use
+another one.
+
 ## Storage
 
-`database.type` in `config.yml` picks the backend. A fresh install uses SQLite, so nothing has to
+`database.type` in the settings picks the backend. A fresh install uses SQLite, so nothing has to
 be set up first:
 
 | Type | What it is |
@@ -101,8 +120,8 @@ example because a backup holds the file, the next read or award tries again.
 
 ## Achievement definitions
 
-Definitions are configuration, not player data, and are never stored in the database. Each
-key under `achievements:` in `config.yml` is an achievement id:
+Definitions are settings, not player data. Each
+key under `achievements:` in the settings is an achievement id:
 
 ```yaml
 achievements:

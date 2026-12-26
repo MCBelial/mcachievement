@@ -3,12 +3,12 @@ name: mcachievement-list-achievements
 description: Lets another plugin list the achievements of MCAchievement and look one up, with its name, category and points. Use it to show a menu or to check that an achievement id exists.
 metadata:
   tags: agents/skill plugin/mcachievement
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # List the Achievements of MCAchievement
 
-The server owner defines achievements in `config.yml` of MCAchievement. This skill reads them.
+The server owner defines achievements in the settings of MCAchievement. This skill reads them.
 
 ## When to Use
 
@@ -52,7 +52,7 @@ repositories {
 dependencies {
     compileOnly 'io.github.mcbelial:mcachievement-api:0.11.1'
     compileOnly 'io.github.mcbelial:mcachievement-common:0.11.1'
-    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
 }
 ```
 
@@ -116,7 +116,7 @@ public final class AchievementList {
 | `Optional<Achievement> definition(String achievementId)` | The achievement with this id. Do not pass `null` |
 | `List<Achievement> definitionsIn(AchievementCategory category)` | The achievements of one category |
 
-3. `io.github.mcbelial.mcachievement.api.model.Achievement(String id, AchievementCategory category, String nameKey, String descriptionKey, String iconKey, int points, boolean hidden)`. `nameKey`, `descriptionKey` and `iconKey` hold the `name`, `description` and `icon` text of `config.yml`. Do not show a `hidden` achievement to a player who has not unlocked it.
+3. `io.github.mcbelial.mcachievement.api.model.Achievement(String id, AchievementCategory category, String nameKey, String descriptionKey, String iconKey, int points, boolean hidden)`. `nameKey`, `descriptionKey` and `iconKey` hold the `name`, `description` and `icon` text of the settings. Do not show a `hidden` achievement to a player who has not unlocked it.
 
 4. `io.github.mcbelial.mcachievement.api.model.AchievementCategory` is `PROGRESSION`, `EXPLORATION`, `COMBAT`, `GATHERING` or `SPECIAL`. `getCode()` is the lower-case name, and `fromCode(code)` answers `null` for an unknown code.
 
@@ -130,5 +130,5 @@ The list is empty, `exists` answers `false` and the count is `0`.
 
 ## Verification
 
-1. With the default `config.yml`, `exists("explorer")` answers `true` and `visibleNames` holds `Explorer`.
+1. With the default settings, `exists("explorer")` answers `true` and `visibleNames` holds `Explorer`.
 2. Remove MCAchievement. Your plugin starts with no error and the list is empty.
