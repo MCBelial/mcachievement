@@ -39,6 +39,7 @@ updated: 2026-12-24
 - Module contents, verification and version carriers: [Repository Rules](.agents/architecture/repository-rules.md).
 - Module scoping, publishing and shading: [Gradle Multi-Project Rules](.agents/gradle/gradle-multi-project.md).
 - Never block the game thread: [Async and Threading](.agents/concurrency/async-and-threading.md).
+- `AchievementAwards` writes every unlock to the log of MCLibs. A new function that changes progress writes its own entry.
 
 ## External Integrations
 

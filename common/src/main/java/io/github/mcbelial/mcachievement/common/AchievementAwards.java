@@ -4,6 +4,9 @@ import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
 import io.github.mcbelial.mcachievement.common.registry.CachedAchievementRegistry;
 import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.common.log.LogContext;
+import io.github.mcengine.mclibs.common.log.LogDraft;
+import io.github.mcengine.mclibs.common.log.PluginLog;
 
 import java.time.Clock;
 import java.util.ArrayList;
@@ -21,20 +24,24 @@ public final class AchievementAwards {
     private final CachedAchievementRegistry definitions;
     private final AchievementCache cache;
     private final Clock clock;
+    private final PluginLog log;
 
     /**
      * @param definitions the loaded achievements
      * @param cache       the progress cache
      * @param clock       supplies unlock times, passed in so tests are deterministic
+     * @param log         where every unlock is written
      */
     public AchievementAwards(
             final CachedAchievementRegistry definitions,
             final AchievementCache cache,
-            final Clock clock) {
+            final Clock clock,
+            final PluginLog log) {
 
         this.definitions = Objects.requireNonNull(definitions, "definitions must not be null");
         this.cache = Objects.requireNonNull(cache, "cache must not be null");
         this.clock = Objects.requireNonNull(clock, "clock must not be null");
+        this.log = Objects.requireNonNull(log, "log must not be null");
     }
 
     /**
@@ -54,10 +61,18 @@ public final class AchievementAwards {
             return CompletableFuture.completedFuture(Optional.empty());
         }
 
+        final LogContext now = LogContext.current();
         final AchievementProgress unlocked =
                 AchievementProgress.locked(account, achievementId).unlockedAt(1, this.clock.instant());
         return this.cache.update(account, records -> withUnlock(records, unlocked))
-                .thenApply(changed -> changed ? Optional.of(unlocked) : Optional.empty());
+                .thenApply(changed -> {
+                    if (!changed) {
+                        return Optional.empty();
+                    }
+                    now.run(() -> this.log.record(LogDraft.activity("achievement.unlocked").account(account)
+                            .with("achievement", achievementId)));
+                    return Optional.of(unlocked);
+                });
     }
 
     /** Returns the records with the unlock in place, or the same instance when it already was. */

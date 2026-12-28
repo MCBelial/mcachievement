@@ -48,10 +48,11 @@ class PluginDescriptorTest {
     void everySubcommandOpensTheCommandAndHasItsNode() {
         final String prefix = "mcbelial.mcachievement.command.";
         // Any one of the nodes is enough for the command itself.
-        assertEquals(prefix + "version;" + prefix + "ask;" + prefix + "chat",
+        assertEquals(prefix + "version;" + prefix + "ask;" + prefix + "chat;" + prefix + "log",
                 this.descriptor.getString("commands.mcachievement.permission"));
         assertDefault(prefix + "version", "op");
         assertDefault(prefix + "settings", "op");
+        assertDefault(prefix + "log", "op");
         assertDefault(prefix + "ask", "true");
         assertDefault(prefix + "chat", "true");
     }

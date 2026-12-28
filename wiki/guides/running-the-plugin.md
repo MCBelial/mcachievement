@@ -9,7 +9,7 @@
    ```
 
 2. Drop that one file into your server's `plugins/` directory, next to
-   [MCLibs](https://github.com/MCEngine/mclibs) 0.9.0 or newer. MCAchievement does not load
+   [MCLibs](https://github.com/MCEngine/mclibs) 0.14.0 or newer. MCAchievement does not load
    without it.
 
 3. Start the server. MCAchievement runs at once and keeps its data in a SQLite file in
@@ -47,6 +47,20 @@ These need MCAgents and MCAgentsChat. The AI gets only the tools of this plugin 
 costs few tokens. It asks before it changes something, as your `/agents mode` says. Wait for an answer before you send
 the next message. Everyone has both permissions.
 Changing settings also needs `mcbelial.mcachievement.command.settings`, which operators have.
+
+## Event and audit log
+
+MCAchievement writes what happens to the log of MCLibs. `/mcachievement log events` shows it, and `/mcachievement log audit` shows who changed what.
+Both need `mcbelial.mcachievement.command.log`, which operators have. Whoever has it can also ask the AI, with `/mcachievement ask`.
+
+| Entry | Log | What it says |
+| --- | --- | --- |
+| `achievement.unlocked` | event | A player unlocked an achievement, and which one. |
+
+Every use of a command, every menu a player opens, every use of an AI tool, each changed setting, failed and slow
+database calls, warnings, the start and the stop are written too. The log never holds chat, passwords, tokens, keys,
+addresses, coordinates or items. [The log of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/logs.md)
+explains the filters and how long entries are kept.
 
 ## Local development against a test server
 
