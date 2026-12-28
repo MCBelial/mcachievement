@@ -14,8 +14,10 @@ import io.github.mcbelial.mcachievement.common.registry.CachedAchievementRegistr
 import io.github.mcbelial.mcachievement.tools.AchievementTools;
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
+import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
 import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
+import io.github.mcengine.mclibs.common.log.PluginLog;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -66,6 +68,7 @@ final class MCAchievementLifecycle {
         registerAgentTools();
         PluginVersions.enable(plugin, "mcachievement", "mcbelial.mcachievement.command.version");
         AgentCommands.enable(plugin, "mcachievement", "mcbelial.mcachievement.command");
+        PluginLogs.enable(plugin, "mcachievement", "mcbelial.mcachievement.command");
         plugin.getLogger().info("MCAchievement is enabled. Third-party plugins can request "
                 + MCAchievementProvider.class.getName() + " from the services manager.");
     }
@@ -107,7 +110,10 @@ final class MCAchievementLifecycle {
      * @return the assembled provider
      */
     private MCAchievementProvider startProvider() {
-        this.store = StorageConfig.open(plugin.getConfig(), plugin.getDataFolder());
+        final PluginLog log = PluginLogs.of(plugin);
+        // The store always saves every record of an account, so the awards say which one is new.
+        this.store = log.observe(AchievementStore.class, StorageConfig.open(plugin.getConfig(), plugin.getDataFolder()),
+                (method, arguments, answer) -> null);
         this.store.open().exceptionally(failure -> {
             plugin.getLogger().log(Level.SEVERE, "Achievement storage is not ready; progress is not saved until it answers.",
                     failure);
@@ -120,6 +126,6 @@ final class MCAchievementLifecycle {
         final CachedAchievementRegistry registry = new CachedAchievementRegistry(definitions);
         final AchievementCache cache = new AchievementCache(this.store);
         return new MCAchievementProvider(registry, cache, new UnlockedAchievements(registry, cache),
-                new AchievementAwards(registry, cache, Clock.systemUTC()));
+                new AchievementAwards(registry, cache, Clock.systemUTC(), log));
     }
 }

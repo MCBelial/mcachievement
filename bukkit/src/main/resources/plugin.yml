@@ -28,7 +28,7 @@ commands:
     description: Check for a newer version of MCAchievement.
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /mcachievement help
-    permission: mcbelial.mcachievement.command.version;mcbelial.mcachievement.command.ask;mcbelial.mcachievement.command.chat
+    permission: mcbelial.mcachievement.command.version;mcbelial.mcachievement.command.ask;mcbelial.mcachievement.command.chat;mcbelial.mcachievement.command.log
 
 permissions:
   mcbelial.mcachievement.tool.*:
@@ -53,6 +53,7 @@ permissions:
       mcbelial.mcachievement.command.ask: true
       mcbelial.mcachievement.command.chat: true
       mcbelial.mcachievement.command.settings: true
+      mcbelial.mcachievement.command.log: true
   mcbelial.mcachievement.agent.award:
     description: Let an AI agent acting for you award achievements through the achievement_award tool.
     default: op
@@ -67,4 +68,7 @@ permissions:
     default: true
   mcbelial.mcachievement.command.settings:
     description: Let the AI read and change the settings of MCAchievement for you.
+    default: op
+  mcbelial.mcachievement.command.log:
+    description: Read the event log and the audit log of MCAchievement with /mcachievement log, also through the AI.
     default: op

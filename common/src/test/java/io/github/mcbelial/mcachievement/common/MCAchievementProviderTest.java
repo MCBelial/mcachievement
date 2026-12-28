@@ -7,6 +7,7 @@ import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
 import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
 import io.github.mcbelial.mcachievement.common.registry.CachedAchievementRegistry;
 import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.common.log.PluginLog;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -52,7 +53,20 @@ class MCAchievementProviderTest {
         final CachedAchievementRegistry registry =
                 new CachedAchievementRegistry(List.of(achievement("explorer", 10), achievement("first_steps", 5)));
         return new MCAchievementProvider(registry, cache, new UnlockedAchievements(registry, cache),
-                new AchievementAwards(registry, cache, Clock.fixed(NOW, ZoneOffset.UTC)));
+                new AchievementAwards(registry, cache, Clock.fixed(NOW, ZoneOffset.UTC), PluginLog.to(entry -> { })));
+    }
+
+    @Test
+    void onlyAnUnlockIsWritten() {
+        final List<String> written = new ArrayList<>();
+        final AchievementCache cache = new AchievementCache(sqlite());
+        final CachedAchievementRegistry registry = new CachedAchievementRegistry(List.of(achievement("explorer", 10)));
+        final AchievementAwards awards = new AchievementAwards(registry, cache, Clock.systemUTC(),
+                PluginLog.to(entry -> written.add(entry.type() + " " + entry.playerId() + " " + entry.attributes())));
+        awards.award(this.player, "nope").join();
+        awards.award(this.player, "explorer").join();
+        awards.award(this.player, "explorer").join();
+        assertEquals(List.of("achievement.unlocked " + this.player.uuid() + " {achievement=explorer}"), written);
     }
 
     @Test
