@@ -69,7 +69,7 @@ expansion, publishing and the shaded server jar.
 ## Shading
 
 * `bukkit` bundles the other modules into `MCAchievement-{version}.jar`, with its own
-  `plugin.yml` and `settings.yml`. No other module has a file of those names.
+  `plugin.yml`. No other module has a file of that name.
 * **No relocations are configured.** Every bundled module is part of this plugin, and
   the SQLite driver comes from MCLibs.
 
