@@ -9,7 +9,7 @@
    ```
 
 2. Drop that one file into your server's `plugins/` directory, next to
-   [MCLibs](https://github.com/MCEngine/mclibs) 0.14.0 or newer. MCAchievement does not load
+   [MCLibs](https://github.com/MCEngine/mclibs) 0.15.0 or newer. MCAchievement does not load
    without it.
 
 3. Start the server. MCAchievement runs at once and keeps its data in a SQLite file in
