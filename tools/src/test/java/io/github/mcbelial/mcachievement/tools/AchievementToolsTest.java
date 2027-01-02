@@ -44,6 +44,13 @@ class AchievementToolsTest {
     }
 
     @Test
+    void onlyAwardingCanBeAReward() {
+        assertEquals(List.of("achievement_award"), this.tools.stream()
+                .filter(tool -> tool.getCategories().contains(AgentTool.REWARD_CATEGORY))
+                .map(AgentTool::getName).toList());
+    }
+
+    @Test
     void whatChangesDataNeedsAConfirmation() {
         assertEquals(List.of("achievement_create", "achievement_edit", "achievement_delete", "achievement_award",
                         "achievement_revoke", "achievement_reward_retry"),
