@@ -91,9 +91,15 @@ class TriggersAndRewardsTest {
         final MCAchievementProvider provider = provider(null, null);
         provider.save(Fixtures.rewarded("zombies")).join();
 
+        Fixtures.WARNINGS.clear();
+        Fixtures.MESSAGES.clear();
+
         provider.award(this.player, "zombies").join();
 
         assertEquals(List.of("achievement.unlocked", "achievement.reward_failed"), this.written);
+        assertEquals(List.of("Achievement unlocked: Zombie slayer"), Fixtures.MESSAGES);
+        assertTrue(Fixtures.WARNINGS.getFirst().startsWith(
+                "The reward title_give of 'zombies' failed for Steve. Error: No reward tool"), Fixtures.WARNINGS.toString());
     }
 
     @Test
@@ -150,13 +156,22 @@ class TriggersAndRewardsTest {
         }, () -> Optional.of(agents()));
         final Map<String, Object> create = Map.of("id", "zombies", "name", "Zombie slayer", "trigger", "kill",
                 "target", "minecraft:zombie", "count", 100.0,
-                "rewards", List.of(Map.of("tool", "title_give", "arguments", Map.of("player", "{player}"))));
+                "rewards", List.of(Map.of("tool", "title_give", "arguments", Map.of("player", "{player}", "title", "slayer"))));
 
         final String refused = actions.run("create", ToolCaller.player(editor), create).join();
         assertTrue(refused.startsWith("Error: You need the permission title.give"), refused);
-        assertEquals("Created zombies.", actions.run("create", ToolCaller.SERVER, create).join());
-        assertEquals("Changed zombies.",
-                actions.run("edit", ToolCaller.player(editor), Map.of("id", "zombies", "name", "Slayer")).join());
+        for (final Map<String, Object> wrong : List.<Map<String, Object>>of(Map.of("player", "{player}"),
+                Map.of("player", "Steve", "title", "slayer"),
+                Map.of("player", "{player}", "title", "slayer", "name", "x"))) {
+            final String answer = actions.run("create", ToolCaller.SERVER, Map.of("id", "zombies",
+                    "rewards", List.of(Map.of("tool", "title_give", "arguments", wrong)))).join();
+            assertTrue(answer.startsWith("Error: The reward title_give "), answer);
+        }
+        assertEquals("Created zombies.\nTrigger: kill zombie, count 100\nReward: title_give {player={player}, title=slayer}",
+                actions.run("create", ToolCaller.SERVER, create).join().replace("{title=slayer, player={player}}",
+                        "{player={player}, title=slayer}"));
+        assertTrue(actions.run("edit", ToolCaller.player(editor), Map.of("id", "zombies", "name", "Slayer")).join()
+                .startsWith("Changed zombies."));
         assertTrue(actions.run("edit", ToolCaller.player(editor), Map.of("id", "zombies", "count", "1"))
                 .join().startsWith("Error:"));
 
@@ -192,7 +207,8 @@ class TriggersAndRewardsTest {
 
             @Override
             public String getParametersJsonSchema() {
-                return "{}";
+                return "{\"type\":\"object\",\"properties\":{\"player\":{},\"title\":{}},"
+                        + "\"required\":[\"player\",\"title\"]}";
             }
 
             @Override

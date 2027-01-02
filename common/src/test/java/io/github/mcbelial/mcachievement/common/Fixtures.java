@@ -17,10 +17,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
 
 /** Definitions and a provider over any store, for the tests. */
 public final class Fixtures {
+
+    /** What a provider of these fixtures warned the operator and told players. */
+    static final List<String> WARNINGS = new CopyOnWriteArrayList<>();
+    static final List<String> MESSAGES = new CopyOnWriteArrayList<>();
 
     private Fixtures() {
     }
@@ -59,8 +64,9 @@ public final class Fixtures {
 
         final AccountScopes scopes = new AccountScopes(playerScopes);
         final ScopedProgress progress = new ScopedProgress(scopes, cache);
-        final RewardRunner rewards = new RewardRunner(agents, (UUID uuid) -> Optional.of("Steve"), log);
-        final AchievementAwards awards = new AchievementAwards(registry, cache, scopes, rewards, clock, log);
+        final RewardRunner rewards = new RewardRunner(agents, (UUID uuid) -> Optional.of("Steve"), log, WARNINGS::add);
+        final AchievementAwards awards = new AchievementAwards(registry, cache, scopes, rewards, clock, log,
+                (account, text) -> MESSAGES.add(text));
         return new MCAchievementProvider(registry, cache, progress, new UnlockedAchievements(registry, progress),
                 awards, new TriggerCounter(registry, cache, scopes, awards, clock, log),
                 new AchievementDefinitions(store, registry, cache),

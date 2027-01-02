@@ -59,7 +59,8 @@ public final class AchievementTools {
                         "Shows one achievement: trigger, count, your progress and, for editors, its rewards.",
                         schema(ID, "\"id\""), false),
                 new ActionTool(port, "create", "achievement_create",
-                        "Creates an achievement. The trigger defaults to manual and the count to 1.",
+                        "Creates an achievement. The trigger defaults to manual and the count to 1. "
+                                + "An unlock gives only what rewards names, so set it when the person wants something given.",
                         schema(FIELDS, "\"id\""), true),
                 new ActionTool(port, "edit", "achievement_edit",
                         "Changes the given fields of an achievement. The id cannot change.",

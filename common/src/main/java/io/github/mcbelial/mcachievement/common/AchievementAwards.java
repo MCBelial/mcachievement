@@ -13,6 +13,7 @@ import java.time.Clock;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
 
 /**
  * Awards achievements: in the cache first, so a player sees an unlock on the next read,
@@ -26,6 +27,7 @@ public final class AchievementAwards {
     private final RewardRunner rewards;
     private final Clock clock;
     private final PluginLog log;
+    private final BiConsumer<Account, String> messages;
 
     /**
      * @param definitions the loaded achievements
@@ -34,6 +36,7 @@ public final class AchievementAwards {
      * @param rewards     runs what an unlock gives
      * @param clock       supplies unlock times, passed in so tests are deterministic
      * @param log         where every unlock is written
+     * @param messages    shows a text to an account that is an online player
      */
     public AchievementAwards(
             final CachedAchievementRegistry definitions,
@@ -41,7 +44,8 @@ public final class AchievementAwards {
             final AccountScopes scopes,
             final RewardRunner rewards,
             final Clock clock,
-            final PluginLog log) {
+            final PluginLog log,
+            final BiConsumer<Account, String> messages) {
 
         this.definitions = Objects.requireNonNull(definitions, "definitions must not be null");
         this.cache = Objects.requireNonNull(cache, "cache must not be null");
@@ -49,6 +53,7 @@ public final class AchievementAwards {
         this.rewards = Objects.requireNonNull(rewards, "rewards must not be null");
         this.clock = Objects.requireNonNull(clock, "clock must not be null");
         this.log = Objects.requireNonNull(log, "log must not be null");
+        this.messages = Objects.requireNonNull(messages, "messages must not be null");
     }
 
     /**
@@ -89,10 +94,11 @@ public final class AchievementAwards {
         });
     }
 
-    /** Writes an unlock to the log and gives its rewards. */
+    /** Writes an unlock to the log, tells the player and gives its rewards. */
     void announce(final Account account, final Achievement achievement, final String scope) {
         this.log.record(LogDraft.activity("achievement.unlocked").account(account)
                 .with("achievement", achievement.id()).with("scope", scope.isEmpty() ? null : scope));
+        this.messages.accept(account, "Achievement unlocked: " + achievement.name());
         this.rewards.run(account, achievement);
     }
 }

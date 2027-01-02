@@ -62,7 +62,8 @@ class MCAchievementProviderTest {
         final PluginLog log =
                 PluginLog.to(entry -> written.add(entry.type() + " " + entry.playerId() + " " + entry.attributes()));
         final AchievementAwards awards = new AchievementAwards(registry, cache, new AccountScopes(() -> null),
-                new RewardRunner(Optional::empty, uuid -> Optional.empty(), log), Clock.systemUTC(), log);
+                new RewardRunner(Optional::empty, uuid -> Optional.empty(), log, text -> { }), Clock.systemUTC(), log,
+                (account, text) -> { });
         awards.award(this.player, "nope").join();
         awards.award(this.player, "explorer").join();
         awards.award(this.player, "explorer").join();

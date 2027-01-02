@@ -6,6 +6,8 @@ seconds. A new server has none.
 
 ## Commands
 
+`/achievement` is a short name of `/mcachievement`.
+
 | Command | Permission | Default | What it does |
 |---|---|---|---|
 | `/mcachievement list` | `mcbelial.mcachievement.command.list` | everyone | The achievements. Hidden ones are only counted until unlocked. |
@@ -52,7 +54,16 @@ MCAgents. `{player}` in an argument becomes the name of the player who unlocked.
 `reward <tool> <json>` adds a reward and `reward none` removes all. You may only set a reward whose permission you hold.
 Changing the trigger or the count of an achievement with rewards needs that permission too.
 
-Rewards go to players only. A reward that fails is written to the log as `achievement.reward_failed`; run
+A reward is checked when you set it: a missing or unknown argument and a missing `{player}` are refused. To give a title,
+use `give_new_title` of MCMembership 5.1.0, which makes the title when it does not exist. `give_title` needs one that exists.
+
+```text
+/mcachievement edit zombie_slayer reward give_new_title {"player":"{player}","title":"zombie_slayer","display_name":"Zombie Slayer"}
+```
+
+The player reads `Achievement unlocked: ...` in the chat.
+
+Rewards go to players only. A reward that fails is written to the console and, as `achievement.reward_failed`, to the log; run
 `/mcachievement reward retry <player> <id>` once the cause is gone. A retry runs every reward of the achievement again.
 
 ## With the AI

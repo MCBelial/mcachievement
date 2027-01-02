@@ -2,7 +2,8 @@ package io.github.mcbelial.mcachievement.common.actions;
 
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
-import io.github.mcbelial.mcachievement.api.model.Reward;
+import io.github.mcbelial.mcachievement.api.model.Trigger;
+import io.github.mcbelial.mcachievement.api.model.TriggerType;
 import io.github.mcbelial.mcachievement.common.MCAchievementProvider;
 import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
@@ -91,21 +92,29 @@ final class AchievementViews {
             final List<AchievementProgress> records) {
 
         final StringBuilder out = new StringBuilder(line(achievement))
-                .append("\nTrigger: ").append(achievement.trigger().type().code());
-        if (!achievement.trigger().target().isEmpty()) {
-            out.append(' ').append(achievement.trigger().target());
-        }
-        out.append(", count ").append(achievement.goal());
+                .append('\n').append(unlock(achievement));
         records.stream().filter(record -> record.achievementId().equals(achievement.id())).findFirst()
                 .ifPresent(record -> out.append("\nYou: ").append(record.isUnlocked() ? "unlocked"
                         : record.count() + "/" + achievement.goal()));
         if (this.editor.test(caller)) {
-            out.append("\nIcon: ").append(achievement.icon()).append(", hidden: ").append(achievement.hidden());
-            for (final Reward reward : achievement.rewards()) {
-                out.append("\nReward: ").append(reward.tool()).append(' ').append(reward.arguments());
-            }
+            out.append("\nIcon: ").append(achievement.icon()).append(", hidden: ").append(achievement.hidden())
+                    .append(rewards(achievement));
         }
         return out.toString();
+    }
+
+    /** {@return what unlocks it} */
+    static String unlock(final Achievement achievement) {
+        final Trigger trigger = achievement.trigger();
+        return trigger.type() == TriggerType.MANUAL ? "Trigger: manual, so only an award unlocks it"
+                : "Trigger: " + trigger.type().code() + (trigger.target().isEmpty() ? "" : " " + trigger.target())
+                        + ", count " + achievement.goal();
+    }
+
+    /** {@return what an unlock gives, one line each} */
+    static String rewards(final Achievement achievement) {
+        return achievement.rewards().isEmpty() ? "\nReward: none" : achievement.rewards().stream()
+                .map(reward -> "\nReward: " + reward.tool() + " " + reward.arguments()).collect(Collectors.joining());
     }
 
     private CompletableFuture<List<AchievementProgress>> progress(final ToolCaller caller) {

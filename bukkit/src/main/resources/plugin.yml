@@ -26,6 +26,7 @@ softdepend:
 commands:
   mcachievement:
     description: List, create and award achievements.
+    aliases: [achievement]
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /mcachievement help
     permission: mcbelial.mcachievement.command.list;mcbelial.mcachievement.command.progress;mcbelial.mcachievement.command.info;mcbelial.mcachievement.command.create;mcbelial.mcachievement.command.edit;mcbelial.mcachievement.command.delete;mcbelial.mcachievement.command.award;mcbelial.mcachievement.command.revoke;mcbelial.mcachievement.command.reward;mcbelial.mcachievement.command.version;mcbelial.mcachievement.command.ask;mcbelial.mcachievement.command.chat;mcbelial.mcachievement.command.log
