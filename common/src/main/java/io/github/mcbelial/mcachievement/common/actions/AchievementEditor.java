@@ -73,12 +73,12 @@ final class AchievementEditor {
         }
         if (arguments.keySet().stream().anyMatch(REWARDING::contains)) {
             final Optional<String> refusal = next.rewards().stream()
-                    .map(reward -> this.catalog.refusal(caller, reward.tool())).filter(Objects::nonNull).findFirst();
+                    .map(reward -> this.catalog.refusal(caller, reward)).filter(Objects::nonNull).findFirst();
             if (refusal.isPresent()) {
                 return Answers.of("Error: " + refusal.get());
             }
         }
-        return this.provider.save(next).thenApply(saved -> done + next.id() + ".");
+        return this.provider.save(next).thenApply(saved -> done + next.id() + ".\n" + AchievementViews.unlock(next) + AchievementViews.rewards(next));
     }
 
     /** The old definition with what was given in place of it. */

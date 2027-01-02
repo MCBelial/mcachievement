@@ -1,10 +1,16 @@
 package io.github.mcbelial.mcachievement.common.actions;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import io.github.mcbelial.mcachievement.api.model.Reward;
 import io.github.mcengine.mclibs.api.agent.AgentService;
 import io.github.mcengine.mclibs.api.agent.AgentTool;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -45,8 +51,9 @@ final class RewardCatalog {
                 .orElseGet(() -> "Error: " + (this.agents.get().isEmpty() ? NO_AGENTS : "No reward tool '" + name + "'."));
     }
 
-    /** {@return why the caller may not make this tool a reward, or null when they may} */
-    String refusal(final ToolCaller caller, final String name) {
+    /** {@return why the caller may not add this reward, or null when they may} */
+    String refusal(final ToolCaller caller, final Reward reward) {
+        final String name = reward.tool();
         if (this.agents.get().isEmpty()) {
             return NO_AGENTS;
         }
@@ -57,7 +64,32 @@ final class RewardCatalog {
         final String node = tool.get().getPermission();
         final boolean allowed = caller.isServer() || caller.playerUuid()
                 .map(uuid -> this.server.hasPermission(uuid, node)).orElse(false);
-        return allowed ? null : "You need the permission " + node + " to reward with " + name + ".";
+        return allowed ? problem(tool.get(), reward.arguments()) : "You need the permission " + node + " to reward with " + name + ".";
+    }
+
+    /** What the tool would refuse at the unlock, when nobody is there to read it. */
+    private static String problem(final AgentTool tool, final Map<String, Object> arguments) {
+        final JsonObject schema = JsonParser.parseString(tool.getParametersJsonSchema()).getAsJsonObject();
+        if (schema.has("required")) {
+            for (final JsonElement required : schema.getAsJsonArray("required")) {
+                if (ToolArguments.text(arguments, required.getAsString()).isBlank()) {
+                    return wrong(tool, "needs the argument " + required.getAsString());
+                }
+            }
+        }
+        if (schema.has("properties")) {
+            for (final String given : arguments.keySet()) {
+                if (!schema.getAsJsonObject("properties").has(given)) {
+                    return wrong(tool, "has no argument " + given);
+                }
+            }
+        }
+        return arguments.toString().contains("{player}") ? null
+                : wrong(tool, "needs {player} where the player's name goes");
+    }
+
+    private static String wrong(final AgentTool tool, final String why) {
+        return "The reward " + tool.getName() + " " + why + ". Arguments: " + tool.getParametersJsonSchema();
     }
 
     private Optional<AgentTool> find(final String name) {

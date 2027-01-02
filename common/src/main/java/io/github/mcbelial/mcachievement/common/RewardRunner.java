@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -30,20 +31,24 @@ public final class RewardRunner {
     private final Supplier<Optional<AgentService>> agents;
     private final Function<UUID, Optional<String>> playerNames;
     private final PluginLog log;
+    private final Consumer<String> warnings;
 
     /**
      * @param agents      looks the agent service up on each use
      * @param playerNames the name of a player
      * @param log         where every granted and failed reward is written
+     * @param warnings    told why a reward failed, for the operator
      */
     public RewardRunner(
             final Supplier<Optional<AgentService>> agents,
             final Function<UUID, Optional<String>> playerNames,
-            final PluginLog log) {
+            final PluginLog log,
+            final Consumer<String> warnings) {
 
         this.agents = agents;
         this.playerNames = playerNames;
         this.log = log;
+        this.warnings = warnings;
     }
 
     /**
@@ -74,7 +79,13 @@ public final class RewardRunner {
             context.run(() -> this.log.record(LogDraft
                     .activity(problem == null ? "achievement.reward_granted" : "achievement.reward_failed")
                     .severity(problem == null ? LogSeverity.INFO : LogSeverity.WARNING)
-                    .account(account).with("achievement", achievement.id()).with("tool", reward.tool())));
+                    .account(account).with("achievement", achievement.id()).with("tool", reward.tool())
+                    .with("reason", problem)));
+            if (problem != null) {
+                this.warnings.accept("The reward " + reward.tool() + " of '" + achievement.id() + "' failed for "
+                        + this.playerNames.apply(account.uuid()).orElse(account.toString()) + ". " + problem
+                        + " Then run /mcachievement reward retry <player> " + achievement.id() + ".");
+            }
             return reward.tool() + ": " + (problem == null ? "granted" : problem);
         });
     }

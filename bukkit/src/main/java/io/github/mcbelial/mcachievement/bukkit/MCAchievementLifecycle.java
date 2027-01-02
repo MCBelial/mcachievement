@@ -22,6 +22,8 @@ import io.github.mcbelial.mcachievement.common.actions.ServerView;
 import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
 import io.github.mcbelial.mcachievement.common.registry.CachedAchievementRegistry;
 import io.github.mcbelial.mcachievement.tools.AchievementTools;
+import io.github.mcengine.mclibs.api.account.Account;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 import io.github.mcengine.mclibs.api.account.PlayerScopes;
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
@@ -32,8 +34,10 @@ import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
 import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcengine.mclibs.common.log.PluginLog;
+import org.bukkit.ChatColor;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -75,8 +79,9 @@ final class MCAchievementLifecycle {
     void start() {
         PluginSettings.load(plugin, DefaultSettings.YAML);
 
+        PlatformScheduler scheduler = PlatformSchedulers.create(plugin);
         try {
-            this.provider = startProvider();
+            this.provider = startProvider(scheduler);
         } catch (final RuntimeException failure) {
             plugin.getLogger().log(Level.SEVERE, "Could not start the achievement service; disabling.", failure);
             plugin.getServer().getPluginManager().disablePlugin(plugin);
@@ -85,7 +90,6 @@ final class MCAchievementLifecycle {
 
         plugin.getServer().getServicesManager()
                 .register(MCAchievementProvider.class, this.provider, plugin, ServicePriority.Normal);
-        PlatformScheduler scheduler = PlatformSchedulers.create(plugin);
         plugin.getServer().getPluginManager().registerEvents(new PlayerAccountListener(this.provider, plugin.getLogger()), plugin);
         plugin.getServer().getPluginManager()
                 .registerEvents(new TriggerListener(this.provider, scheduler, plugin.getLogger()), plugin);
@@ -131,6 +135,13 @@ final class MCAchievementLifecycle {
         AgentServices.register(plugin, AchievementTools.create(new ActionToolPort(plugin, server, actions)));
     }
 
+    private void tell(PlatformScheduler scheduler, Account account, String text) {
+        Player player = AccountTypes.PLAYER.equals(account.type()) ? plugin.getServer().getPlayer(account.uuid()) : null;
+        if (player != null) {
+            scheduler.runForEntity(player, () -> player.sendMessage(ChatColor.GOLD + text));
+        }
+    }
+
     /** Stops the plugin, also after a refused or failed start. */
     void stop() {
         // Unregister first: a provider handed out after this point would outlive its store.
@@ -171,9 +182,10 @@ final class MCAchievementLifecycle {
      * Assembles the service: the configured store, the cache in front of it, and the
      * provider that ties them together.
      *
+     * @param scheduler shows a message on the thread of its player
      * @return the assembled provider
      */
-    private MCAchievementProvider startProvider() {
+    private MCAchievementProvider startProvider(PlatformScheduler scheduler) {
         final PluginLog log = PluginLogs.of(plugin);
         this.store = log.observe(AchievementStore.class, StorageConfig.open(plugin.getConfig(), plugin.getDataFolder()),
                 AchievementLogEntries::describe);
@@ -190,9 +202,11 @@ final class MCAchievementLifecycle {
         final AccountScopes scopes = new AccountScopes(
                 () -> plugin.getServer().getServicesManager().load(PlayerScopes.class));
         final RewardRunner rewards = new RewardRunner(() -> AgentServices.find(plugin),
-                uuid -> Optional.ofNullable(plugin.getServer().getOfflinePlayer(uuid)).map(OfflinePlayer::getName), log);
+                uuid -> Optional.ofNullable(plugin.getServer().getOfflinePlayer(uuid)).map(OfflinePlayer::getName), log,
+                plugin.getLogger()::warning);
         final ScopedProgress progress = new ScopedProgress(scopes, cache);
-        final AchievementAwards awards = new AchievementAwards(registry, cache, scopes, rewards, clock, log);
+        final AchievementAwards awards = new AchievementAwards(registry, cache, scopes, rewards, clock, log,
+                (account, text) -> tell(scheduler, account, text));
         return new MCAchievementProvider(registry, cache, progress, new UnlockedAchievements(registry, progress), awards,
                 new TriggerCounter(registry, cache, scopes, awards, clock, log),
                 new AchievementDefinitions(this.store, registry, cache),
