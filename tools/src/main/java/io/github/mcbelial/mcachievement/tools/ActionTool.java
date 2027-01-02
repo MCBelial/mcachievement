@@ -19,7 +19,9 @@ record ActionTool(
 
     @Override
     public List<String> getCategories() {
-        return List.of(AchievementTools.CATEGORY);
+        // Awarding can be the reward of another plugin, such as a quest.
+        return this.action.equals("award") ? List.of(AchievementTools.CATEGORY, AgentTool.REWARD_CATEGORY)
+                : List.of(AchievementTools.CATEGORY);
     }
 
     @Override
