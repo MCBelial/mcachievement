@@ -1,5 +1,6 @@
 package io.github.mcbelial.mcachievement.common.storage;
 
+import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
 import io.github.mcengine.mclibs.api.account.Account;
@@ -121,7 +122,8 @@ public final class SqlAchievementStore implements AchievementStore {
                         records.add(new AchievementProgress(
                                 account,
                                 results.getString("achievement_id"),
-                                results.getInt("tier"),
+                                results.getString("scope"),
+                                results.getInt("amount"),
                                 locked ? Optional.empty() : Optional.of(Instant.ofEpochMilli(unlockedAt))));
                     }
                 }
@@ -184,11 +186,12 @@ public final class SqlAchievementStore implements AchievementStore {
                 insert.setString(1, account.type());
                 insert.setString(2, uuid);
                 insert.setString(3, record.achievementId());
-                insert.setInt(4, record.tier());
+                insert.setString(4, record.scope());
+                insert.setInt(5, record.count());
                 if (record.unlockedAt().isPresent()) {
-                    insert.setLong(5, record.unlockedAt().get().toEpochMilli());
+                    insert.setLong(6, record.unlockedAt().get().toEpochMilli());
                 } else {
-                    insert.setNull(5, Types.BIGINT);
+                    insert.setNull(6, Types.BIGINT);
                 }
                 insert.addBatch();
 
@@ -199,6 +202,71 @@ public final class SqlAchievementStore implements AchievementStore {
             if (pending % BATCH_SIZE != 0) {
                 insert.executeBatch();
             }
+        }
+    }
+
+    @Override
+    public CompletableFuture<List<Achievement>> loadDefinitions() {
+        return open().thenApplyAsync(ignored -> {
+            try (Connection connection = this.connectionSource.open();
+                 PreparedStatement statement = connection.prepareStatement(ProgressSchema.SELECT_DEFINITIONS);
+                 ResultSet results = statement.executeQuery()) {
+                final List<Achievement> definitions = new ArrayList<>();
+                while (results.next()) {
+                    definitions.add(DefinitionJson.read(results.getString("id"), results.getString("definition")));
+                }
+                return List.copyOf(definitions);
+            } catch (final SQLException exception) {
+                throw new StorageException("Failed to load the achievements", exception);
+            }
+        }, this.executor);
+    }
+
+    @Override
+    public CompletableFuture<Void> saveDefinition(final Achievement achievement) {
+        final String json = DefinitionJson.write(achievement);
+        return run("save the achievement " + achievement.id(), connection ->
+                execute(connection, ProgressSchema.SAVE_DEFINITION, achievement.id(), json));
+    }
+
+    @Override
+    public CompletableFuture<Void> deleteDefinition(final String achievementId) {
+        return run("delete the achievement " + achievementId, connection -> {
+            execute(connection, ProgressSchema.DELETE_ACHIEVEMENT, achievementId);
+            execute(connection, ProgressSchema.DELETE_DEFINITION, achievementId);
+        });
+    }
+
+    @Override
+    public CompletableFuture<Void> deleteProgress(final Account account, final String achievementId, final String scope) {
+        return run("delete progress of " + account, connection -> execute(connection, ProgressSchema.DELETE_ONE,
+                account.type(), account.uuid().toString(), achievementId, scope));
+    }
+
+    /** A statement or more on one connection. */
+    @FunctionalInterface
+    private interface Work {
+
+        void on(Connection connection) throws SQLException;
+    }
+
+    private CompletableFuture<Void> run(final String what, final Work work) {
+        return open().thenRunAsync(() -> {
+            try (Connection connection = this.connectionSource.open()) {
+                work.on(connection);
+            } catch (final SQLException exception) {
+                throw new StorageException("Failed to " + what, exception);
+            }
+        }, this.executor);
+    }
+
+    private static void execute(final Connection connection, final String sql, final String... values)
+            throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            for (int index = 0; index < values.length; index++) {
+                statement.setString(index + 1, values[index]);
+            }
+            statement.executeUpdate();
         }
     }
 

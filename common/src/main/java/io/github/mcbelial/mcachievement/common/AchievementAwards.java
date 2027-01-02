@@ -1,5 +1,6 @@
 package io.github.mcbelial.mcachievement.common;
 
+import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
 import io.github.mcbelial.mcachievement.common.registry.CachedAchievementRegistry;
@@ -9,8 +10,6 @@ import io.github.mcengine.mclibs.common.log.LogDraft;
 import io.github.mcengine.mclibs.common.log.PluginLog;
 
 import java.time.Clock;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -23,23 +22,31 @@ public final class AchievementAwards {
 
     private final CachedAchievementRegistry definitions;
     private final AchievementCache cache;
+    private final AccountScopes scopes;
+    private final RewardRunner rewards;
     private final Clock clock;
     private final PluginLog log;
 
     /**
      * @param definitions the loaded achievements
      * @param cache       the progress cache
+     * @param scopes      which scope an account is in
+     * @param rewards     runs what an unlock gives
      * @param clock       supplies unlock times, passed in so tests are deterministic
      * @param log         where every unlock is written
      */
     public AchievementAwards(
             final CachedAchievementRegistry definitions,
             final AchievementCache cache,
+            final AccountScopes scopes,
+            final RewardRunner rewards,
             final Clock clock,
             final PluginLog log) {
 
         this.definitions = Objects.requireNonNull(definitions, "definitions must not be null");
         this.cache = Objects.requireNonNull(cache, "cache must not be null");
+        this.scopes = Objects.requireNonNull(scopes, "scopes must not be null");
+        this.rewards = Objects.requireNonNull(rewards, "rewards must not be null");
         this.clock = Objects.requireNonNull(clock, "clock must not be null");
         this.log = Objects.requireNonNull(log, "log must not be null");
     }
@@ -48,7 +55,7 @@ public final class AchievementAwards {
      * @param account       the account to award
      * @param achievementId the achievement to award
      * @return a future completing once saved with the new record, or empty when the
-     *         achievement is unknown or already unlocked
+     *         achievement is unknown, already unlocked, or the account's scope is not known
      */
     public CompletableFuture<Optional<AchievementProgress>> award(
             final Account account,
@@ -57,38 +64,35 @@ public final class AchievementAwards {
         Objects.requireNonNull(account, "account must not be null");
         Objects.requireNonNull(achievementId, "achievementId must not be null");
 
-        if (this.definitions.find(achievementId).isEmpty()) {
+        final Optional<Achievement> achievement = this.definitions.find(achievementId);
+        final Optional<String> scope = this.scopes.of(account);
+        if (achievement.isEmpty() || scope.isEmpty()) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
 
         final LogContext now = LogContext.current();
-        final AchievementProgress unlocked =
-                AchievementProgress.locked(account, achievementId).unlockedAt(1, this.clock.instant());
-        return this.cache.update(account, records -> withUnlock(records, unlocked))
-                .thenApply(changed -> {
-                    if (!changed) {
-                        return Optional.empty();
-                    }
-                    now.run(() -> this.log.record(LogDraft.activity("achievement.unlocked").account(account)
-                            .with("achievement", achievementId)));
-                    return Optional.of(unlocked);
-                });
-    }
-
-    /** Returns the records with the unlock in place, or the same instance when it already was. */
-    private static List<AchievementProgress> withUnlock(
-            final List<AchievementProgress> records,
-            final AchievementProgress unlocked) {
-
-        final List<AchievementProgress> updated = new ArrayList<>();
-        for (final AchievementProgress record : records) {
-            if (!record.achievementId().equals(unlocked.achievementId())) {
-                updated.add(record);
-            } else if (record.isUnlocked()) {
+        final AchievementProgress[] unlocked = new AchievementProgress[1];
+        return this.cache.update(account, records -> {
+            final AchievementProgress record = ProgressRecords.find(records, account, achievementId, scope.get());
+            if (record.isUnlocked()) {
                 return records;
             }
-        }
-        updated.add(unlocked);
-        return updated;
+            final AchievementProgress done = record.unlockedAt(achievement.get().goal(), this.clock.instant());
+            unlocked[0] = done;
+            return ProgressRecords.with(records, done);
+        }).thenApply(changed -> {
+            if (!changed) {
+                return Optional.empty();
+            }
+            now.run(() -> announce(account, achievement.get(), scope.get()));
+            return Optional.ofNullable(unlocked[0]);
+        });
+    }
+
+    /** Writes an unlock to the log and gives its rewards. */
+    void announce(final Account account, final Achievement achievement, final String scope) {
+        this.log.record(LogDraft.activity("achievement.unlocked").account(account)
+                .with("achievement", achievement.id()).with("scope", scope.isEmpty() ? null : scope));
+        this.rewards.run(account, achievement);
     }
 }

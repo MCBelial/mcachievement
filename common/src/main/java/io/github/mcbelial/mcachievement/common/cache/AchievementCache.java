@@ -7,10 +7,10 @@ import io.github.mcengine.mclibs.api.account.Account;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 /**
@@ -127,6 +127,73 @@ public final class AchievementCache {
     }
 
     /**
+     * Changes an account's records in memory only. {@link #flush(Account)} writes them, so a
+     * counter that moves on every kill does not write on every kill.
+     *
+     * @param account the account to change
+     * @param change  gets the current snapshot; returns the new one, or the same instance to
+     *                change nothing
+     * @return a future completing once memory has the change
+     */
+    public CompletableFuture<Void> hold(
+            final Account account,
+            final UnaryOperator<List<AchievementProgress>> change) {
+
+        return get(account).thenCompose(ignored -> {
+            final boolean[] cached = new boolean[1];
+            this.entries.computeIfPresent(account, (id, current) -> {
+                cached[0] = true;
+                final List<AchievementProgress> updated = change.apply(current);
+                if (updated == current) {
+                    return current;
+                }
+                final List<AchievementProgress> snapshot = List.copyOf(updated);
+                final Unsaved pending = this.unsaved.get(id);
+                this.unsaved.put(id, new Unsaved(snapshot, pending == null ? current : pending.stored(), true));
+                return snapshot;
+            });
+            return cached[0] ? CompletableFuture.completedFuture(null) : hold(account, change);
+        });
+    }
+
+    /**
+     * Saves every account the store does not have yet.
+     *
+     * @return a future completing when they are durable
+     */
+    public CompletableFuture<Void> flushAll() {
+        return CompletableFuture.allOf(this.unsaved.keySet().stream().map(this::flush)
+                .toArray(CompletableFuture[]::new));
+    }
+
+    /**
+     * Drops records from every account in memory without writing, because the store deletes them.
+     *
+     * @param dropped which records
+     */
+    public void forget(final Predicate<AchievementProgress> dropped) {
+        this.entries.keySet().forEach(account -> forget(account, dropped));
+    }
+
+    /**
+     * Drops records of one account from memory without writing.
+     *
+     * @param account the account
+     * @param dropped which records
+     */
+    public void forget(final Account account, final Predicate<AchievementProgress> dropped) {
+        this.entries.computeIfPresent(account, (id, current) -> {
+            if (current.stream().noneMatch(dropped)) {
+                return current;
+            }
+            final List<AchievementProgress> kept = current.stream().filter(dropped.negate()).toList();
+            this.unsaved.computeIfPresent(id, (key, pending) ->
+                    new Unsaved(kept, pending.stored().stream().filter(dropped.negate()).toList(), true));
+            return kept;
+        });
+    }
+
+    /**
      * Saves an account's cached records again when their last save failed or is still running.
      *
      * @param account the account to save
@@ -153,23 +220,6 @@ public final class AchievementCache {
         this.unsaved.put(account, new Unsaved(records, stored, false));
         return this.store.saveProgress(account, records).whenComplete((done, failure) ->
                 this.unsaved.computeIfPresent(account, (id, latest) -> latest.after(records, failure == null)));
-    }
-
-    /**
-     * Looks up one record in an account's cached progress.
-     *
-     * @param account       the account to look in
-     * @param achievementId the achievement to find
-     * @return a future completing with the record, or empty when absent
-     */
-    public CompletableFuture<Optional<AchievementProgress>> get(
-            final Account account,
-            final String achievementId) {
-
-        Objects.requireNonNull(achievementId, "achievementId must not be null");
-        return get(account).thenApply(records -> records.stream()
-                .filter(record -> record.achievementId().equals(achievementId))
-                .findFirst());
     }
 
     /**

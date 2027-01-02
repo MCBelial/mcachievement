@@ -17,10 +17,10 @@ build file holds only the dependencies it adds; a module that adds none has no b
 
 | Module | Depends on | Server API | What it holds |
 |---|---|---|---|
-| `:api` | nothing | none | Contracts only: the `Achievement` / `AchievementProgress` records, the `AchievementCategory` enum and `AchievementStore`. Nothing in it runs, schedules, or loads. |
-| `:common` | `api` (`compileOnly`) | none | The RAM-first async data layer: `MCAchievementProvider` (the whole API), `AchievementCache`, `CachedAchievementRegistry`, `AchievementAwards`, `UnlockedAchievements`, and the storage implementations. |
+| `:api` | nothing | none | Contracts only: the `Achievement`, `Trigger`, `Reward` and `AchievementProgress` records, their enums and `AchievementStore`. Nothing in it runs, schedules, or loads. |
+| `:common` | `api` (`compileOnly`) | none | The RAM-first async data layer: `MCAchievementProvider` (the whole API), `AchievementCache`, `CachedAchievementRegistry`, `AchievementAwards`, `UnlockedAchievements`, `TriggerCounter`, `RewardRunner`, the actions behind commands and tools, and the storage implementations. |
 | `:tools` | `api` (`compileOnly`) | none | The AI tools, each an MCLibs `AgentTool`. See [AI tools](../reference/ai-tools.md). |
-| `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.4 | The plugin on every server: `MCAchievementLifecycle`, the config readers, the join and quit listener and what the AI tools need from the server. Holds `plugin.yml`, and builds the server jar. |
+| `:bukkit` | `api`, `common` — both `api` | `spigot-api` 26.4 | The plugin on every server: `MCAchievementLifecycle`, the command, the trigger and session listeners and what the AI tools need from the server. Holds `plugin.yml`, and builds the server jar. |
 
 `:api`, `:common`, `:bukkit` and `:tools` publish to GitHub Packages as `mcachievement-api`,
 `mcachievement-common`, `mcachievement-bukkit` and `mcachievement-tools`. `bukkit` is the one re-exposer: it
@@ -34,9 +34,9 @@ against its libraries and never bundle them.
 ## One entry point
 
 `MCAchievementLifecycle` in `bukkit` is what the plugin class starts on SpigotMC, PaperMC and Folia. It uses
-only the API all three servers share, so nothing has to detect the server. It schedules
-nothing on a server thread: every database call runs on the store's own thread, and the
-result comes back as a future.
+only the API all three servers share, so nothing has to detect the server. Every database
+call runs off the game thread and the result comes back as a future. A timer writes the counts and reads the definitions
+every 30 seconds.
 
 ## The storage boundary
 
@@ -72,16 +72,17 @@ the forbidden pattern is widened until obeying it is impossible.
 ## The data layer
 
 `MCAchievementProvider` only delegates to the classes below. It is registered with Bukkit's
-`ServicesManager`, and the join and quit listener and AI tools call it too. The SQLite store runs every statement on one
+`ServicesManager`, and the listeners, commands and AI tools call it too. The SQLite store runs every statement on one
 daemon thread of its own. The central store sends asynchronous HTTP requests, one write at a time
 per account:
 
 * **`AchievementCache`** publishes the **in-flight future**, not the value. N concurrent
   readers of a cold key produce one load, not N. A change is checked, applied and handed to
   the store as one step per account, so two awards at the same moment cannot both succeed.
-* **`CachedAchievementRegistry`** holds the definitions read from the settings and never changes
-  after enable, so any thread may read it.
-* **`AchievementAwards`** unlocks in the cache first and then in the store.
+* **`CachedAchievementRegistry`** holds the definitions read from the storage and is replaced
+  whole on a change, so any thread may read it.
+* **`TriggerCounter`** counts in memory only; an unlock is written at once.
+* **`AchievementAwards`** unlocks in the cache first, then in the store, then gives the rewards.
 * **`UnlockedAchievements`** answers what an account unlocked and its score.
 
 ## The universal jar

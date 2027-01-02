@@ -11,12 +11,12 @@ related:
 source-paths:
   - api/
   - common/
-updated: 2026-12-25
+updated: 2027-01-02
 ---
 
 # Async and Threading
 
-No database call blocks the game thread. Nothing in the plugin schedules work on a server thread today.
+No database call blocks the game thread. Counting happens in memory; a timer flushes it and reads the definitions every 30 seconds.
 
 ## The strict rule
 
@@ -58,8 +58,7 @@ the scheduler that owns the data it touches.
 * **Global region scheduler** — for region-independent work such as a world-wide timer.
   Use sparingly.
 
-Code here **never** calls a Bukkit or Folia scheduler directly. No feature needs one yet;
-the first that does uses the `PlatformScheduler` of the MCLibs plugin instead of a copy.
+Code here **never** calls a Bukkit or Folia scheduler directly. It uses the `PlatformScheduler` of the MCLibs plugin.
 
 ## Concurrency in the data layer
 

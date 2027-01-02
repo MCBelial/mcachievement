@@ -11,7 +11,7 @@ updated: 2026-12-24
 > [!info] Audience
 > This file and everything under `.agents/` are written for AI agents working in this repository. Human-facing documentation lives in `README.md` and `wiki/`.
 
-`mcachievement` builds MCAchievement, an achievement plugin for SpigotMC, PaperMC and Folia, shipped as one shaded server jar. Achievements are defined in the settings, progress is stored per account in SQLite or on the MCEngine central server, and MCAgents agents can list and award achievements through AI tools.
+`mcachievement` builds MCAchievement, an achievement plugin for SpigotMC, PaperMC and Folia, shipped as one shaded server jar. Operators and AI agents create achievements at run time, game events count towards them, rewards are calls of tools of other plugins, and progress is stored per account and realm in SQLite or on the MCEngine central server, and MCAgents agents can manage achievements through AI tools.
 
 ## Tech Stack
 
@@ -27,7 +27,7 @@ updated: 2026-12-24
 | `api/` | Contracts only. |
 | `common/` | `MCAchievementProvider` (the one API file), awards, cache and storage. |
 | `tools/` | MCAgents AI tools, pure Java. |
-| `bukkit/` | The plugin on every server: entry point, config, listener, what the AI tools need. Holds `plugin.yml`, and builds the server jar. |
+| `bukkit/` | The plugin on every server: entry point, command, listeners, what the AI tools need. Holds `plugin.yml`, and builds the server jar. |
 | `skills/` | Skills for developers of other plugins, published on the website. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/`, `README.md` | Human documentation and release changelogs. |
@@ -73,6 +73,8 @@ For using the plugin from another one (published, public contract only):
 - [mcachievement-list-achievements](skills/mcachievement-list-achievements/SKILL.md): read the definitions
 - [mcachievement-read-progress](skills/mcachievement-read-progress/SKILL.md): unlocked and score
 - [mcachievement-award-achievement](skills/mcachievement-award-achievement/SKILL.md): unlock one
+- [mcachievement-count-progress](skills/mcachievement-count-progress/SKILL.md): report events
+- [mcachievement-define-achievement](skills/mcachievement-define-achievement/SKILL.md): bring your own
 - [mcachievement-unload-account](skills/mcachievement-unload-account/SKILL.md): free an account of your own
 
 ## State and History

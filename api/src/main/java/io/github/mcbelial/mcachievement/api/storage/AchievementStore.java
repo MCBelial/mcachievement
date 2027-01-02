@@ -1,5 +1,6 @@
 package io.github.mcbelial.mcachievement.api.storage;
 
+import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcengine.mclibs.api.account.Account;
 
@@ -30,7 +31,38 @@ public interface AchievementStore {
     }
 
     /**
-     * Returns every stored progress record for one account.
+     * @return a future completing with every definition, never {@code null}
+     */
+    CompletableFuture<List<Achievement>> loadDefinitions();
+
+    /**
+     * Creates a definition, or replaces the one with the same id.
+     *
+     * @param achievement the definition
+     * @return a future completing when the write is durable
+     */
+    CompletableFuture<Void> saveDefinition(Achievement achievement);
+
+    /**
+     * Deletes a definition and the progress every account has with it.
+     *
+     * @param achievementId the id
+     * @return a future completing when the delete is durable
+     */
+    CompletableFuture<Void> deleteDefinition(String achievementId);
+
+    /**
+     * Deletes the progress one account has with one achievement in one scope.
+     *
+     * @param account       the account
+     * @param achievementId the achievement
+     * @param scope         the scope, empty when there are none
+     * @return a future completing when the delete is durable
+     */
+    CompletableFuture<Void> deleteProgress(Account account, String achievementId, String scope);
+
+    /**
+     * Returns every stored progress record for one account, of every scope.
      *
      * @param account the account to load
      * @return a future completing with an immutable list, never {@code null}

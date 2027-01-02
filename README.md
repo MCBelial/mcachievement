@@ -4,10 +4,8 @@ An achievement system for Minecraft servers running **SpigotMC**, **PaperMC** or
 
 One jar serves all three, so there is nothing to choose and no second download.
 
-> **Status.** Achievements are defined in the settings, saved per player account
-> to SQLite or the MCEngine central server, and awarded through the API or the MCAgents
-> tools. Nothing is awarded by gameplay events yet, and the only commands are `ask`, `chat` and the version check. See
-> [What is not built yet](wiki/information/overview.md#what-is-not-built-yet).
+> **Status.** Operators and the AI create achievements while the server runs. Kills, broken blocks, crafting, fishing and
+> joins count towards them, unlocking can give a reward of another plugin, and with MCRealm every realm counts on its own.
 
 ## Documentation
 
@@ -17,11 +15,12 @@ The full documentation is in [`wiki/`](wiki/).
 |---|---|
 | [Overview](wiki/information/overview.md) | What the project is, and its current limits. |
 | [Architecture](wiki/information/architecture.md) | The modules and the storage boundary. |
-| [Accounts and storage](wiki/information/accounts-and-storage.md) | Player accounts, SQLite, the central server, and defining achievements. |
+| [Accounts and storage](wiki/information/accounts-and-storage.md) | Player accounts, SQLite, the central server, and achievement definitions. |
 | [Building](wiki/guides/building.md) | Commands, the shaded jar, and a silent build failure. |
 | [Running the plugin](wiki/guides/running-the-plugin.md) | Installing on a server, and troubleshooting enable. |
 | [Releasing](wiki/guides/releasing.md) | How CI publishes and releases a version. |
 | [API surface](wiki/reference/api-surface.md) | Calling achievements from your own plugin. |
+| [Achievements](wiki/guides/achievements.md) | Creating them, the commands, rewards and realms. |
 | [AI tools](wiki/reference/ai-tools.md) | The MCAgents tools, when MCAgents is installed. |
 
 ## Quick start
@@ -33,7 +32,7 @@ The full documentation is in [`wiki/`](wiki/).
 Set `GITHUB_ACTOR` and `GITHUB_TOKEN` first: the MCLibs libraries come from GitHub Packages.
 The artifact is `build/libs/MCAchievement-<version>.jar`. Copy it into a
 SpigotMC, PaperMC or Folia server's `plugins/` directory, next to
-[MCLibs](https://github.com/MCEngine/mclibs) 0.15.0 or newer. Full instructions in
+[MCLibs](https://github.com/MCEngine/mclibs) 0.16.0 or newer. Full instructions in
 [Running the plugin](wiki/guides/running-the-plugin.md).
 
 ## Ask the AI
@@ -57,7 +56,7 @@ Its functions are in [API surface](wiki/reference/api-surface.md).
 
 ## Skills
 
-[`skills/`](skills/) holds one skill per job for developers of other plugins: list achievements, read progress, award and unload. An AI agent can follow each with that file alone.
+[`skills/`](skills/) holds one skill per job for developers of other plugins: list achievements, read progress, define, count, award and unload. An AI agent can follow each with that file alone.
 
 ## Facts
 

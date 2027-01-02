@@ -1,7 +1,6 @@
 package io.github.mcbelial.mcachievement.common;
 
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
-import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
 import io.github.mcbelial.mcachievement.common.registry.CachedAchievementRegistry;
 import io.github.mcengine.mclibs.api.account.Account;
 
@@ -16,15 +15,15 @@ import java.util.stream.Collectors;
 public final class UnlockedAchievements {
 
     private final CachedAchievementRegistry definitions;
-    private final AchievementCache cache;
+    private final ScopedProgress progress;
 
     /**
      * @param definitions the loaded achievements
-     * @param cache       the progress cache
+     * @param progress    progress in the current scope
      */
-    public UnlockedAchievements(final CachedAchievementRegistry definitions, final AchievementCache cache) {
+    public UnlockedAchievements(final CachedAchievementRegistry definitions, final ScopedProgress progress) {
         this.definitions = Objects.requireNonNull(definitions, "definitions must not be null");
-        this.cache = Objects.requireNonNull(cache, "cache must not be null");
+        this.progress = Objects.requireNonNull(progress, "progress must not be null");
     }
 
     /**
@@ -32,8 +31,7 @@ public final class UnlockedAchievements {
      * @return a future with the ids it unlocked
      */
     public CompletableFuture<Set<String>> idsOf(final Account account) {
-        Objects.requireNonNull(account, "account must not be null");
-        return this.cache.get(account).thenApply(records -> records.stream()
+        return this.progress.of(account).thenApply(records -> records.stream()
                 .filter(AchievementProgress::isUnlocked)
                 .map(AchievementProgress::achievementId)
                 .collect(Collectors.toUnmodifiableSet()));

@@ -38,6 +38,13 @@ CompletableFuture<Set<String>> unlockedOf(Account account);
 CompletableFuture<Integer> scoreOf(Account account);
 CompletableFuture<Optional<AchievementProgress>> award(Account account, String achievementId);
 CompletableFuture<Void> unload(Account account);
+CompletableFuture<Void> count(Account account, TriggerType type, String target, int amount);
+CompletableFuture<Void> flush();
+CompletableFuture<Void> save(Achievement achievement);
+CompletableFuture<Boolean> delete(String achievementId);
+CompletableFuture<Void> reload();
+CompletableFuture<Boolean> revoke(Account account, String achievementId);
+CompletableFuture<List<String>> reward(Account account, Achievement achievement);
 ```
 
 **Every method that can touch storage returns a `CompletableFuture`, never a blocking
@@ -46,17 +53,25 @@ thread stalls everything in that region.
 
 | Method | Notes |
 |---|---|
-| `definitions()`, `definitionsIn(category)` | Read from memory, in configuration order. |
+| `definitions()`, `definitionsIn(category)` | Read from memory, sorted by id. |
 | `accountOf(playerUuid)` | The account a player's progress belongs to: the player. Never completes exceptionally. |
-| `progressOf(account)` | All progress rows for an account. |
+| `progressOf(account)` | All progress rows for an account, in the player's current realm. |
 | `progressOf(account, id)` | Empty when that account has no row for that achievement. |
 | `unlockedOf(account)` | The set of unlocked achievement ids. |
-| `award(account, id)` | **The one method that changes state.** The future completes when the write is durable — but the cache is updated *first*, so a read immediately after sees the unlock while the write is still in flight. |
+| `award(account, id)` | Unlocks and gives the rewards. The future completes when the write is durable — but the cache is updated *first*, so a read immediately after sees the unlock while the write is still in flight. |
 | `definition(id)` | Synchronous, reads memory only. |
+| `count(account, type, target, amount)` | Counts towards every achievement with this trigger. In memory until an unlock or `flush`. |
+| `flush()` | Writes the counts the storage does not have. MCAchievement calls it every 30 seconds. |
+| `save(achievement)`, `delete(id)` | Creates or replaces, and deletes with its progress. |
+| `reload()` | Reads the definitions again. |
+| `revoke(account, id)` | Deletes the record in the current realm. |
+| `reward(account, achievement)` | Runs the rewards again and answers one line each. |
 | `scoreOf(account)` | Total points across unlocked achievements. |
 | `unload(account)` | Writes what the storage does not have yet, then drops the account from memory. For accounts of your own that go away. |
 
-`award` returns `Optional.empty()` when the achievement id is unknown or already unlocked.
+`award` returns `Optional.empty()` when the achievement id is unknown, already unlocked, or the player's realm is not known.
+
+Permissions are not checked by these methods.
 
 Award a player through their account:
 
@@ -79,22 +94,27 @@ snake_case type of up to 50 characters is accepted, such as `clan` for a plugin'
 
 ## `Achievement`
 
-An immutable record. Text is stored as **translation keys**, never as resolved strings.
+An immutable record.
 
 ```java
 record Achievement(
     String id,
     AchievementCategory category,
-    String nameKey,
-    String descriptionKey,
-    String iconKey,
+    String name,
+    String description,
+    String icon,
     int points,
-    boolean hidden
+    boolean hidden,
+    Trigger trigger,
+    int goal,
+    List<Reward> rewards
 )
+record Trigger(TriggerType type, String target)   // KILL, BREAK, CRAFT, FISH, JOIN, MANUAL; empty target is any
+record Reward(String tool, Map<String, Object> arguments)
 ```
 
-The compact constructor rejects a null or blank `id`, a null `category` or any of the three
-key fields, and negative `points`.
+`id` is 1 to 64 lower-case letters, digits and underscores, and never changes. `name` may change. `points` is 0 or more
+and `goal` 1 or more.
 
 ## `AchievementProgress`
 
@@ -102,16 +122,18 @@ key fields, and negative `points`.
 record AchievementProgress(
     Account account,
     String achievementId,
-    int tier,
+    String scope,
+    int count,
     Optional<Instant> unlockedAt
 )
 ```
 
 | Member | Notes |
 |---|---|
-| `locked(account, id)` | Factory for tier `0` with no unlock time. |
+| `scope` | The realm id, empty without MCRealm. |
+| `locked(account, id, scope)` | Factory for count `0` with no unlock time. |
 | `isUnlocked()` | Whether `unlockedAt` is present. |
-| `unlockedAt(int tier, Instant)` | Sets the tier, keeping the **first** unlock time if one is already set — re-awarding does not move it. |
+| `counted(n)`, `unlockedAt(goal, when)` | Copies. The **first** unlock time is kept. |
 
 `unlockedAt` is never null; use `Optional.empty()`.
 
@@ -137,11 +159,3 @@ An interface, and **not** part of the consumer API. It is the extension point fo
 storage backend, and server code reaches it only through
 `io.github.mcbelial.mcachievement.common.AchievementStorage`. See
 [Architecture](../information/architecture.md#the-storage-boundary).
-
-## Translation keys
-
-`nameKey`, `descriptionKey`, and `iconKey` are keys, not text, so a plugin that renders an
-achievement can look them up in its own language files.
-
-If you ship achievements of your own, supply the translations through a resource pack or
-language file keyed on the same names.

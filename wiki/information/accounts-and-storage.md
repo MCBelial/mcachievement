@@ -19,12 +19,12 @@ share this database have the same settings. Without any setup, MCAchievement run
 
 There are two ways to change a setting:
 
-* **Ask the AI:** `/mcachievement chat` or `/mcachievement ask <text>`, such as "give the explorer achievement 20 points". This needs MCAgents and
+* **Ask the AI:** `/mcachievement chat` or `/mcachievement ask <text>`, such as "use the central server". This needs MCAgents and
   MCAgentsChat, and the node `mcbelial.mcachievement.command.settings`, which operators have. The AI never gets a password, token or key:
   you type it in the chat when you are asked, and it goes straight into the database, encrypted.
 * **By command:** `/mclibs settings set MCAchievement <setting> <value>`, in the game or in the console, for operators. `/mclibs settings get
   MCAchievement` shows every setting. A password, token or key is set with `/mclibs settings secret MCAchievement <setting>`: you type it
-  after the command, when you are asked. This needs MCLibs 0.15.0 or newer, which ignores a `config.yml` in the folder of a plugin.
+  after the command, when you are asked. This needs MCLibs 0.16.0 or newer, which ignores a `config.yml` in the folder of a plugin.
 
 A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
 explains how servers share settings, the key file, and settings of one server only.
@@ -55,16 +55,22 @@ creates it. `plugin.yml` soft depends on MCMultiverse and MCRealm so that, when 
 start first. MCAchievement never creates
 `account_property`, which belongs to MCMultiverse and MCRealm.
 
-The progress table:
+The tables:
 
 ```sql
+CREATE TABLE mcachievement_definitions (
+    id         VARCHAR(64) NOT NULL PRIMARY KEY,
+    definition TEXT        NOT NULL       -- JSON: name, trigger, count, rewards and the rest
+);
+
 CREATE TABLE mcachievement_progress (
-    account_type   TEXT         NOT NULL,
-    account_uuid   TEXT         NOT NULL,
-    achievement_id VARCHAR(128) NOT NULL,
-    tier           INT          NOT NULL,
-    unlocked_at    BIGINT,              -- epoch milliseconds, NULL while locked
-    PRIMARY KEY (account_type, account_uuid, achievement_id),
+    account_type   TEXT        NOT NULL,
+    account_uuid   TEXT        NOT NULL,
+    achievement_id VARCHAR(64) NOT NULL,
+    scope          VARCHAR(64) NOT NULL,  -- the realm, empty without MCRealm
+    amount         INT         NOT NULL,  -- how far the count is
+    unlocked_at    BIGINT,                -- epoch milliseconds, NULL while locked
+    PRIMARY KEY (account_type, account_uuid, achievement_id, scope),
     FOREIGN KEY (account_type, account_uuid) REFERENCES accounts (account_type, account_uuid)
 );
 ```
@@ -75,11 +81,13 @@ on, so a row can never name an unregistered account. Every statement is prepared
 values, and all SQL runs on one background thread, so the game thread never waits on the
 file and SQLite never sees two writers.
 
+A progress table made by 0.14.0 or older is not converted. Delete `mcachievement.db` once when you update.
+
 ## Central server
 
 Set `database.type: central` to keep the progress of a whole network in one place. It needs
-[`MCEngine/server-axum`](https://github.com/MCEngine/server-axum) 1.0.0 or newer. An older
-central server does not know MCAchievement and answers every request with 404.
+[`MCEngine/server-axum`](https://github.com/MCEngine/server-axum) with the achievement definition routes. An older
+central server cannot keep definitions, so MCAchievement has no achievements on it.
 
 ```yaml
 database:
@@ -100,9 +108,12 @@ is never sent itself. The master key (`MCCENTRAL_SERVER_API_KEY`) works too.
 |---|---|
 | `GET /health` | Asked once at start. When it fails, the console says so and MCAchievement keeps running. |
 | `GET /api/mcachievement/accounts/{type}/{uuid}/progress` | Reads an account, when it is first needed. |
-| `PUT /api/mcachievement/accounts/{type}/{uuid}/progress` | Sends the records of an account, on each award. The server keeps every unlock it already has, so servers cannot delete each other's. |
+| `PUT /api/mcachievement/accounts/{type}/{uuid}/progress` | Sends the records of an account, on an unlock and every 30 seconds. The server keeps every unlock it already has, and the higher count. |
+| `DELETE /api/mcachievement/accounts/{type}/{uuid}/progress/{id}?scope=` | Revokes one achievement of an account. |
+| `GET /api/mcachievement/definitions` | Reads the achievements, at start and every 30 seconds. |
+| `PUT` or `DELETE /api/mcachievement/definitions/{id}` | Saves or deletes an achievement. |
 
-Both use `{"progress":[{"achievementId":"first_steps","tier":1,"unlockedAt":1735000000000}]}`,
+Progress is `{"progress":[{"achievementId":"pig_hunter","scope":"","count":1,"unlockedAt":1735000000000}]}`,
 where `unlockedAt` is epoch milliseconds, or null while locked.
 
 When the server cannot be reached, an award fails and says so. An account that was already in
@@ -121,19 +132,5 @@ example because a backup holds the file, the next read or award tries again.
 
 ## Achievement definitions
 
-Definitions are settings, not player data. Each
-key under `achievements:` in the settings is an achievement id:
-
-```yaml
-achievements:
-  explorer:
-    category: exploration   # progression, exploration, combat, gathering or special
-    name: "Explorer"
-    description: "Visit another dimension."
-    icon: "minecraft:compass"
-    points: 10
-    hidden: false
-```
-
-A malformed entry is skipped with one warning naming it; the rest still load. An id never
-changes once players have earned it, because progress rows refer to it.
+Definitions are kept in the storage, not in the settings. Create them with commands or the AI, as
+[Achievements](../guides/achievements.md) says. An `achievements` block in the settings of an older version is ignored.

@@ -3,24 +3,24 @@ name: mcachievement-list-achievements
 description: Lets another plugin list the achievements of MCAchievement and look one up, with its name, category and points. Use it to show a menu or to check that an achievement id exists.
 metadata:
   tags: agents/skill plugin/mcachievement
-  updated: "2026-12-26"
+  updated: "2027-01-02"
 ---
 
 # List the Achievements of MCAchievement
 
-The server owner defines achievements in the settings of MCAchievement. This skill reads them.
+Operators and the AI create achievements while the server runs. This skill reads them, so read at use and do not keep the list.
 
 ## When to Use
 
 - Your plugin shows the achievements in a menu or a command.
 - Your plugin checks an id from its own configuration.
 
-Not for reading what a player unlocked. You cannot add achievements from code.
+Not for reading what a player unlocked. Not for creating them.
 
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- MCLibs and MCAchievement on the server.
+- MCLibs 0.16.0 or newer and MCAchievement on the server.
 - `plugin.yml` of your plugin:
 
 ```yaml
@@ -50,9 +50,9 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcbelial:mcachievement-api:0.14.0'
-    compileOnly 'io.github.mcbelial:mcachievement-common:0.14.0'
-    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
+    compileOnly 'io.github.mcbelial:mcachievement-api:0.15.0'
+    compileOnly 'io.github.mcbelial:mcachievement-common:0.15.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.16.0'
 }
 ```
 
@@ -82,7 +82,7 @@ public final class AchievementList {
         MCAchievementProvider mcachievement = api();
         return mcachievement == null ? List.of() : mcachievement.definitions().stream()
                 .filter(achievement -> !achievement.hidden())
-                .map(Achievement::nameKey)
+                .map(Achievement::name)
                 .toList();
     }
 
@@ -112,11 +112,11 @@ public final class AchievementList {
 
 | Function | Answers |
 |---|---|
-| `List<Achievement> definitions()` | Every achievement, in configuration order |
+| `List<Achievement> definitions()` | Every achievement, sorted by id |
 | `Optional<Achievement> definition(String achievementId)` | The achievement with this id. Do not pass `null` |
 | `List<Achievement> definitionsIn(AchievementCategory category)` | The achievements of one category |
 
-3. `io.github.mcbelial.mcachievement.api.model.Achievement(String id, AchievementCategory category, String nameKey, String descriptionKey, String iconKey, int points, boolean hidden)`. `nameKey`, `descriptionKey` and `iconKey` hold the `name`, `description` and `icon` text of the settings. Do not show a `hidden` achievement to a player who has not unlocked it.
+3. `io.github.mcbelial.mcachievement.api.model.Achievement(String id, AchievementCategory category, String name, String description, String icon, int points, boolean hidden, Trigger trigger, int goal, List<Reward> rewards)`. `id` never changes, `name` may. Do not show a `hidden` achievement to a player who has not unlocked it.
 
 4. `io.github.mcbelial.mcachievement.api.model.AchievementCategory` is `PROGRESSION`, `EXPLORATION`, `COMBAT`, `GATHERING` or `SPECIAL`. `getCode()` is the lower-case name, and `fromCode(code)` answers `null` for an unknown code.
 
@@ -130,5 +130,5 @@ The list is empty, `exists` answers `false` and the count is `0`.
 
 ## Verification
 
-1. With the default settings, `exists("explorer")` answers `true` and `visibleNames` holds `Explorer`.
+1. Run `/mcachievement create explorer manual 1 Explorer`. `exists("explorer")` answers `true` and `visibleNames` holds `Explorer`.
 2. Remove MCAchievement. Your plugin starts with no error and the list is empty.

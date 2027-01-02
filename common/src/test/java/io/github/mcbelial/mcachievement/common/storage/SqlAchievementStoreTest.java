@@ -51,8 +51,8 @@ class SqlAchievementStoreTest {
         final Instant when = Instant.ofEpochMilli(1_700_000_000_000L);
 
         store.open().join();
-        store.saveProgress(player, List.of(AchievementProgress.locked(player, "first_steps").unlockedAt(1, when),
-                AchievementProgress.locked(player, "explorer"))).join();
+        store.saveProgress(player, List.of(AchievementProgress.locked(player, "first_steps", "").unlockedAt(1, when),
+                AchievementProgress.locked(player, "explorer", ""))).join();
 
         final List<AchievementProgress> loaded = store.loadProgress(player).join();
         assertEquals(2, loaded.size());
@@ -72,8 +72,8 @@ class SqlAchievementStoreTest {
         final Account player = Account.player(UUID.randomUUID());
         final Account empty = Account.player(UUID.randomUUID());
 
-        store.saveProgress(player, List.of(AchievementProgress.locked(player, "explorer"))).join();
-        store.saveProgress(player, List.of(AchievementProgress.locked(player, "first_steps"))).join();
+        store.saveProgress(player, List.of(AchievementProgress.locked(player, "explorer", ""))).join();
+        store.saveProgress(player, List.of(AchievementProgress.locked(player, "first_steps", ""))).join();
         store.saveProgress(empty, List.of()).join();
         store.close().join();
 
@@ -103,8 +103,8 @@ class SqlAchievementStoreTest {
         store.open().join();
         store.close().join();
 
-        final String insert = "INSERT INTO mcachievement_progress (account_type, account_uuid, achievement_id, tier) "
-                + "VALUES ('player', '" + UUID.randomUUID() + "', 'explorer', 0)";
+        final String insert = "INSERT INTO mcachievement_progress (account_type, account_uuid, achievement_id, scope, amount) "
+                + "VALUES ('player', '" + UUID.randomUUID() + "', 'explorer', '', 0)";
         try (Connection connection = DriverManager.getConnection(url());
              Statement statement = connection.createStatement()) {
             statement.execute("PRAGMA foreign_keys = ON");

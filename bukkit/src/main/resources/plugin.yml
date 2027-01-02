@@ -25,10 +25,10 @@ softdepend:
 
 commands:
   mcachievement:
-    description: Check for a newer version of MCAchievement.
+    description: List, create and award achievements.
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /mcachievement help
-    permission: mcbelial.mcachievement.command.version;mcbelial.mcachievement.command.ask;mcbelial.mcachievement.command.chat;mcbelial.mcachievement.command.log
+    permission: mcbelial.mcachievement.command.list;mcbelial.mcachievement.command.progress;mcbelial.mcachievement.command.info;mcbelial.mcachievement.command.create;mcbelial.mcachievement.command.edit;mcbelial.mcachievement.command.delete;mcbelial.mcachievement.command.award;mcbelial.mcachievement.command.revoke;mcbelial.mcachievement.command.reward;mcbelial.mcachievement.command.version;mcbelial.mcachievement.command.ask;mcbelial.mcachievement.command.chat;mcbelial.mcachievement.command.log
 
 permissions:
   mcbelial.mcachievement.tool.*:
@@ -37,6 +37,7 @@ permissions:
     children:
       mcbelial.mcachievement.tool.achievement_list: true
       mcbelial.mcachievement.tool.achievement_get_my_progress: true
+      mcbelial.mcachievement.tool.achievement_info: true
   mcbelial.mcachievement.tool.achievement_list:
     description: Let the AI list the achievements.
     default: true
@@ -48,14 +49,81 @@ permissions:
     default: op
     children:
       mcbelial.mcachievement.tool.*: true
-      mcbelial.mcachievement.agent.award: true
+      mcbelial.mcachievement.tool.achievement_create: true
+      mcbelial.mcachievement.tool.achievement_edit: true
+      mcbelial.mcachievement.tool.achievement_delete: true
+      mcbelial.mcachievement.tool.achievement_award: true
+      mcbelial.mcachievement.tool.achievement_revoke: true
+      mcbelial.mcachievement.tool.achievement_reward_retry: true
+      mcbelial.mcachievement.tool.achievement_list_rewards: true
+      mcbelial.mcachievement.tool.achievement_reward_schema: true
+      mcbelial.mcachievement.command.list: true
+      mcbelial.mcachievement.command.progress: true
+      mcbelial.mcachievement.command.info: true
+      mcbelial.mcachievement.command.create: true
+      mcbelial.mcachievement.command.edit: true
+      mcbelial.mcachievement.command.delete: true
+      mcbelial.mcachievement.command.award: true
+      mcbelial.mcachievement.command.revoke: true
+      mcbelial.mcachievement.command.reward: true
       mcbelial.mcachievement.command.version: true
       mcbelial.mcachievement.command.ask: true
       mcbelial.mcachievement.command.chat: true
       mcbelial.mcachievement.command.settings: true
       mcbelial.mcachievement.command.log: true
-  mcbelial.mcachievement.agent.award:
-    description: Let an AI agent acting for you award achievements through the achievement_award tool.
+  mcbelial.mcachievement.tool.achievement_info:
+    description: Let the AI show one achievement.
+    default: true
+  mcbelial.mcachievement.tool.achievement_create:
+    description: Let the AI create achievements for you.
+    default: op
+  mcbelial.mcachievement.tool.achievement_edit:
+    description: Let the AI change achievements for you.
+    default: op
+  mcbelial.mcachievement.tool.achievement_delete:
+    description: Let the AI delete achievements for you.
+    default: op
+  mcbelial.mcachievement.tool.achievement_award:
+    description: Let the AI award achievements for you.
+    default: op
+  mcbelial.mcachievement.tool.achievement_revoke:
+    description: Let the AI revoke achievements for you.
+    default: op
+  mcbelial.mcachievement.tool.achievement_reward_retry:
+    description: Let the AI run rewards again for you.
+    default: op
+  mcbelial.mcachievement.tool.achievement_list_rewards:
+    description: Let the AI list the reward tools for you.
+    default: op
+  mcbelial.mcachievement.tool.achievement_reward_schema:
+    description: Let the AI read the arguments of a reward tool for you.
+    default: op
+  mcbelial.mcachievement.command.list:
+    description: List the achievements with /mcachievement list
+    default: true
+  mcbelial.mcachievement.command.progress:
+    description: See your progress with /mcachievement progress
+    default: true
+  mcbelial.mcachievement.command.info:
+    description: Look at one achievement with /mcachievement info
+    default: true
+  mcbelial.mcachievement.command.create:
+    description: Create achievements with /mcachievement create
+    default: op
+  mcbelial.mcachievement.command.edit:
+    description: Change achievements, and see hidden ones and rewards, with /mcachievement edit
+    default: op
+  mcbelial.mcachievement.command.delete:
+    description: Delete achievements with /mcachievement delete
+    default: op
+  mcbelial.mcachievement.command.award:
+    description: Award achievements with /mcachievement award
+    default: op
+  mcbelial.mcachievement.command.revoke:
+    description: Revoke or reset achievements with /mcachievement revoke
+    default: op
+  mcbelial.mcachievement.command.reward:
+    description: Run rewards again and read the reward tools with /mcachievement reward
     default: op
   mcbelial.mcachievement.command.version:
     description: Check for a newer version with /mcachievement version check

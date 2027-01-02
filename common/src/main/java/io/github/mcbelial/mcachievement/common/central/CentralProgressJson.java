@@ -13,7 +13,7 @@ import java.util.Optional;
 
 /**
  * The one JSON shape of {@code /api/mcachievement}, in both directions:
- * {@code {"progress":[{"achievementId":"first_steps","tier":1,"unlockedAt":1735000000000}]}}.
+ * {@code {"progress":[{"achievementId":"first_steps","scope":"","count":1,"unlockedAt":1735000000000}]}}.
  */
 final class CentralProgressJson {
 
@@ -29,7 +29,8 @@ final class CentralProgressJson {
         for (final AchievementProgress record : records) {
             final JsonObject entry = new JsonObject();
             entry.addProperty("achievementId", record.achievementId());
-            entry.addProperty("tier", record.tier());
+            entry.addProperty("scope", record.scope());
+            entry.addProperty("count", record.count());
             entry.addProperty("unlockedAt", record.unlockedAt().map(Instant::toEpochMilli).orElse(null));
             progress.add(entry);
         }
@@ -51,7 +52,8 @@ final class CentralProgressJson {
             records.add(new AchievementProgress(
                     account,
                     entry.get("achievementId").getAsString(),
-                    entry.get("tier").getAsInt(),
+                    entry.get("scope").getAsString(),
+                    entry.get("count").getAsInt(),
                     unlockedAt == null || unlockedAt.isJsonNull()
                             ? Optional.empty() : Optional.of(Instant.ofEpochMilli(unlockedAt.getAsLong()))));
         }

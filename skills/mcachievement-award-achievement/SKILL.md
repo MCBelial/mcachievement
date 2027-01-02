@@ -3,23 +3,23 @@ name: mcachievement-award-achievement
 description: Lets another plugin unlock an achievement of MCAchievement for a player or other account. Use it when an event in your plugin, such as a boss kill or a finished quest, earns an achievement.
 metadata:
   tags: agents/skill plugin/mcachievement
-  updated: "2026-12-26"
+  updated: "2027-01-02"
 ---
 
 # Award an Achievement of MCAchievement
 
-MCAchievement unlocks nothing by itself from game events. Your plugin decides when and calls it.
+MCAchievement counts some game events itself. For events of your own, your plugin decides when and calls it.
 
 ## When to Use
 
-- Something in your plugin earns an achievement the server owner defined.
+- Something in your plugin earns an achievement the server has.
 
-Not for defining achievements: the owner lists them under `achievements` in the settings of MCAchievement. There is no way to take one back.
+Not for creating achievements. To take one back, call `CompletableFuture<Boolean> revoke(Account account, String achievementId)`. With MCRealm both work in the player's current realm, and an award answers empty while the realm is not known.
 
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- MCLibs and MCAchievement on the server.
+- MCLibs 0.16.0 or newer and MCAchievement on the server.
 - `plugin.yml` of your plugin:
 
 ```yaml
@@ -49,9 +49,9 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcbelial:mcachievement-api:0.14.0'
-    compileOnly 'io.github.mcbelial:mcachievement-common:0.14.0'
-    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
+    compileOnly 'io.github.mcbelial:mcachievement-api:0.15.0'
+    compileOnly 'io.github.mcbelial:mcachievement-common:0.15.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.16.0'
 }
 ```
 
@@ -100,7 +100,7 @@ new AchievementAwarder().award(player.getUniqueId(), "monster_hunter")
         .whenComplete((unlockedNow, failure) -> { /* see Threads before you touch the player */ });
 ```
 
-3. The function is `CompletableFuture<Optional<AchievementProgress>> award(Account account, String achievementId)` of `io.github.mcbelial.mcachievement.common.MCAchievementProvider`. It answers the new `io.github.mcbelial.mcachievement.api.model.AchievementProgress(Account account, String achievementId, int tier, Optional<Instant> unlockedAt)`, or empty when the id is unknown or the account already unlocked it. Calling it again is safe. No argument may be `null`.
+3. The function is `CompletableFuture<Optional<AchievementProgress>> award(Account account, String achievementId)` of `io.github.mcbelial.mcachievement.common.MCAchievementProvider`. It answers the new `io.github.mcbelial.mcachievement.api.model.AchievementProgress(Account account, String achievementId, String scope, int count, Optional<Instant> unlockedAt)`, or empty when the id is unknown, the account already unlocked it or the realm is not known. An unlock also gives the rewards of the achievement. Calling it again is safe. No argument may be `null`.
 
 4. An account is `io.github.mcengine.mclibs.api.account.Account(String type, UUID uuid)`. `Account.player(uuid)` is a player. A plugin of your own uses its own lower-case snake_case type of at most 50 characters, such as `new Account("clan", clanId)`. The same UUID under two types is two accounts. `CompletableFuture<Account> accountOf(UUID playerUuid)` answers the account of a player.
 

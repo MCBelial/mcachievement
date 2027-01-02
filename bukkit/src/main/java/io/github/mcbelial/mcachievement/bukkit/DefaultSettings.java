@@ -34,42 +34,6 @@ public final class DefaultSettings {
           token: ""
           # HTTP request timeout in seconds
           timeout_seconds: 10
-
-        # -----------------------------------------------------------------------------
-        #  Achievements
-        # -----------------------------------------------------------------------------
-        #  Each key is an achievement id, used in storage and by the AI tools; it never
-        #  changes once players have earned it.
-        #
-        #  category:    progression, exploration, combat, gathering or special
-        #  name:        display name (or a translation key)
-        #  description: what it is for (or a translation key)
-        #  icon:        an item id, such as minecraft:diamond
-        #  points:      score awarded on unlock, 0 or more
-        #  hidden:      true to keep it secret until it is unlocked
-        # -----------------------------------------------------------------------------
-        achievements:
-          first_steps:
-            category: progression
-            name: "First Steps"
-            description: "Join the server for the first time."
-            icon: "minecraft:oak_sapling"
-            points: 5
-            hidden: false
-          explorer:
-            category: exploration
-            name: "Explorer"
-            description: "Visit another dimension."
-            icon: "minecraft:compass"
-            points: 10
-            hidden: false
-          monster_hunter:
-            category: combat
-            name: "Monster Hunter"
-            description: "Defeat a dangerous foe."
-            icon: "minecraft:iron_sword"
-            points: 10
-            hidden: false
         """;
 
     private DefaultSettings() {
