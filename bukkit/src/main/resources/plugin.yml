@@ -45,11 +45,15 @@ permissions:
   mcbelial.mcachievement.tool.achievement_get_my_progress:
     description: Let the AI read your achievement progress.
     default: true
+  mcbelial.mcachievement.tool.achievement_get_player_progress:
+    description: Let the AI read the achievement progress of any player.
+    default: op
   mcbelial.mcachievement.*:
     description: Every MCAchievement permission.
     default: op
     children:
       mcbelial.mcachievement.tool.*: true
+      mcbelial.mcachievement.tool.achievement_get_player_progress: true
       mcbelial.mcachievement.tool.achievement_create: true
       mcbelial.mcachievement.tool.achievement_edit: true
       mcbelial.mcachievement.tool.achievement_delete: true

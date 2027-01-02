@@ -33,6 +33,7 @@ Optional<Achievement> definition(String achievementId);
 List<Achievement> definitionsIn(AchievementCategory category);
 CompletableFuture<Account> accountOf(UUID playerUuid);
 CompletableFuture<List<AchievementProgress>> progressOf(Account account);
+CompletableFuture<List<AchievementProgress>> everyProgressOf(Account account);
 CompletableFuture<Optional<AchievementProgress>> progressOf(Account account, String achievementId);
 CompletableFuture<Set<String>> unlockedOf(Account account);
 CompletableFuture<Integer> scoreOf(Account account);
@@ -56,6 +57,7 @@ thread stalls everything in that region.
 | `definitions()`, `definitionsIn(category)` | Read from memory, sorted by id. |
 | `accountOf(playerUuid)` | The account a player's progress belongs to: the player. Never completes exceptionally. |
 | `progressOf(account)` | All progress rows for an account, in the player's current realm. |
+| `everyProgressOf(account)` | The rows of every realm, also of an offline player. Call `unload` afterwards for a player who is offline. |
 | `progressOf(account, id)` | Empty when that account has no row for that achievement. |
 | `unlockedOf(account)` | The set of unlocked achievement ids. |
 | `award(account, id)` | Unlocks and gives the rewards. The future completes when the write is durable — but the cache is updated *first*, so a read immediately after sees the unlock while the write is still in flight. |

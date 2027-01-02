@@ -7,6 +7,7 @@ import io.github.mcengine.mclibs.common.agent.ToolArguments;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -41,6 +42,14 @@ public final class AchievementActions {
         this.catalog = new RewardCatalog(agents, server);
         this.editor = new AchievementEditor(provider, server, this.catalog);
         this.grants = new AchievementGrants(provider, server);
+    }
+
+    /**
+     * @param player a player, online or not
+     * @return a future with their progress in every realm, hidden achievements included, for an operator
+     */
+    public CompletableFuture<String> progressOf(final UUID player) {
+        return this.views.of(player);
     }
 
     /**

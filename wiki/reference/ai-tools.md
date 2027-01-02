@@ -8,6 +8,7 @@ its tools with it at enable, filed under the MCAgents category `achievement`. MC
 |---|---|---|---|---|
 | `achievement_list` | `mcbelial.mcachievement.tool.achievement_list` | `true` | no | Lists the achievements. |
 | `achievement_get_my_progress` | `mcbelial.mcachievement.tool.achievement_get_my_progress` | `true` | no | The caller's own counts, unlocks and score. |
+| `achievement_get_player_progress` | `mcbelial.mcachievement.tool.achievement_get_player_progress` | `op` | no | The unlocks with their dates, counts and score of one `player`, a name or a UUID, also offline, in every realm. |
 | `achievement_info` | `mcbelial.mcachievement.tool.achievement_info` | `true` | no | One achievement; editors also see its rewards. |
 | `achievement_create` | `mcbelial.mcachievement.tool.achievement_create` | `op` | yes | Creates an achievement. |
 | `achievement_edit` | `mcbelial.mcachievement.tool.achievement_edit` | `op` | yes | Changes one. |

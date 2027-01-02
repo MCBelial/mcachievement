@@ -7,9 +7,13 @@ import io.github.mcbelial.mcachievement.api.model.TriggerType;
 import io.github.mcbelial.mcachievement.common.MCAchievementProvider;
 import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
@@ -21,6 +25,9 @@ import java.util.stream.Collectors;
  * and to whoever unlocked it.
  */
 final class AchievementViews {
+
+    private static final DateTimeFormatter UNLOCKED_AT =
+            DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm z", Locale.ENGLISH);
 
     private final MCAchievementProvider provider;
     private final Predicate<ToolCaller> editor;
@@ -56,27 +63,41 @@ final class AchievementViews {
         if (caller.playerUuid().isEmpty()) {
             return Answers.of("Error: Only a player has progress of their own.");
         }
-        return progress(caller).thenApply(records -> {
-            final Map<String, AchievementProgress> byId = records.stream()
-                    .collect(Collectors.toMap(AchievementProgress::achievementId, Function.identity()));
-            final StringBuilder lines = new StringBuilder();
-            int unlocked = 0;
-            int score = 0;
-            for (final Achievement achievement : this.provider.definitions()) {
-                final AchievementProgress record = byId.get(achievement.id());
-                if (record != null && record.isUnlocked()) {
-                    unlocked++;
-                    score += achievement.points();
-                    lines.append("\n- ").append(achievement.name()).append(" (").append(achievement.id())
-                            .append("): unlocked");
-                } else if (record != null && !achievement.hidden()) {
-                    lines.append("\n- ").append(achievement.name()).append(" (").append(achievement.id())
-                            .append("): ").append(record.count()).append('/').append(achievement.goal());
-                }
+        return progress(caller).thenApply(records -> summary(records, false));
+    }
+
+    /** {@return a future with the progress of any player, one part for each realm} */
+    CompletableFuture<String> of(final UUID player) {
+        return this.provider.everyProgressOf(Account.player(player)).thenApply(records -> records.isEmpty()
+                ? "No achievement progress."
+                : records.stream().collect(Collectors.groupingBy(AchievementProgress::scope, TreeMap::new,
+                        Collectors.toList())).entrySet().stream()
+                        .map(scope -> (scope.getKey().isEmpty() ? "" : "Realm " + scope.getKey() + ": ")
+                                + summary(scope.getValue(), true))
+                        .collect(Collectors.joining("\n")));
+    }
+
+    /** Writes the records of one scope. */
+    private String summary(final List<AchievementProgress> records, final boolean showHidden) {
+        final Map<String, AchievementProgress> byId = records.stream()
+                .collect(Collectors.toMap(AchievementProgress::achievementId, Function.identity()));
+        final StringBuilder lines = new StringBuilder();
+        int unlocked = 0;
+        int score = 0;
+        for (final Achievement achievement : this.provider.definitions()) {
+            final AchievementProgress record = byId.get(achievement.id());
+            if (record != null && record.isUnlocked()) {
+                unlocked++;
+                score += achievement.points();
+                lines.append("\n- ").append(achievement.name()).append(" (").append(achievement.id())
+                        .append("): unlocked ").append(UNLOCKED_AT.format(record.unlockedAt().get()
+                                .atZone(ZoneId.systemDefault())));
+            } else if (record != null && (showHidden || !achievement.hidden())) {
+                lines.append("\n- ").append(achievement.name()).append(" (").append(achievement.id())
+                        .append("): ").append(record.count()).append('/').append(achievement.goal());
             }
-            return "Unlocked " + unlocked + " of " + this.provider.definitions().size() + ", score " + score + "."
-                    + lines;
-        });
+        }
+        return "Unlocked " + unlocked + " of " + this.provider.definitions().size() + ", score " + score + "." + lines;
     }
 
     CompletableFuture<String> info(final ToolCaller caller, final String id) {

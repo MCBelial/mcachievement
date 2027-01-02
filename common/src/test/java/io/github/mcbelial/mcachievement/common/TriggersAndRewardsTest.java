@@ -120,6 +120,9 @@ class TriggersAndRewardsTest {
 
         assertEquals(1, provider.progressOf(this.player).join().getFirst().count());
         assertEquals(1, stored());
+        this.realm = null;
+        assertTrue(provider.progressOf(this.player).join().isEmpty(), "the realm of an offline player is not known");
+        assertEquals(1, provider.everyProgressOf(this.player).join().getFirst().count());
     }
 
     @Test
