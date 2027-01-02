@@ -129,6 +129,16 @@ public final class MCAchievementProvider {
     }
 
     /**
+     * Gets the records of an account in every scope, such as every realm, also of a player who is offline.
+     *
+     * @param account the account
+     * @return a future with an immutable list; the account stays in memory until {@link #unload}
+     */
+    public CompletableFuture<List<AchievementProgress>> everyProgressOf(final Account account) {
+        return this.cache.get(account);
+    }
+
+    /**
      * @param account       the account
      * @param achievementId the achievement
      * @return a future with the record, or empty when the account has none

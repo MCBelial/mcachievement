@@ -5,6 +5,11 @@ public final class DefaultSettings {
 
     /** YAML with a comment above each setting, which the AI reads. */
     public static final String YAML = """
+        # What players are told in the chat. A change counts without a restart.
+        alerts:
+          # true or false: they unlocked an achievement.
+          unlocked: true
+
         # -----------------------------------------------------------------------------
         #  Storage
         # -----------------------------------------------------------------------------

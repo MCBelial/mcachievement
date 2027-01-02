@@ -19,7 +19,7 @@ Not for creating achievements. To take one back, call `CompletableFuture<Boolean
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- MCLibs 0.16.0 or newer and MCAchievement on the server.
+- MCLibs 0.20.0 or newer and MCAchievement on the server.
 - `plugin.yml` of your plugin:
 
 ```yaml
@@ -49,9 +49,9 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcbelial:mcachievement-api:0.17.0'
-    compileOnly 'io.github.mcbelial:mcachievement-common:0.17.0'
-    compileOnly 'io.github.mcengine:mclibs-api:0.16.0'
+    compileOnly 'io.github.mcbelial:mcachievement-api:0.18.0'
+    compileOnly 'io.github.mcbelial:mcachievement-common:0.18.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.20.0'
 }
 ```
 

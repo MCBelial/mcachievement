@@ -10,6 +10,7 @@ updated: 2027-01-02
 
 ## 2027
 
+- 2027-01-02: [[2027-01-02-unlock-alert|Unlock Alert and Player Lookup]]
 - 2027-01-02: [[2027-01-02-checked-rewards|Checked Rewards and Unlock Message]]
 - 2027-01-02: [[2027-01-02-award-as-reward|Award as a Reward]]
 - 2027-01-02: [[2027-01-02-achievements-and-rewards|Achievements and Rewards]]

@@ -71,6 +71,15 @@ Rewards go to players only. A reward that fails is written to the console and, a
 `/mcachievement chat` does the same, for example "create an achievement for killing 100 zombies that gives the title
 Zombie Slayer". See [AI tools](../reference/ai-tools.md).
 
+## Chat alerts
+
+MCAchievement tells players in the chat what happened to them. Each alert is a setting that you can turn off, with
+`/mclibs settings set MCAchievement alerts.<name> false` or by asking the AI. It counts at once.
+
+| Setting | The player is told |
+| --- | --- |
+| `alerts.unlocked` | They unlocked an achievement. |
+
 ## Realms
 
 With MCRealm, every realm has its own counts and unlocks, so an achievement can be unlocked, and rewarded, once in each
