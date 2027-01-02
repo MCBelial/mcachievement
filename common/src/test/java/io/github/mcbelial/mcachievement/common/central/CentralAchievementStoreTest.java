@@ -3,9 +3,11 @@ package io.github.mcbelial.mcachievement.common.central;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
 import io.github.mcbelial.mcachievement.common.AchievementStorage;
+import io.github.mcbelial.mcachievement.common.Fixtures;
 import io.github.mcengine.mclibs.api.account.Account;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,6 +38,7 @@ class CentralAchievementStoreTest {
 
     private static final Account PLAYER = Account.player(UUID.fromString("11111111-2222-3333-4444-555555555555"));
     private static final String PATH = "/api/mcachievement/accounts/player/" + PLAYER.uuid() + "/progress";
+    private static final String DEFINITIONS = "/api/mcachievement/definitions";
     private static final Instant WHEN = Instant.ofEpochMilli(1_735_000_000_000L);
 
     private final Map<String, String> stored = new ConcurrentHashMap<>();
@@ -74,16 +77,33 @@ class CentralAchievementStoreTest {
         assertTrue(this.store.loadProgress(PLAYER).join().isEmpty());
 
         final List<AchievementProgress> records = List.of(
-                AchievementProgress.locked(PLAYER, "first_steps").unlockedAt(1, WHEN),
-                AchievementProgress.locked(PLAYER, "explorer"));
+                AchievementProgress.locked(PLAYER, "first_steps", "").unlockedAt(1, WHEN),
+                AchievementProgress.locked(PLAYER, "explorer", ""));
         this.store.saveProgress(PLAYER, records).join();
 
         assertEquals(records, this.store.loadProgress(PLAYER).join());
         assertEquals(List.of("GET /health", "GET " + PATH, "PUT " + PATH, "GET " + PATH), this.requests);
         assertEquals(JsonParser.parseString("{\"progress\":["
-                + "{\"achievementId\":\"first_steps\",\"tier\":1,\"unlockedAt\":1735000000000},"
-                + "{\"achievementId\":\"explorer\",\"tier\":0,\"unlockedAt\":null}]}"),
+                + "{\"achievementId\":\"first_steps\",\"scope\":\"\",\"count\":1,\"unlockedAt\":1735000000000},"
+                + "{\"achievementId\":\"explorer\",\"scope\":\"\",\"count\":0,\"unlockedAt\":null}]}"),
                 JsonParser.parseString(this.stored.get(PATH)));
+    }
+
+    @Test
+    void definitionsAreSavedReadAndDeleted() {
+        final Achievement achievement = Fixtures.rewarded("zombies");
+        this.store.saveDefinition(achievement).join();
+        assertTrue(this.stored.get(DEFINITIONS + "/zombies").contains("\\\"goal\\\":2"));
+
+        this.stored.put(DEFINITIONS, "{\"definitions\":[{\"id\":\"zombies\",\"definition\":"
+                + JsonParser.parseString(this.stored.get(DEFINITIONS + "/zombies")).getAsJsonObject().get("definition")
+                + "}]}");
+        assertEquals(List.of(achievement), this.store.loadDefinitions().join());
+
+        this.store.deleteDefinition("zombies").join();
+        this.store.deleteProgress(PLAYER, "zombies", "").join();
+        assertTrue(this.requests.contains("DELETE " + DEFINITIONS + "/zombies"));
+        assertTrue(this.requests.contains("DELETE " + PATH + "/zombies?scope="));
     }
 
     @Test
@@ -110,10 +130,10 @@ class CentralAchievementStoreTest {
     void theLastOfTwoSavesWinsAndCloseWaitsForIt() {
         this.holdFirstWrite = true;
         final CompletableFuture<Void> first = this.store.saveProgress(PLAYER,
-                List.of(AchievementProgress.locked(PLAYER, "first_steps").unlockedAt(1, WHEN)));
+                List.of(AchievementProgress.locked(PLAYER, "first_steps", "").unlockedAt(1, WHEN)));
         final CompletableFuture<Void> second = this.store.saveProgress(PLAYER, List.of(
-                AchievementProgress.locked(PLAYER, "first_steps").unlockedAt(1, WHEN),
-                AchievementProgress.locked(PLAYER, "explorer").unlockedAt(1, WHEN)));
+                AchievementProgress.locked(PLAYER, "first_steps", "").unlockedAt(1, WHEN),
+                AchievementProgress.locked(PLAYER, "explorer", "").unlockedAt(1, WHEN)));
         final CompletableFuture<Void> closed = this.store.close();
         this.firstWrite.countDown();
 
@@ -144,6 +164,8 @@ class CentralAchievementStoreTest {
             reply(exchange, 401, "{}");
         } else if (this.status != 0) {
             reply(exchange, this.status, "{}");
+        } else if (method.equals("DELETE")) {
+            reply(exchange, 204, "");
         } else if (method.equals("PUT")) {
             if (this.holdFirstWrite) {
                 this.holdFirstWrite = false;

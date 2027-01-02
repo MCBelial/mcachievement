@@ -3,12 +3,12 @@ name: mcachievement-read-progress
 description: Lets another plugin read which achievements of MCAchievement a player or other account unlocked, when, and its score. Use it for leaderboards, rank gates and profile menus.
 metadata:
   tags: agents/skill plugin/mcachievement
-  updated: "2026-12-26"
+  updated: "2027-01-02"
 ---
 
 # Read Achievement Progress of MCAchievement
 
-Reads what an account unlocked.
+Reads what an account unlocked. With MCRealm, every answer for a player is about the realm the player is in.
 
 ## When to Use
 
@@ -20,7 +20,7 @@ Not for unlocking an achievement.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- MCLibs and MCAchievement on the server.
+- MCLibs 0.16.0 or newer and MCAchievement on the server.
 - `plugin.yml` of your plugin:
 
 ```yaml
@@ -50,9 +50,9 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcbelial:mcachievement-api:0.14.0'
-    compileOnly 'io.github.mcbelial:mcachievement-common:0.14.0'
-    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
+    compileOnly 'io.github.mcbelial:mcachievement-api:0.15.0'
+    compileOnly 'io.github.mcbelial:mcachievement-common:0.15.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.16.0'
 }
 ```
 
@@ -124,7 +124,7 @@ No argument may be `null`.
 
 4. An account is `io.github.mcengine.mclibs.api.account.Account(String type, UUID uuid)`. `Account.player(uuid)` is a player. A plugin of your own uses its own lower-case snake_case type of at most 50 characters, such as `new Account("clan", clanId)`. The same UUID under two types is two accounts.
 
-5. `io.github.mcbelial.mcachievement.api.model.AchievementProgress(Account account, String achievementId, int tier, Optional<Instant> unlockedAt)`. `isUnlocked()` is `true` when `unlockedAt` is present.
+5. `io.github.mcbelial.mcachievement.api.model.AchievementProgress(Account account, String achievementId, String scope, int count, Optional<Instant> unlockedAt)`. `scope` is the realm id, empty without MCRealm. `count` is how far the count is. `isUnlocked()` is `true` when `unlockedAt` is present.
 
 6. A read keeps the account in memory. MCAchievement drops players when they join and when they quit. After you read many offline or own accounts, call `CompletableFuture<Void> unload(Account account)` for each.
 

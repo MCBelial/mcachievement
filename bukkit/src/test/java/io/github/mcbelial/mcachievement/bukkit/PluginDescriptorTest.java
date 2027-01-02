@@ -41,15 +41,26 @@ class PluginDescriptorTest {
         // An undeclared node silently gets Bukkit's op default.
         assertDefault("mcbelial.mcachievement.tool.achievement_list", "true");
         assertDefault("mcbelial.mcachievement.tool.achievement_get_my_progress", "true");
-        assertDefault("mcbelial.mcachievement.agent.award", "op");
+        assertDefault("mcbelial.mcachievement.tool.achievement_info", "true");
+        for (final String tool : List.of("create", "edit", "delete", "award", "revoke", "reward_retry",
+                "list_rewards", "reward_schema")) {
+            assertDefault("mcbelial.mcachievement.tool.achievement_" + tool, "op");
+        }
     }
 
     @Test
     void everySubcommandOpensTheCommandAndHasItsNode() {
         final String prefix = "mcbelial.mcachievement.command.";
         // Any one of the nodes is enough for the command itself.
-        assertEquals(prefix + "version;" + prefix + "ask;" + prefix + "chat;" + prefix + "log",
-                this.descriptor.getString("commands.mcachievement.permission"));
+        final List<String> nodes = List.of(this.descriptor.getString("commands.mcachievement.permission").split(";"));
+        for (final String word : List.of("list", "progress", "info")) {
+            assertDefault(prefix + word, "true");
+            assertTrue(nodes.contains(prefix + word), word);
+        }
+        for (final String word : List.of("create", "edit", "delete", "award", "revoke", "reward")) {
+            assertDefault(prefix + word, "op");
+            assertTrue(nodes.contains(prefix + word), word);
+        }
         assertDefault(prefix + "version", "op");
         assertDefault(prefix + "settings", "op");
         assertDefault(prefix + "log", "op");

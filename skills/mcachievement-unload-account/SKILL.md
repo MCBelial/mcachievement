@@ -3,7 +3,7 @@ name: mcachievement-unload-account
 description: Lets another plugin drop the MCAchievement progress of an account from memory, writing first what is not stored yet. Use it when an account of your own, such as a disbanded clan, goes away or after awarding offline players.
 metadata:
   tags: agents/skill plugin/mcachievement
-  updated: "2026-12-26"
+  updated: "2027-01-02"
 ---
 
 # Unload an Account of MCAchievement
@@ -20,7 +20,7 @@ Not needed for online players. It does not delete stored progress.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- MCLibs and MCAchievement on the server.
+- MCLibs 0.16.0 or newer and MCAchievement on the server.
 - `plugin.yml` of your plugin:
 
 ```yaml
@@ -50,9 +50,9 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcbelial:mcachievement-api:0.14.0'
-    compileOnly 'io.github.mcbelial:mcachievement-common:0.14.0'
-    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
+    compileOnly 'io.github.mcbelial:mcachievement-api:0.15.0'
+    compileOnly 'io.github.mcbelial:mcachievement-common:0.15.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.16.0'
 }
 ```
 

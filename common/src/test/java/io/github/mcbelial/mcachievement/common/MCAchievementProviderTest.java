@@ -1,7 +1,6 @@
 package io.github.mcbelial.mcachievement.common;
 
 import io.github.mcbelial.mcachievement.api.model.Achievement;
-import io.github.mcbelial.mcachievement.api.model.AchievementCategory;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
 import io.github.mcbelial.mcachievement.api.storage.AchievementStore;
 import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
@@ -42,18 +41,17 @@ class MCAchievementProviderTest {
     }
 
     private static Achievement achievement(final String id, final int points) {
-        return new Achievement(id, AchievementCategory.SPECIAL, id, "", "minecraft:paper", points, false);
+        return Fixtures.achievement(id, points);
     }
 
     private static MCAchievementProvider service(final AchievementStore store) {
-        return service(new AchievementCache(store));
+        return service(store, new AchievementCache(store));
     }
 
-    private static MCAchievementProvider service(final AchievementCache cache) {
+    private static MCAchievementProvider service(final AchievementStore store, final AchievementCache cache) {
         final CachedAchievementRegistry registry =
                 new CachedAchievementRegistry(List.of(achievement("explorer", 10), achievement("first_steps", 5)));
-        return new MCAchievementProvider(registry, cache, new UnlockedAchievements(registry, cache),
-                new AchievementAwards(registry, cache, Clock.fixed(NOW, ZoneOffset.UTC), PluginLog.to(entry -> { })));
+        return Fixtures.provider(registry, cache, store, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
@@ -61,8 +59,10 @@ class MCAchievementProviderTest {
         final List<String> written = new ArrayList<>();
         final AchievementCache cache = new AchievementCache(sqlite());
         final CachedAchievementRegistry registry = new CachedAchievementRegistry(List.of(achievement("explorer", 10)));
-        final AchievementAwards awards = new AchievementAwards(registry, cache, Clock.systemUTC(),
-                PluginLog.to(entry -> written.add(entry.type() + " " + entry.playerId() + " " + entry.attributes())));
+        final PluginLog log =
+                PluginLog.to(entry -> written.add(entry.type() + " " + entry.playerId() + " " + entry.attributes()));
+        final AchievementAwards awards = new AchievementAwards(registry, cache, new AccountScopes(() -> null),
+                new RewardRunner(Optional::empty, uuid -> Optional.empty(), log), Clock.systemUTC(), log);
         awards.award(this.player, "nope").join();
         awards.award(this.player, "explorer").join();
         awards.award(this.player, "explorer").join();
@@ -127,9 +127,9 @@ class MCAchievementProviderTest {
     void anAwardKeepsEarlierProgressWhenThePlayerLeavesMeanwhile() {
         final HeldStore store = new HeldStore();
         final AchievementCache cache = new AchievementCache(store);
-        final MCAchievementProvider service = service(cache);
+        final MCAchievementProvider service = service(store, cache);
         final List<AchievementProgress> saved =
-                List.of(AchievementProgress.locked(this.player, "first_steps").unlockedAt(1, NOW));
+                List.of(AchievementProgress.locked(this.player, "first_steps", "").unlockedAt(1, NOW));
 
         // Registered on both sides of the award, so one runs between the load and the award
         // whichever order the load runs its callbacks in.
@@ -194,7 +194,7 @@ class MCAchievementProviderTest {
         store.finishLoad(List.of());
 
         final var progress = service.progressOf(this.player);
-        store.finishLoad(List.of(AchievementProgress.locked(this.player, "explorer").unlockedAt(1, NOW)));
+        store.finishLoad(List.of(AchievementProgress.locked(this.player, "explorer", "").unlockedAt(1, NOW)));
 
         assertEquals(1, progress.join().size());
     }
@@ -225,6 +225,26 @@ class MCAchievementProviderTest {
             if (this.failSaves) {
                 return CompletableFuture.failedFuture(new IllegalStateException("refused"));
             }
+            return CompletableFuture.completedFuture(null);
+        }
+
+        @Override
+        public CompletableFuture<List<Achievement>> loadDefinitions() {
+            return CompletableFuture.completedFuture(List.of());
+        }
+
+        @Override
+        public CompletableFuture<Void> saveDefinition(final Achievement achievement) {
+            return CompletableFuture.completedFuture(null);
+        }
+
+        @Override
+        public CompletableFuture<Void> deleteDefinition(final String achievementId) {
+            return CompletableFuture.completedFuture(null);
+        }
+
+        @Override
+        public CompletableFuture<Void> deleteProgress(final Account account, final String id, final String scope) {
             return CompletableFuture.completedFuture(null);
         }
 

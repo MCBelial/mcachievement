@@ -9,7 +9,7 @@
    ```
 
 2. Drop that one file into your server's `plugins/` directory, next to
-   [MCLibs](https://github.com/MCEngine/mclibs) 0.15.0 or newer. MCAchievement does not load
+   [MCLibs](https://github.com/MCEngine/mclibs) 0.16.0 or newer. MCAchievement does not load
    without it.
 
 3. Start the server. MCAchievement runs at once and keeps its data in a SQLite file in
@@ -55,7 +55,13 @@ Both need `mcbelial.mcachievement.command.log`, which operators have. Whoever ha
 
 | Entry | Log | What it says |
 | --- | --- | --- |
-| `achievement.unlocked` | event | A player unlocked an achievement, and which one. |
+| `achievement.unlocked` | event | A player unlocked an achievement, which one, and in which realm. |
+| `achievement.progress` | event | A count passed a quarter of its goal. |
+| `achievement.reward_granted` | event | A reward tool ran. |
+| `achievement.reward_failed` | event | A reward tool refused or failed. |
+| `achievement.definition_saved` | audit | An achievement was created or changed. |
+| `achievement.definition_deleted` | audit | An achievement was deleted. |
+| `achievement.revoked` | audit | An achievement was taken back from an account. |
 
 Every use of a command, every menu a player opens, every use of an AI tool, each changed setting, failed and slow
 database calls, warnings, the start and the stop are written too. The log never holds chat, passwords, tokens, keys,
@@ -91,10 +97,6 @@ if (registration != null) {
 
 The full surface is in [API surface](../reference/api-surface.md).
 
-## What you can and cannot do with it yet
+## Achievements
 
-The achievements are the ones listed under `achievements:` in
-the settings, and progress is saved to `mcachievement.db` in the plugin folder —
-see [Accounts and storage](../information/accounts-and-storage.md). No gameplay event awards
-anything yet: achievements are awarded by another plugin through the API, or by an AI agent
-through the [MCAgents tools](../reference/ai-tools.md). [What is not built yet](../information/overview.md#what-is-not-built-yet).
+A new server has none. Create them with commands or the AI, as [Achievements](achievements.md) says.

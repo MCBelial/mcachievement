@@ -3,6 +3,7 @@ package io.github.mcbelial.mcachievement.common;
 import io.github.mcbelial.mcachievement.api.model.Achievement;
 import io.github.mcbelial.mcachievement.api.model.AchievementCategory;
 import io.github.mcbelial.mcachievement.api.model.AchievementProgress;
+import io.github.mcbelial.mcachievement.api.model.TriggerType;
 import io.github.mcbelial.mcachievement.common.cache.AchievementCache;
 import io.github.mcbelial.mcachievement.common.registry.CachedAchievementRegistry;
 import io.github.mcengine.mclibs.api.account.Account;
@@ -30,6 +31,10 @@ import java.util.concurrent.CompletableFuture;
  * player or a world. Never {@code join()} on a game thread. A future fails when
  * the storage cannot be read or written.
  * <p>
+ * On a server with realms (MCRealm) progress is kept per realm, and every function
+ * about an account works in the realm the player is in now. For a player whose realm
+ * is not known, such as an offline one, reads are empty and changes do nothing.
+ * <p>
  * Progress belongs to an {@link Account}: a type plus a UUID. A player's account
  * is {@code player} plus their UUID. Any lower-case snake_case type of up to 50
  * characters works, so a clan plugin awards its own accounts. No argument may be
@@ -39,30 +44,50 @@ public final class MCAchievementProvider {
 
     private final CachedAchievementRegistry definitions;
     private final AchievementCache cache;
+    private final ScopedProgress progress;
     private final UnlockedAchievements unlocked;
     private final AchievementAwards awards;
+    private final TriggerCounter counter;
+    private final AchievementDefinitions editing;
+    private final AchievementRevocation revocation;
+    private final RewardRunner rewards;
 
     /**
      * MCAchievement builds the only provider. Other plugins load it from the {@code ServicesManager}.
      *
-     * @param definitions the achievements of the settings
+     * @param definitions the achievements in memory
      * @param cache       progress in memory, in front of the storage
+     * @param progress    progress in the current scope
      * @param unlocked    what an account has unlocked
      * @param awards      awards achievements
+     * @param counter     counts triggers
+     * @param editing     changes definitions
+     * @param revocation  takes progress back
+     * @param rewards     runs rewards
      */
     public MCAchievementProvider(
             final CachedAchievementRegistry definitions,
             final AchievementCache cache,
+            final ScopedProgress progress,
             final UnlockedAchievements unlocked,
-            final AchievementAwards awards) {
+            final AchievementAwards awards,
+            final TriggerCounter counter,
+            final AchievementDefinitions editing,
+            final AchievementRevocation revocation,
+            final RewardRunner rewards) {
 
         this.definitions = Objects.requireNonNull(definitions, "definitions must not be null");
         this.cache = Objects.requireNonNull(cache, "cache must not be null");
+        this.progress = Objects.requireNonNull(progress, "progress must not be null");
         this.unlocked = Objects.requireNonNull(unlocked, "unlocked must not be null");
         this.awards = Objects.requireNonNull(awards, "awards must not be null");
+        this.counter = Objects.requireNonNull(counter, "counter must not be null");
+        this.editing = Objects.requireNonNull(editing, "editing must not be null");
+        this.revocation = Objects.requireNonNull(revocation, "revocation must not be null");
+        this.rewards = Objects.requireNonNull(rewards, "rewards must not be null");
     }
 
-    /** @return every achievement, in configuration order */
+    /** @return every achievement, by id */
     public List<Achievement> definitions() {
         return this.definitions.all();
     }
@@ -100,7 +125,7 @@ public final class MCAchievementProvider {
      * @return a future with an immutable list
      */
     public CompletableFuture<List<AchievementProgress>> progressOf(final Account account) {
-        return this.cache.get(account);
+        return this.progress.of(account);
     }
 
     /**
@@ -112,7 +137,7 @@ public final class MCAchievementProvider {
             final Account account,
             final String achievementId) {
 
-        return this.cache.get(account, achievementId);
+        return this.progress.of(account, achievementId);
     }
 
     /**
@@ -158,5 +183,77 @@ public final class MCAchievementProvider {
      */
     public CompletableFuture<Void> unload(final Account account) {
         return this.cache.unload(account);
+    }
+
+    /**
+     * Counts something a player did towards every achievement with that trigger. An unlock
+     * is saved at once, other counts with the next {@link #flush()}.
+     *
+     * @param account the account
+     * @param type    what happened
+     * @param target  what it happened to, such as {@code zombie}; empty for a join
+     * @param amount  how often, 1 or more
+     * @return a future completing once it is counted
+     */
+    public CompletableFuture<Void> count(
+            final Account account,
+            final TriggerType type,
+            final String target,
+            final int amount) {
+
+        return this.counter.count(account, type, target, amount);
+    }
+
+    /** @return a future completing once the storage has every count */
+    public CompletableFuture<Void> flush() {
+        return this.cache.flushAll();
+    }
+
+    /**
+     * Creates an achievement, or replaces the one with the same id. It is live at once. The
+     * reward permissions are not checked here: a plugin is trusted.
+     *
+     * @param achievement the definition
+     * @return a future completing once it is saved
+     */
+    public CompletableFuture<Void> save(final Achievement achievement) {
+        return this.editing.save(achievement);
+    }
+
+    /**
+     * Deletes an achievement and every account's progress with it.
+     *
+     * @param achievementId the id
+     * @return a future with whether there was such an achievement
+     */
+    public CompletableFuture<Boolean> delete(final String achievementId) {
+        return this.editing.delete(achievementId);
+    }
+
+    /** @return a future completing once the definitions other servers changed are live here */
+    public CompletableFuture<Void> reload() {
+        return this.editing.reload();
+    }
+
+    /**
+     * Takes an unlock and its count back.
+     *
+     * @param account       the account
+     * @param achievementId the achievement
+     * @return a future with whether there was progress to take back
+     */
+    public CompletableFuture<Boolean> revoke(final Account account, final String achievementId) {
+        return this.revocation.revoke(account, achievementId);
+    }
+
+    /**
+     * Runs the rewards of an achievement again, whether or not the account unlocked it.
+     *
+     * @param account     the account
+     * @param achievement the achievement
+     * @return a future with one line per reward saying how it went
+     */
+    public CompletableFuture<List<String>> reward(final Account account, final Achievement achievement) {
+        return this.rewards.run(account, achievement);
     }
 }
